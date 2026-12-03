@@ -23,7 +23,7 @@ export function zeigeIntro() {
   el.innerHTML = `
     <div class="intro-inner">
       <figure class="intro-bild">
-        <img src="${esc(INTRO.bild)}" alt="Albumcover „${esc(INTRO.vorher.titel)}“">
+        <span class="intro-cover"><img src="${esc(INTRO.bild)}" alt="Albumcover „${esc(INTRO.vorher.titel)}“"></span>
         <figcaption>${esc(INTRO.bildnachweis)}</figcaption>
       </figure>
       <div class="intro-text">

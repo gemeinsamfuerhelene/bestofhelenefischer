@@ -24,6 +24,6 @@ export const INTRO = {
   sichtbarBis:  '2026-12-05T00:00:00+01:00',   // Freitag ganztägig, danach aus
   vorher:  { oben: 'Das neue Album', titel: 'Wir', unten: 'erscheint am Freitag, 4. Dezember 2026' },
   nachher: { oben: 'Es ist da!', titel: 'Wir', unten: 'Das neue Album von Helene Fischer – ab heute erhältlich' },
-    bild: 'img/intro-cover.webp.webp',
+  bild: 'img/intro-cover.webp.webp',           // Bilddatei im Ordner img
   bildnachweis: 'Foto: © Armin Morbach',
 };
