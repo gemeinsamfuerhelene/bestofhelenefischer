@@ -24,7 +24,7 @@
   --glow-2: rgba(150, 10, 20, .6);
   --headline-gradient: linear-gradient(90deg, #ffffff, #ffe1de);
   --font-display: "Didot", "Bodoni MT", Georgia, serif;
-  --font-script: "Segoe Script", "Brush Script MT", "Snell Roundhand", "Apple Chancery", cursive;
+  --font-script: 'Fanwelt Script', 'Sacramento', "Segoe Script", "Snell Roundhand", 'Dancing Script', "Brush Script MT", cursive;
 }
 
 /* Typografie wie auf dem Cover: Großbuchstaben mit viel Abstand */

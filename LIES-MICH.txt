@@ -1,0 +1,10 @@
+Optionale Schreibschrift für "Wir" im Intro und "Fanwelt" auf der Startseite.
+
+Empfehlung: "Sacramento" (kostenlos, Open Font License)
+1. https://fonts.google.com/specimen/Sacramento öffnen → "Get font" → "Download all"
+2. Die Datei "Sacramento-Regular.ttf" aus dem ZIP in diesen Ordner (fonts) legen.
+3. Mit hochladen – fertig.
+
+Die Schrift wird von deiner eigenen Seite geladen, nicht von Google (DSGVO-freundlich).
+Ohne die Datei nutzt die Seite automatisch eine Schreibschrift des Geräts
+(Windows: Segoe Script, Mac/iPhone: Snell Roundhand, Android: Dancing Script).

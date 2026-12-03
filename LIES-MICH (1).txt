@@ -1,0 +1,4 @@
+In diesen Ordner gehört das Bild für das Countdown-Intro.
+Dateiname: intro-cover.webp
+(Ein anderer Name oder ein JPG geht auch – dann in js/config.js bei INTRO.bild anpassen.)
+Ohne Bild zeigt das Intro automatisch eine Variante nur mit Schrift.
