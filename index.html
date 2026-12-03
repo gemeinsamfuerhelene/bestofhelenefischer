@@ -13,22 +13,66 @@
 </head>
 <body>
 <main class="container">
-<section class="hero">
-  <p class="eyebrow">Die inoffizielle Fanseite</p>
-  <h1>Willkommen in der Helene Fischer <span class="glitzer">Fanwelt</span></h1>
-  <p>News, Tourdaten, Chartplatzierungen, die komplette Diskografie mit Gold- &amp; Platin-Datenbank – und eure schönsten Konzerterlebnisse mit Fotos.</p>
-  <div class="hero-actions">
-    <a class="btn" href="erlebnisse.html">Konzerterlebnis teilen</a>
-    <a class="btn btn-ghost" href="konzerte.html">Tourdaten ansehen</a>
+<!-- Ansicht für Gäste -->
+<div id="gast" hidden>
+  <section class="hero">
+    <p class="eyebrow">Die inoffizielle Fanseite</p>
+    <h1>Willkommen in der Helene Fischer <span class="glitzer">Fanwelt</span></h1>
+    <p>Der Treffpunkt für Fans aus Deutschland, Österreich und der Schweiz. Als Mitglied teilst du deine Konzerterlebnisse und Fotos, verfolgst Tourdaten und Chartplatzierungen und stöberst in der kompletten Diskografie mit Gold- &amp; Platin-Datenbank.</p>
+    <div class="hero-actions">
+      <a class="btn" href="login.html#registrieren">Kostenlos Mitglied werden</a>
+      <a class="btn btn-ghost" href="login.html">Anmelden</a>
+    </div>
+  </section>
+
+  <h2>Das erwartet dich als Mitglied</h2>
+  <div class="features">
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h3>Fan-Erlebnisse</h3><p>Berichte, Bewertungen und Fotos von anderen Fans – und deine eigenen.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Konzerte &amp; Termine</h3><p>Alle Tourdaten auf einen Blick, mit Ticket-Links.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Charts</h3><p>Chartplatzierungen von Alben und Singles – durchsuchbar.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg></span><h3>Gold &amp; Platin</h3><p>Die Datenbank aller Auszeichnungen in Deutschland, Österreich und der Schweiz.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><h3>Diskografie</h3><p>Alle Veröffentlichungen mit Tracklisten und Details.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><h3>News &amp; Gästebuch</h3><p>Aktuelle Neuigkeiten und ein Ort für Grüße an alle Fans.</p></div>
   </div>
-</section>
-<div class="ad-slot" data-ad-slot="oben"></div>
-<div class="grid-2">
-  <section><h2>Neueste News</h2><div id="news" class="stack"></div><a class="more" href="news.html">Alle News →</a></section>
-  <section><h2>Nächste Konzerte</h2><div id="konzerte" class="stack"></div><a class="more" href="konzerte.html">Alle Termine →</a></section>
+
+  <h2 id="mitglied">So wirst du Mitglied</h2>
+  <div class="steps">
+    <div class="step"><h3>Registrieren</h3><p>Benutzername, E-Mail-Adresse, Land und Passwort eingeben – kostenlos und in einer Minute erledigt.</p></div>
+    <div class="step"><h3>E-Mail bestätigen</h3><p>Du bekommst eine E-Mail von uns. Ein Klick auf den Link bestätigt, dass die Adresse wirklich dir gehört.</p></div>
+    <div class="step"><h3>Loslegen</h3><p>Anmelden und alle Bereiche entdecken – und dein erstes Konzerterlebnis teilen.</p></div>
+  </div>
+
+  <section class="trust" style="margin-top:2.6rem">
+    <h2>Deine Daten sind bei uns sicher</h2>
+    <div id="trust"></div>
+  </section>
+
+  <div class="cta-band">
+    <h2>Bist du dabei?</h2>
+    <p class="lead" style="margin:0 auto 1rem">Werde Teil der Fanwelt – kostenlos, werbearm und mit ganz viel Herz.</p>
+    <div class="hero-actions"><a class="btn" href="login.html#registrieren">Jetzt registrieren</a><a class="btn btn-ghost" href="login.html">Ich habe schon ein Konto</a></div>
+  </div>
+  <div class="ad-slot" data-ad-slot="unten"></div>
 </div>
-<section><h2>Neueste Fan-Erlebnisse</h2><div id="berichte" class="cards"></div><a class="more" href="erlebnisse.html">Alle Erlebnisse →</a></section>
-<div class="ad-slot" data-ad-slot="unten"></div>
+
+<!-- Ansicht für Mitglieder -->
+<div id="mitglieder" hidden>
+  <section class="hero">
+    <p class="eyebrow">Schön, dass du da bist</p>
+    <h1 id="begruessung">Willkommen in der Helene Fischer <span class="glitzer">Fanwelt</span></h1>
+    <div class="hero-actions">
+      <a class="btn" href="erlebnisse.html">Konzerterlebnis teilen</a>
+      <a class="btn btn-ghost" href="konzerte.html">Tourdaten ansehen</a>
+    </div>
+  </section>
+  <div class="ad-slot" data-ad-slot="oben"></div>
+  <div class="grid-2">
+    <section><h2>Neueste News</h2><div id="news" class="stack"></div><a class="more" href="news.html">Alle News →</a></section>
+    <section><h2>Nächste Konzerte</h2><div id="konzerte" class="stack"></div><a class="more" href="konzerte.html">Alle Termine →</a></section>
+  </div>
+  <section><h2>Neueste Fan-Erlebnisse</h2><div id="berichte" class="cards"></div><a class="more" href="erlebnisse.html">Alle Erlebnisse →</a></section>
+  <div class="ad-slot" data-ad-slot="unten"></div>
+</div>
 </main>
 </body>
 </html>

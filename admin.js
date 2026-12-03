@@ -1,6 +1,6 @@
 import { supabase, initLayout, getProfile, esc, fmtDate, uploadImage, msgHtml, deleteBerichtBilder } from '../app.js';
 
-await initLayout();
+await initLayout({ requireLogin: true });
 
 const root = document.getElementById('admin');
 const jahr = d => d ? new Date(d).getFullYear() : '';

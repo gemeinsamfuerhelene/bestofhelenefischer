@@ -1,0 +1,87 @@
+import { supabase, initLayout, getUser, msgHtml, deFehler, trustHtml } from '../app.js';
+
+await initLayout();
+document.getElementById('trust').innerHTML = trustHtml();
+
+// Nur interne Seiten als Weiterleitungsziel erlauben
+const nextParam = new URLSearchParams(location.search).get('next') || '';
+const next = /^[a-z]+\.html(\?[\w=&%-]*)?$/.test(nextParam) ? nextParam : 'index.html';
+const pageUrl = p => new URL(p, location.href).href;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+if (await getUser()) {
+  document.getElementById('auth').innerHTML = `<div class="card pad"><p>Du bist bereits angemeldet.</p><a class="btn" href="${next}">Weiter zur Fanwelt</a></div>`;
+} else {
+  const login = document.getElementById('login-form');
+  const reg = document.getElementById('registrieren');
+  if (location.hash === '#registrieren') reg.elements['username'].focus();
+  else if (nextParam) login.querySelector('.msg').innerHTML = msgHtml('Dieser Bereich ist nur für Mitglieder. Bitte melde dich an oder registriere dich kostenlos.', 'info');
+
+  // ---------- Anmelden ----------
+  login.addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = login.querySelector('.msg'), btn = login.querySelector('button[type=submit]');
+    const email = login.elements['email'].value.trim(), pw = login.elements['passwort'].value;
+    if (!EMAIL_RE.test(email) || !pw) { msg.innerHTML = msgHtml('Bitte gib deine E-Mail-Adresse und dein Passwort ein.', 'error'); return; }
+    btn.disabled = true;
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
+    btn.disabled = false;
+    if (error) msg.innerHTML = msgHtml(deFehler(error), 'error');
+    else location.href = next;
+  });
+
+  document.getElementById('reset-pw').addEventListener('click', async () => {
+    const msg = login.querySelector('.msg');
+    const email = login.elements['email'].value.trim();
+    if (!EMAIL_RE.test(email)) { msg.innerHTML = msgHtml('Bitte trage oben zuerst deine E-Mail-Adresse ein.', 'warn'); return; }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: pageUrl('profil.html#passwort') });
+    msg.innerHTML = error ? msgHtml(deFehler(error), 'error')
+      : msgHtml('Falls ein Konto mit dieser Adresse existiert, haben wir dir eine E-Mail mit einem Link zum Zurücksetzen geschickt. Schau bitte auch im Spam-Ordner nach.', 'ok');
+  });
+
+  // ---------- Passwortstärke ----------
+  const pw = reg.elements['passwort'], balken = reg.querySelector('.pw-staerke span'), pwText = document.getElementById('pw-text');
+  pw.addEventListener('input', () => {
+    const v = pw.value;
+    let p = 0;
+    if (v.length >= 10) p++;
+    if (v.length >= 14) p++;
+    if (/[a-zäöüß]/.test(v) && /[A-ZÄÖÜ]/.test(v)) p++;
+    if (/\d/.test(v)) p++;
+    if (/[^A-Za-zÄÖÜäöüß0-9]/.test(v)) p++;
+    const stufen = [['10%', '#ff6b6b', 'Zu kurz – mindestens 10 Zeichen'], ['30%', '#ff6b6b', 'Schwach'], ['55%', '#f4a261', 'Mittel'], ['75%', '#e9c46a', 'Gut'], ['90%', '#4ade80', 'Stark'], ['100%', '#4ade80', 'Sehr stark']];
+    const [w, c, t] = v.length < 10 ? stufen[0] : stufen[p];
+    balken.style.width = v ? w : '0';
+    balken.style.background = c;
+    pwText.textContent = v ? `Passwortstärke: ${t}` : 'Tipp: Ein langer Satz aus mehreren Wörtern ist sicher und leicht zu merken.';
+  });
+
+  // ---------- Registrieren ----------
+  reg.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = reg.elements, msg = reg.querySelector('.msg'), btn = reg.querySelector('button[type=submit]');
+    const username = f['username'].value.trim(), email = f['email'].value.trim(), land = f['land'].value;
+    const fehler = [];
+    if (username.length < 2 || username.length > 30) fehler.push('Der Benutzername muss 2 bis 30 Zeichen lang sein.');
+    if (!EMAIL_RE.test(email)) fehler.push('Bitte gib eine gültige E-Mail-Adresse ein.');
+    if (!['DE', 'AT', 'CH'].includes(land)) fehler.push('Bitte wähle dein Land aus.');
+    if (f['passwort'].value.length < 10) fehler.push('Das Passwort muss mindestens 10 Zeichen lang sein.');
+    if (f['passwort'].value !== f['passwort2'].value) fehler.push('Die beiden Passwörter stimmen nicht überein.');
+    if (!f['datenschutz'].checked) fehler.push('Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.');
+    if (!f['alter'].checked) fehler.push('Bitte bestätige die Altersangabe.');
+    if (fehler.length) { msg.innerHTML = `<div class="notice error">${fehler.map(t => `<div>${t}</div>`).join('')}</div>`; return; }
+
+    btn.disabled = true;
+    msg.innerHTML = '<p class="meta">Konto wird erstellt …</p>';
+    const { data, error } = await supabase.auth.signUp({
+      email, password: f['passwort'].value,
+      options: { data: { username, land }, emailRedirectTo: pageUrl('index.html') },
+    });
+    btn.disabled = false;
+    if (error) { msg.innerHTML = msgHtml(deFehler(error), 'error'); return; }
+    if (data.session) { location.href = next; return; }
+    reg.reset();
+    balken.style.width = '0';
+    msg.innerHTML = msgHtml(`Fast geschafft! Wir haben dir eine E-Mail an ${email} geschickt. Bitte klicke auf den Bestätigungslink darin – danach kannst du dich anmelden. Keine E-Mail bekommen? Schau bitte auch im Spam-Ordner nach.`, 'ok');
+  });
+}

@@ -1,0 +1,93 @@
+/* =====================================================================
+   ALBUM-MOTTOS
+   Welches Motto aktiv ist, stellst du in js/config.js ein (THEME = '…').
+   Für ein neues Album: einen Block kopieren, umbenennen, Farben ändern.
+   ===================================================================== */
+
+/* ---------- „Wir“ – tiefes Rot, weiße Schrift, Schreibschrift ---------- */
+[data-theme="wir"] {
+  --bg: #1a0407;
+  --bg-2: #24060a;
+  --surface: #33090f;
+  --surface-2: #4a0d15;
+  --border: #6e1a22;
+  --text: #fff6f4;
+  --muted: #f0bdb8;
+  --accent: #e8222e;
+  --accent-2: #b3101b;
+  --accent-hover: #ff7a80;
+  --accent-soft: rgba(232, 34, 46, .22);
+  --accent-glow: rgba(232, 34, 46, .45);
+  --highlight: #ffffff;
+  --star: #ffffff;
+  --glow-1: rgba(232, 34, 46, .55);
+  --glow-2: rgba(150, 10, 20, .6);
+  --headline-gradient: linear-gradient(90deg, #ffffff, #ffe1de);
+  --font-display: "Didot", "Bodoni MT", Georgia, serif;
+  --font-script: "Segoe Script", "Brush Script MT", "Snell Roundhand", "Apple Chancery", cursive;
+}
+
+/* Typografie wie auf dem Cover: Großbuchstaben mit viel Abstand */
+[data-theme="wir"] .logo {
+  font-family: var(--font);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: .22em;
+  font-size: .9rem;
+}
+[data-theme="wir"] h1,
+[data-theme="wir"] h2 {
+  font-family: var(--font);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+}
+[data-theme="wir"] h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); }
+[data-theme="wir"] h2 { font-size: 1.35rem; }
+
+/* Schreibschrift-Wort mit geschwungener Linie (wie „Wir“ auf dem Cover) */
+[data-theme="wir"] .glitzer {
+  display: inline-block;
+  font-family: var(--font-script);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-size: 1.25em;
+  color: #fff;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+[data-theme="wir"] .hero {
+  position: relative;
+  padding-bottom: 4rem;
+}
+[data-theme="wir"] .hero::after {
+  content: "";
+  position: absolute;
+  left: -4vw; right: -4vw; bottom: .5rem;
+  height: 70px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 70' preserveAspectRatio='none'%3E%3Cpath d='M0 50 C 200 65, 380 20, 560 38 S 820 62, 960 30 S 1140 18, 1200 26' fill='none' stroke='white' stroke-opacity='.85' stroke-width='2'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  pointer-events: none;
+}
+
+/* Buttons: kräftiges Rot bzw. weiße Umrandung */
+[data-theme="wir"] .btn { background: var(--accent); }
+[data-theme="wir"] .btn:hover { background: #ff3a45; }
+[data-theme="wir"] .btn-ghost { background: transparent; border-color: rgba(255, 255, 255, .55); }
+[data-theme="wir"] .btn-ghost:hover { background: rgba(255, 255, 255, .08); border-color: #fff; }
+[data-theme="wir"] .btn-danger { background: transparent; }
+[data-theme="wir"] .tab.active { background: var(--accent); }
+[data-theme="wir"] .main-nav a[aria-current="page"] { border-bottom-color: #fff; }
+[data-theme="wir"] :where(a:not(.btn, .logo, .ad)) { color: #ffb3b0; }
+[data-theme="wir"] :where(a:not(.btn, .logo, .ad)):hover { color: #fff; }
+[data-theme="wir"] .main-nav a:not(.btn) { color: var(--muted); }
+[data-theme="wir"] .main-nav a:not(.btn):hover,
+[data-theme="wir"] .main-nav a[aria-current="page"] { color: #fff; }
+[data-theme="wir"] h3 a:not(.btn) { color: var(--text); }
+[data-theme="wir"] .site-header { background: rgba(26, 4, 7, .85); }
+[data-theme="wir"] .main-nav { gap: .2rem .75rem; }
+[data-theme="wir"] .main-nav a { font-size: .9rem; }
+
+/* ---------- „Klassik“ – das bisherige Lila/Pink-Design ---------- */
+[data-theme="klassik"] { /* nutzt die Standardfarben aus style.css */ }

@@ -92,6 +92,32 @@ supabase/schema.sql    – Datenbank, Sicherheitsregeln, Bild-Speicher
 
 ---
 
+## Update 2: Mitgliederbereich (nur für angemeldete Fans)
+
+Ohne Anmeldung ist nur noch die **Startseite** (mit Vorstellung, Anmeldung, Impressum und Datenschutz) sichtbar. Alle Inhalte sind ausschließlich für Mitglieder – das wird von der **Datenbank selbst** durchgesetzt, nicht nur von der Website. Fan-Fotos sind privat und nur angemeldet abrufbar.
+
+1. Im Supabase **SQL Editor** den Inhalt von `supabase/update-2-mitgliederbereich.sql` ausführen.
+2. In `js/config.js` bei `CONTACT_EMAIL` deine Kontaktadresse eintragen.
+3. In `impressum.html` und `datenschutz.html` die gelb markierten Platzhalter ausfüllen.
+4. In Supabase unter **Authentication → Sign In / Providers → Email**: Mindestlänge für Passwörter auf **10** setzen und „Confirm email“ eingeschaltet lassen.
+5. In Supabase unter **Authentication → URL Configuration** als *Site URL* die Startseite eintragen.
+
+## E-Mail-Versand (wichtig vor dem Start!)
+
+Der eingebaute Supabase-Mailversand schickt Bestätigungs-Mails **nur an Mitglieder deines Supabase-Teams** und nur wenige pro Stunde. Damit sich Fans registrieren können, brauchst du einen eigenen Mail-Dienst („Custom SMTP“). Empfehlung: **Brevo** (Firmensitz Paris, DSGVO-konform, kostenloser Tarif).
+
+1. Am besten zuerst eine **eigene Domain** besorgen (z. B. `helene-fanwelt.de`, ca. 1 € im Monat). Ohne eigene Domain landen Mails oft im Spam. Mit eigener Domain wirkt auch die Absenderadresse seriös, z. B. `no-reply@helene-fanwelt.de`.
+2. Bei Brevo registrieren, die Domain unter **Senders, Domains & Dedicated IPs → Domains** hinzufügen und authentifizieren (Brevo zeigt die DNS-Einträge an, die du bei deinem Domain-Anbieter einträgst).
+3. In Brevo unter **SMTP & API → SMTP** einen **SMTP-Schlüssel** erzeugen.
+4. In Supabase: **Authentication → Emails → SMTP Settings** → „Enable custom SMTP“:
+   - Sender email: `no-reply@deine-domain.de` · Sender name: `Helene Fischer Fanwelt`
+   - Host: `smtp-relay.brevo.com` · Port: `587`
+   - Username: dein Brevo-SMTP-Login · Password: der SMTP-Schlüssel
+5. Danach unter **Authentication → Emails → Templates** die deutschen Vorlagen aus `supabase/email-vorlagen.md` eintragen.
+6. Mit einer eigenen Test-Adresse registrieren und prüfen, ob die Mail ankommt.
+
+---
+
 ## ⚠️ Rechtliches (bitte vor dem Start lesen – keine Rechtsberatung)
 - **Impressum & Datenschutz:** Die Seiten `impressum.html` und `datenschutz.html` enthalten Platzhalter (gelb markiert). Bitte mit echten Angaben ausfüllen, am besten über einen Generator (z. B. e-recht24.de). Mit Werbung ist die Seite geschäftsmäßig – dann ist ein Impressum Pflicht.
 - **Inoffiziell kennzeichnen:** Der Hinweis „Inoffizielle Fanseite“ steht bereits im Footer. Bitte kein offizielles Logo oder Artwork von Helene Fischer verwenden.

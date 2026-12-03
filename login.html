@@ -13,24 +13,44 @@
 </head>
 <body>
 <main class="container">
+<h1>Mitgliederbereich</h1>
+<p class="lead">Melde dich an oder werde kostenlos Mitglied der Fanwelt. Für Fans aus Deutschland, Österreich und der Schweiz.</p>
 <div class="grid-2" id="auth">
-  <form class="card form" id="login-form">
+  <form class="card form" id="login-form" novalidate>
     <h2>Anmelden</h2>
-    <div class="field"><label for="l_email">E-Mail</label><input id="l_email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="l_email">E-Mail-Adresse</label><input id="l_email" name="email" type="email" autocomplete="email" required></div>
     <div class="field"><label for="l_pw">Passwort</label><input id="l_pw" name="passwort" type="password" autocomplete="current-password" required></div>
     <div class="actions"><button class="btn" type="submit">Anmelden</button><button class="btn btn-ghost" type="button" id="reset-pw">Passwort vergessen?</button></div>
-    <div class="msg"></div>
+    <div class="msg" aria-live="polite"></div>
   </form>
-  <form class="card form" id="register-form">
-    <h2>Neu hier? Registrieren</h2>
-    <div class="field"><label for="r_name">Benutzername</label><input id="r_name" name="username" minlength="2" maxlength="30" required></div>
-    <div class="field"><label for="r_email">E-Mail</label><input id="r_email" name="email" type="email" autocomplete="email" required></div>
-    <div class="field"><label for="r_pw">Passwort <small>(mind. 8 Zeichen)</small></label><input id="r_pw" name="passwort" type="password" minlength="8" autocomplete="new-password" required></div>
-    <label class="check"><input type="checkbox" required> Ich habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen.</label>
+
+  <form class="card form" id="registrieren" novalidate>
+    <h2>Kostenlos registrieren</h2>
+    <div class="field"><label for="r_name">Benutzername <small>(öffentlich sichtbar für Mitglieder, 2–30 Zeichen)</small></label><input id="r_name" name="username" minlength="2" maxlength="30" autocomplete="nickname" required></div>
+    <div class="field"><label for="r_email">E-Mail-Adresse <small>(nie öffentlich sichtbar)</small></label><input id="r_email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="r_land">Land</label>
+      <select id="r_land" name="land" required>
+        <option value="">– bitte wählen –</option>
+        <option value="DE">Deutschland</option>
+        <option value="AT">Österreich</option>
+        <option value="CH">Schweiz</option>
+      </select></div>
+    <div class="field"><label for="r_pw">Passwort <small>(mindestens 10 Zeichen)</small></label>
+      <input id="r_pw" name="passwort" type="password" minlength="10" autocomplete="new-password" required>
+      <div class="pw-staerke" aria-hidden="true"><span></span></div>
+      <p class="pw-hinweis" id="pw-text">Tipp: Ein langer Satz aus mehreren Wörtern ist sicher und leicht zu merken.</p></div>
+    <div class="field"><label for="r_pw2">Passwort wiederholen</label><input id="r_pw2" name="passwort2" type="password" autocomplete="new-password" required></div>
+    <label class="check"><input type="checkbox" name="datenschutz" required> <span>Ich habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen und bin mit der Speicherung meiner Angaben einverstanden.</span></label>
+    <label class="check"><input type="checkbox" name="alter" required> <span>Ich bin mindestens 16 Jahre alt oder meine Eltern sind mit der Anmeldung einverstanden.</span></label>
     <div class="actions"><button class="btn" type="submit">Konto erstellen</button></div>
-    <div class="msg"></div>
+    <div class="msg" aria-live="polite"></div>
   </form>
 </div>
+
+<section class="trust" style="margin-top:2.2rem">
+  <h2>Deine Daten sind bei uns sicher</h2>
+  <div id="trust"></div>
+</section>
 </main>
 </body>
 </html>

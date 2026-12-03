@@ -1,0 +1,237 @@
+// Gemeinsame Funktionen für alle Seiten
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE_NAME, CONTACT_EMAIL } from './config.js';
+export { CONTACT_EMAIL };
+
+export const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('DEIN-PROJEKT');
+export const supabase = createClient(
+  configured ? SUPABASE_URL : 'https://example.supabase.co',
+  configured ? SUPABASE_ANON_KEY : 'nicht-konfiguriert'
+);
+
+// ---------- kleine Helfer ----------
+export function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+export function safeUrl(u) {
+  if (!u) return '';
+  try { const x = new URL(u, location.href); return ['http:', 'https:'].includes(x.protocol) ? x.href : ''; }
+  catch { return ''; }
+}
+export function fmtDate(d, opts = { day: 'numeric', month: 'long', year: 'numeric' }) {
+  if (!d) return '';
+  return new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('de-DE', opts);
+}
+export const stars = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '';
+export function nl2p(text) {
+  return esc(text).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+}
+// Fan-Fotos sind privat: Mitglieder bekommen zeitlich begrenzte Links (1 Stunde)
+export async function fanbildUrls(pfade) {
+  if (!pfade.length) return {};
+  const { data } = await supabase.storage.from('fanbilder').createSignedUrls(pfade, 3600);
+  return Object.fromEntries((data || []).filter(d => d.signedUrl).map(d => [d.path, d.signedUrl]));
+}
+export const msgHtml = (text, type = 'info') => `<div class="notice ${type}">${esc(text)}</div>`;
+
+// ---------- Fehlermeldungen auf Deutsch ----------
+const FEHLER = [
+  [/invalid login credentials/i, 'E-Mail-Adresse oder Passwort ist nicht korrekt.'],
+  [/email not confirmed/i, 'Bitte bestätige zuerst deine E-Mail-Adresse. Den Link dazu haben wir dir per E-Mail geschickt.'],
+  [/user already registered|already been registered/i, 'Mit dieser E-Mail-Adresse gibt es bereits ein Konto. Bitte melde dich an oder setze dein Passwort zurück.'],
+  [/password should be at least|password is too short/i, 'Das Passwort ist zu kurz. Bitte verwende mindestens 10 Zeichen.'],
+  [/weak password|password is known to be weak|pwned/i, 'Dieses Passwort ist zu unsicher oder bereits bekannt geworden. Bitte wähle ein anderes.'],
+  [/should be different from the old/i, 'Das neue Passwort muss sich vom bisherigen unterscheiden.'],
+  [/unable to validate email|invalid email|email address .* is invalid/i, 'Bitte gib eine gültige E-Mail-Adresse ein.'],
+  [/email address not authorized/i, 'An diese E-Mail-Adresse kann derzeit keine Mail verschickt werden. Bitte kontaktiere uns.'],
+  [/rate limit|too many requests|security purposes/i, 'Zu viele Versuche in kurzer Zeit. Bitte warte einige Minuten und versuche es dann erneut.'],
+  [/signups not allowed|signup is disabled/i, 'Registrierungen sind im Moment deaktiviert.'],
+  [/jwt expired|session.*(missing|expired)|not authenticated/i, 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.'],
+  [/failed to fetch|network/i, 'Keine Verbindung zum Server. Bitte prüfe deine Internetverbindung.'],
+  [/duplicate key.*username|23505/i, 'Dieser Benutzername ist leider schon vergeben.'],
+];
+export function deFehler(err) {
+  const text = `${err?.message || err || ''} ${err?.code || ''}`;
+  for (const [muster, de] of FEHLER) if (muster.test(text)) return de;
+  return 'Da ist leider etwas schiefgelaufen. Bitte versuche es erneut' + (CONTACT_EMAIL ? ` oder schreib uns an ${CONTACT_EMAIL}.` : '.');
+}
+
+// ---------- Anmeldung ----------
+let userP, profileP;
+export function getUser() {
+  return userP ??= supabase.auth.getSession().then(({ data }) => data.session?.user ?? null).catch(() => null);
+}
+export function getProfile() {
+  return profileP ??= getUser().then(async u => {
+    if (!u) return null;
+    const { data } = await supabase.from('profiles').select('*').eq('id', u.id).maybeSingle();
+    return data;
+  });
+}
+
+// ---------- Bilder ----------
+export async function uploadImage(bucket, file, ordner) {
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error(`"${file.name}": Nur JPG, PNG oder WebP erlaubt.`);
+  if (file.size > 5 * 1024 * 1024) throw new Error(`"${file.name}" ist größer als 5 MB.`);
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+  const pfad = `${ordner}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from(bucket).upload(pfad, file, { contentType: file.type });
+  if (error) throw error;
+  return pfad;
+}
+export async function deleteBerichtBilder(berichtId) {
+  const { data } = await supabase.from('berichte_bilder').select('pfad').eq('bericht_id', berichtId);
+  if (data?.length) await supabase.storage.from('fanbilder').remove(data.map(b => b.pfad));
+}
+
+// ---------- wiederverwendbare Bausteine ----------
+export function newsCard(n) {
+  const kurz = n.inhalt.length > 220 ? n.inhalt.slice(0, 220) + '…' : n.inhalt;
+  const bild = safeUrl(n.bild_url);
+  return `<article class="card news">
+    ${bild ? `<img class="card-img" src="${esc(bild)}" alt="" loading="lazy">` : ''}
+    <div class="card-body">
+      <p class="meta">${fmtDate(n.created_at)}</p>
+      <h3><a href="news.html?id=${n.id}">${esc(n.titel)}</a></h3>
+      <p>${esc(kurz)}</p>
+    </div></article>`;
+}
+
+export function konzertItem(k) {
+  const d = new Date(k.datum + 'T12:00:00');
+  const ticket = safeUrl(k.ticket_url);
+  const vergangen = k.datum < new Date().toISOString().slice(0, 10);
+  return `<article class="konzert">
+    <div class="datum-badge">
+      <span class="tag">${d.toLocaleDateString('de-DE', { day: '2-digit' })}</span>
+      <span class="monat">${d.toLocaleDateString('de-DE', { month: 'short' })}</span>
+      <span class="jahr">${d.getFullYear()}</span>
+    </div>
+    <div class="konzert-info">
+      <h3>${esc(k.stadt)}${k.location ? ` · ${esc(k.location)}` : ''}</h3>
+      <p class="meta">${[k.tour, k.land, k.uhrzeit && k.uhrzeit + ' Uhr'].filter(Boolean).map(esc).join(' · ')}</p>
+      ${k.hinweis ? `<p>${esc(k.hinweis)}</p>` : ''}
+    </div>
+    <div class="konzert-actions">
+      ${ticket && !vergangen ? `<a class="btn btn-small" href="${esc(ticket)}" target="_blank" rel="noopener">Tickets</a>` : ''}
+      <a class="btn btn-small btn-ghost" href="erlebnisse.html?konzert=${k.id}">Fan-Erlebnisse</a>
+    </div></article>`;
+}
+
+// ---------- Werbung ----------
+export async function renderAds() {
+  const slots = [...document.querySelectorAll('[data-ad-slot]')];
+  if (!slots.length || !configured) return;
+  const { data } = await supabase.from('werbung').select('id,titel,bild_url,ziel_url,platz').eq('aktiv', true);
+  if (!data?.length) return;
+  for (const slot of slots) {
+    const pool = data.filter(a => a.platz === slot.dataset.adSlot);
+    if (!pool.length) continue;
+    const ad = pool[Math.floor(Math.random() * pool.length)];
+    const href = safeUrl(ad.ziel_url), bild = safeUrl(ad.bild_url);
+    if (!href) continue;
+    slot.innerHTML = `<a class="ad" href="${esc(href)}" target="_blank" rel="sponsored noopener">
+      <span class="ad-label">Anzeige</span>
+      ${bild ? `<img src="${esc(bild)}" alt="${esc(ad.titel)}" loading="lazy">` : `<span class="ad-text">${esc(ad.titel)}</span>`}
+    </a>`;
+    slot.querySelector('a').addEventListener('click', () => { supabase.rpc('werbung_klick', { ad_id: ad.id }); });
+  }
+}
+
+// ---------- Datenschutz-Versprechen (Startseite & Anmeldung) ----------
+const ICON = {
+  eu: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2"/>',
+  hand: '<path d="M4 12l5 5L20 6"/>',
+  box: '<path d="M4 7h16v13H4zM9 11h6"/><path d="M3 4h18v3H3z"/>',
+  bin: '<path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+};
+const svg = k => `<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+export function trustHtml() {
+  const punkte = [
+    ['eu', 'Server in der EU', 'Deine Daten liegen in einem Rechenzentrum in Irland und unterliegen der DSGVO.'],
+    ['lock', 'Verschlüsselte Verbindung', 'Alle Daten werden ausschließlich verschlüsselt (HTTPS) übertragen.'],
+    ['key', 'Passwort bleibt geheim', 'Passwörter werden nur verschlüsselt gespeichert – auch wir können sie nicht lesen.'],
+    ['hand', 'Keine Weitergabe, kein Tracking', 'Wir verkaufen keine Daten, setzen keine Tracking- oder Werbe-Cookies und geben nichts an Dritte weiter.'],
+    ['box', 'Nur das Nötigste', 'Wir fragen nur nach E-Mail-Adresse, Benutzername und Land. Alles andere ist freiwillig.'],
+    ['bin', 'Jederzeit löschbar', 'In deinem Profil kannst du deine Daten herunterladen und dein Konto mit einem Klick endgültig löschen.'],
+  ];
+  return `<div class="trust-grid">${punkte.map(([i, t, d]) => `<div class="trust-item"><span class="trust-icon">${svg(i)}</span><div><strong>${t}</strong><p>${d}</p></div></div>`).join('')}</div>
+    <p class="trust-kontakt">Kommt dir etwas komisch vor oder hast du Fragen zu deinen Daten? Schreib uns jederzeit an
+    ${CONTACT_EMAIL ? `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : 'die Adresse im Impressum'} – wir antworten persönlich.</p>`;
+}
+
+// ---------- Kopf- und Fußbereich ----------
+const NAV_MITGLIEDER = [
+  ['index.html', 'Start'], ['news.html', 'News'], ['konzerte.html', 'Konzerte'],
+  ['erlebnisse.html', 'Fan-Erlebnisse'], ['charts.html', 'Charts'],
+  ['diskografie.html', 'Diskografie'], ['auszeichnungen.html', 'Gold & Platin'],
+  ['gaestebuch.html', 'Gästebuch'],
+];
+
+/**
+ * Baut Kopf- und Fußbereich.
+ * initLayout({ requireLogin: true }) leitet nicht angemeldete Besucher zur Anmeldung um.
+ */
+export async function initLayout({ requireLogin = false } = {}) {
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const [user, profile] = await Promise.all([getUser(), getProfile()]);
+
+  if (requireLogin && !user) {
+    location.replace(`login.html?next=${encodeURIComponent(page + location.search)}`);
+    return new Promise(() => {});   // Seite nicht weiter aufbauen
+  }
+
+  const nav = user
+    ? NAV_MITGLIEDER.map(([h, l]) => `<a href="${h}"${h === page ? ' aria-current="page"' : ''}>${l}</a>`).join('')
+    : `<a href="index.html"${page === 'index.html' ? ' aria-current="page"' : ''}>Start</a>
+       <a href="index.html#mitglied">Mitglied werden</a>`;
+  const auth = user
+    ? `${profile?.is_admin ? '<a href="admin.html">Admin</a>' : ''}
+       <a href="profil.html"${page === 'profil.html' ? ' aria-current="page"' : ''}>${esc(profile?.username || 'Mein Profil')}</a>
+       <a href="#" class="logout">Abmelden</a>`
+    : `<a href="login.html"${page === 'login.html' ? ' aria-current="page"' : ''}>Anmelden</a>
+       <a class="btn btn-small" href="login.html#registrieren">Registrieren</a>`;
+
+  const header = document.createElement('header');
+  header.className = 'site-header';
+  header.innerHTML = `
+    <div class="container header-inner">
+      <a class="logo" href="index.html"><span class="logo-mark">✦</span>${esc(SITE_NAME)}</a>
+      <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <nav class="main-nav">${nav}<span class="nav-auth">${auth}</span></nav>
+    </div>`;
+  document.body.prepend(header);
+  const toggle = header.querySelector('.nav-toggle');
+  toggle.onclick = () => toggle.setAttribute('aria-expanded', header.classList.toggle('open'));
+  header.querySelector('.logout')?.addEventListener('click', async e => {
+    e.preventDefault();
+    await supabase.auth.signOut();
+    location.href = 'index.html';
+  });
+
+  if (!configured) {
+    const b = document.createElement('div');
+    b.className = 'container';
+    b.innerHTML = msgHtml('Supabase ist noch nicht verbunden: Trage Project URL und anon key in js/config.js ein (siehe README).', 'warn');
+    header.after(b);
+  }
+
+  const footer = document.createElement('footer');
+  footer.className = 'site-footer';
+  footer.innerHTML = `<div class="container footer-grid">
+    <div>
+      <p><strong>Inoffizielle Fanseite.</strong> Diese Seite wird von Fans betrieben und steht in keiner Verbindung zu Helene Fischer, ihrem Management oder ihrer Plattenfirma.</p>
+      <p>Fans aus Deutschland, Österreich und der Schweiz sind herzlich willkommen.</p>
+    </div>
+    <div>
+      <p><strong>Fragen oder Bedenken zu deinen Daten?</strong><br>Schreib uns jederzeit: ${CONTACT_EMAIL ? `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : 'siehe Impressum'}</p>
+      <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+    </div>
+  </div>`;
+  document.body.append(footer);
+
+  renderAds();
+  return { user, profile };
+}

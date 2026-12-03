@@ -1,0 +1,40 @@
+import { supabase, initLayout, configured, esc, fmtDate, stars, newsCard, konzertItem, trustHtml } from '../app.js';
+
+const { user, profile } = await initLayout();
+const leer = text => `<p class="meta">${text}</p>`;
+
+if (!user) {
+  // Gäste sehen nur die Vorstellung der Fanwelt
+  document.getElementById('trust').innerHTML = trustHtml();
+  document.getElementById('mitglieder').remove();
+  document.getElementById('gast').hidden = false;
+} else {
+  document.getElementById('gast').remove();
+  document.getElementById('mitglieder').hidden = false;
+  if (profile?.username) {
+    document.getElementById('begruessung').innerHTML = `Hallo <span class="glitzer">${esc(profile.username)}</span>`;
+  }
+
+  if (configured) {
+    const heute = new Date().toISOString().slice(0, 10);
+    const [news, konzerte, berichte] = await Promise.all([
+      supabase.from('news').select('id,titel,inhalt,bild_url,created_at').eq('veroeffentlicht', true)
+        .order('created_at', { ascending: false }).limit(3),
+      supabase.from('konzerte').select('*').gte('datum', heute).order('datum').limit(5),
+      supabase.from('konzert_berichte').select('id,titel,text,bewertung,created_at,profiles(username),konzerte(stadt,datum)')
+        .eq('freigegeben', true).order('created_at', { ascending: false }).limit(3),
+    ]);
+
+    document.getElementById('news').innerHTML = news.data?.length
+      ? news.data.map(newsCard).join('') : leer('Noch keine News.');
+    document.getElementById('konzerte').innerHTML = konzerte.data?.length
+      ? konzerte.data.map(konzertItem).join('') : leer('Aktuell sind keine Termine eingetragen.');
+    document.getElementById('berichte').innerHTML = berichte.data?.length
+      ? berichte.data.map(b => `<article class="card bericht">
+          <header><h3><a href="erlebnisse.html">${esc(b.titel)}</a></h3><span class="stars">${stars(b.bewertung)}</span></header>
+          <p class="meta">von ${esc(b.profiles?.username || 'Fan')}${b.konzerte ? ` · ${esc(b.konzerte.stadt)}, ${fmtDate(b.konzerte.datum)}` : ''}</p>
+          <p>${esc(b.text.length > 160 ? b.text.slice(0, 160) + '…' : b.text)}</p>
+        </article>`).join('')
+      : leer('Noch keine Erlebnisse – teile als Erste/r deins!');
+  }
+}
