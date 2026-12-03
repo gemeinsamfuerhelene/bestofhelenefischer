@@ -1,0 +1,83 @@
+/* =====================================================================
+   EINHEITLICHE GRÖSSEN, KNÖPFE & AUSRICHTUNG
+   Wird nach style.css und themes.css geladen und gilt für jedes Motto.
+   ===================================================================== */
+
+/* ---------- Schriftgrößen: eine feste Skala ---------- */
+html[data-theme] body { font-size: 1rem; line-height: 1.65; }
+html[data-theme] h1 { font-size: 2.4rem; line-height: 1.15; margin: 0 0 .9rem; }
+html[data-theme] h2 { font-size: 1.35rem; line-height: 1.25; margin: 2.75rem 0 1.1rem; }
+html[data-theme] h3 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 .4rem; }
+html[data-theme] :is(.lead, .hero p, .album-band p, .cta-band .lead, .panel-info) { font-size: 1.05rem; max-width: 62ch; }
+html[data-theme] :is(.meta, label small, th, .footer-grid, .social-links + .meta, .pw-hinweis) { font-size: .875rem; }
+html[data-theme] :is(p, li, td, input, select, textarea, .trust-item p, .feature p, .step p) { font-size: 1rem; }
+html[data-theme] .eyebrow { font-size: .8rem; margin: 0 0 .6rem; }
+html[data-theme] .hero { padding: 2.5rem 0 4rem; }
+html[data-theme] .hero h1 { margin-bottom: 1rem; }
+html[data-theme] main > h1:first-child, html[data-theme] main > div > h1:first-child { margin-top: .5rem; }
+@media (max-width: 640px) {
+  html[data-theme] h1 { font-size: 1.85rem; }
+  html[data-theme] h2 { font-size: 1.2rem; margin-top: 2.2rem; }
+}
+
+/* ---------- Knöpfe: alle gleich hoch, gleiche Schrift ---------- */
+html[data-theme] :is(.btn, .btn-small, .chip, .tab, .termin-tab, .social-links .social-link, .intro-links a, .nav-auth .btn) {
+  box-sizing: border-box; min-height: 44px; padding: 0 1.25rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  font-size: .95rem; font-weight: 600; line-height: 1.2; white-space: nowrap;
+}
+html[data-theme] .nav-auth .btn { min-height: 38px; padding: 0 1rem; }   /* Kopfzeile etwas flacher */
+html[data-theme] :is(.actions, .hero-actions, .album-buttons, .social-links, .intro-links, .chips, .tabs) { gap: .6rem; }
+html[data-theme] .social-links .social-link svg { width: 14px; height: 14px; }
+
+/* ---------- Ausrichtung: alles linksbündig ---------- */
+html[data-theme] :is(.cta-band, .album-band, .trust, .features, .steps, .footer-grid, .legal) { text-align: left; }
+html[data-theme] .cta-band .hero-actions { justify-content: flex-start; }
+html[data-theme] .cta-band .lead { margin: 0 0 1.2rem; }
+html[data-theme] .album-band { align-items: flex-end; }
+html[data-theme] :is(.grid-2 > section, .grid-2 > form) { align-self: start; }
+html[data-theme] .more { margin-top: 1rem; }
+html[data-theme] :is(.album-band, .trust, .cta-band, .card.form, .konzert-felder) :is(h2, legend) { margin-top: 0; }
+html[data-theme] .album-band .eyebrow { margin-bottom: .3rem; }
+
+/* ---------- Abstände: gleichmäßiger Rhythmus ---------- */
+html[data-theme] :is(.stack, .cards, .features, .steps) { gap: 1.1rem; }
+html[data-theme] :is(.card-body, .card.form, .card.bericht, .card.cta, .card.pad, .feature, .step, .trust, .album-band, .cta-band) { padding: 1.5rem; }
+html[data-theme] .cta-band, html[data-theme] .trust { margin-top: 2.75rem; }
+
+
+/* =====================================================================
+   TESTVERSION „OHNE KACHELN“  (data-layout="flach")
+   Keine Kästen mehr – Inhalte werden nur durch feine Linien getrennt.
+   ===================================================================== */
+html[data-layout="flach"] :is(.card, .feature, .step, .trust, .album-band, .cta-band, .konzert, .stat, .tv-kurz, .admin-row, .table-wrap) {
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+html[data-layout="flach"] :is(.card-body, .card.form, .card.bericht, .card.cta, .card.pad, .feature, .step, .trust, .album-band, .cta-band, .tv-kurz, .admin-row, .konzert) {
+  padding-left: 0; padding-right: 0;
+}
+/* Listen & Raster: jedes Element bekommt oben eine feine Linie */
+html[data-layout="flach"] :is(.stack, .cards, .features, .steps, .admin-list) { gap: 0 2.5rem; }
+html[data-layout="flach"] :is(.stack, .cards, .features, .steps, .admin-list) > * {
+  border-top: 1px solid var(--border); padding-top: 1.25rem; padding-bottom: 1.25rem;
+}
+html[data-layout="flach"] .card-img { border-radius: 4px; margin-bottom: .9rem; }
+html[data-layout="flach"] .card-body { padding-top: 0; padding-bottom: 0; }
+/* Große Bereiche: Linie oben statt Kasten */
+html[data-layout="flach"] :is(.album-band, .trust, .cta-band) { border-top: 1px solid var(--border); padding-top: 2rem; padding-bottom: 0; }
+html[data-layout="flach"] .album-band { border-bottom: 1px solid var(--border); padding-bottom: 2rem; }
+/* Formulare: offen, nur eine Linie darüber */
+html[data-layout="flach"] .card.form { border-top: 1px solid var(--border); padding-top: 1.5rem; padding-bottom: 1rem; }
+html[data-layout="flach"] .konzert-felder { border: 0; border-left: 2px solid var(--accent); border-radius: 0; padding: .2rem 0 .2rem 1.1rem; }
+html[data-layout="flach"] .konzert-felder legend { padding: 0 0 .5rem; }
+/* Kennzahlen: Zahl mit roter Linie links */
+html[data-layout="flach"] .stat { border-left: 2px solid var(--accent); padding: .2rem 0 .2rem 1rem; }
+/* Tabellen: ohne Rahmen, nur Zeilenlinien */
+html[data-layout="flach"] th { background: none; }
+html[data-layout="flach"] .termin-tabelle thead th { border-top: 0; border-bottom: 2px solid var(--border); }
+html[data-layout="flach"] :is(.termin-tabelle.live, .termin-tabelle.tv) thead th:first-child { padding-left: 0; }
+html[data-layout="flach"] td:first-child, html[data-layout="flach"] th:first-child { padding-left: 0; }
+/* Reiter der Terminseite: schlichte Unterstreichung */
+html[data-layout="flach"] .termin-tab[aria-selected="true"] { background: none; border-color: transparent; box-shadow: none; border-bottom: 2px solid var(--text); }
+/* Kleine Symbole ohne Kreis-Kachel */
+html[data-layout="flach"] .trust-icon { background: none; }
