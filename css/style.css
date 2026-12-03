@@ -296,3 +296,26 @@ details ol { padding-left: 1.3rem; margin: .5rem 0 0; color: var(--muted); }
   .intro::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .intro { transition: none; } .intro-cover, .intro-cover::after, .intro-text, .intro-bild figcaption { animation: none; } }
+
+/* ---------- Album-Links, Shop & Social Media ---------- */
+.album-buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+.album-buttons .btn svg { flex: none; }
+.album-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem 2rem; margin: 1rem 0 2.4rem;
+  padding: 1.6rem 1.8rem; border-radius: var(--radius); border: 1px solid var(--border);
+  background: linear-gradient(120deg, var(--surface-2), var(--surface)); }
+.album-band > div:first-child { flex: 1 1 320px; }
+.album-band h2 { margin: .1rem 0 .4rem; }
+.album-band p { margin: 0; color: var(--muted); }
+.album-band .eyebrow { margin: 0; }
+.social-links { display: flex; flex-wrap: wrap; gap: .45rem; margin: .4rem 0; }
+.social-links .social-link { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .75rem; border-radius: 999px; font-size: .85rem;
+  border: 1px solid var(--border); color: var(--text); text-decoration: none; background: var(--surface); }
+.social-links .social-link:hover { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+.social-link svg { width: 13px; height: 13px; opacity: .7; }
+.footer-grid { grid-template-columns: 1.2fr 1fr 1fr; }
+@media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr; } }
+.intro-links-titel { margin: -.6rem 0 .5rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .2em; opacity: .9; }
+.intro-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.6rem; }
+.intro-links a { padding: .45rem 1rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .7); color: #fff; text-decoration: none; font-size: .9rem; font-weight: 600; }
+.intro-links a:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+@media (max-width: 760px) { .intro-links { justify-content: center; } }

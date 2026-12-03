@@ -1,5 +1,5 @@
 // Countdown-Intro vor der Startseite (Einstellungen in js/config.js → INTRO)
-import { INTRO, SITE_NAME } from './config.js';
+import { INTRO, SITE_NAME, LINKS } from './config.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -34,6 +34,11 @@ export function zeigeIntro() {
           ${['Tage', 'Stunden', 'Minuten', 'Sekunden'].map(l => `<div><span class="zahl">00</span><span class="label">${l}</span></div>`).join('')}
         </div>
         <p class="intro-sr" aria-live="polite"></p>
+        ${LINKS ? `<p class="intro-links-titel"></p>
+        <div class="intro-links">
+          ${LINKS.streaming.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join('')}
+          ${LINKS.shop ? `<a href="${esc(LINKS.shop.url)}" target="_blank" rel="noopener">${esc(LINKS.shop.name)}</a>` : ''}
+        </div>` : ''}
         <button class="btn intro-weiter" type="button">Weiter zur ${esc(SITE_NAME)}</button>
       </div>
     </div>`;
@@ -58,10 +63,14 @@ export function zeigeIntro() {
         setText(INTRO.nachher);
         el.classList.add('ist-da');
         el.querySelector('.intro-sr').textContent = INTRO.nachher.oben;
+        const lt = el.querySelector('.intro-links-titel'); if (lt) lt.textContent = 'Jetzt anhören & bestellen';
       }
       return;
     }
-    if (zustand !== 'vorher') { zustand = 'vorher'; setText(INTRO.vorher); }
+    if (zustand !== 'vorher') {
+      zustand = 'vorher'; setText(INTRO.vorher);
+      const lt = el.querySelector('.intro-links-titel'); if (lt) lt.textContent = 'Vormerken & vorbestellen';
+    }
     const s = Math.floor(rest / 1000);
     const werte = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
     werte.forEach((w, i) => { zahlen[i].textContent = String(w).padStart(2, '0'); });

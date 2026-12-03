@@ -1,8 +1,9 @@
 import { zeigeIntro } from '../intro.js';
-import { supabase, initLayout, configured, esc, fmtDate, stars, newsCard, konzertItem, trustHtml } from '../app.js';
+import { supabase, initLayout, configured, esc, fmtDate, stars, newsCard, konzertItem, trustHtml, albumButtonsHtml } from '../app.js';
 
 zeigeIntro();
 const { user, profile } = await initLayout();
+document.querySelectorAll('.album-band-buttons').forEach(el => { el.innerHTML = albumButtonsHtml(); });
 const leer = text => `<p class="meta">${text}</p>`;
 
 if (!user) {

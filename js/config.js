@@ -27,3 +27,23 @@ export const INTRO = {
   bild: 'img/intro-cover.webp.webp',           // Bilddatei im Ordner img
   bildnachweis: 'Foto: © Armin Morbach',
 };
+
+// =====================================================================
+//  OFFIZIELLE LINKS (Streaming, Shop, Social Media)
+//  Quelle: www.helene-fischer.de – bei Bedarf hier anpassen.
+//  Tipp: Sobald es direkte Album-Links zu "WIR" gibt, einfach die URL ersetzen.
+// =====================================================================
+export const LINKS = {
+  streaming: [
+    { name: 'Spotify',     url: 'https://open.spotify.com/artist/7MzHPIXAqIOCnvK0sVY72W' },
+    { name: 'Apple Music', url: 'https://music.apple.com/de/artist/helene-fischer/120785706' },
+  ],
+  shop: { name: 'Offizieller Shop', url: 'https://shop.helene-fischer.de' },
+  social: [
+    { name: 'Instagram',           url: 'https://www.instagram.com/helenefischer' },
+    { name: 'Facebook',            url: 'https://facebook.com/116979245036021' },
+    { name: 'YouTube',             url: 'https://www.youtube.com/channel/UCn3yU2bHX_8HMCfXOBTkXCg' },
+    { name: 'TikTok',              url: 'https://www.tiktok.com/@helenefischer' },
+    { name: 'Offizielle Webseite', url: 'https://www.helene-fischer.de' },
+  ],
+};

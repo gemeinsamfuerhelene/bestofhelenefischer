@@ -1,6 +1,6 @@
 // Gemeinsame Funktionen für alle Seiten
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE_NAME, CONTACT_EMAIL } from './config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE_NAME, CONTACT_EMAIL, LINKS } from './config.js';
 export { CONTACT_EMAIL };
 
 export const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('DEIN-PROJEKT');
@@ -162,6 +162,29 @@ export function trustHtml() {
     ${CONTACT_EMAIL ? `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : 'die Adresse im Impressum'} – wir antworten persönlich.</p>`;
 }
 
+// ---------- Offizielle Links (Streaming, Shop, Social Media) ----------
+const I = {
+  play: '<path d="M8 5v14l11-7z"/>',
+  bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  extern: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+};
+const ic = (k, fill = false) => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const ext = (u, cls, inner, label) => `<a class="${cls}" href="${esc(safeUrl(u))}" target="_blank" rel="noopener" aria-label="${esc(label)} (öffnet in neuem Tab)">${inner}</a>`;
+
+/** Buttons: Album streamen + offizieller Shop */
+export function albumButtonsHtml(cls = 'btn') {
+  if (!LINKS) return '';
+  return `<div class="album-buttons">
+    ${LINKS.streaming.map(l => ext(l.url, cls, `${ic('play', true)}<span>${esc(l.name)}</span>`, `${l.name}`)).join('')}
+    ${LINKS.shop ? ext(LINKS.shop.url, cls + ' btn-ghost', `${ic('bag')}<span>${esc(LINKS.shop.name)}</span>`, LINKS.shop.name) : ''}
+  </div>`;
+}
+/** Leiste mit den offiziellen Kanälen */
+export function socialHtml() {
+  if (!LINKS?.social?.length) return '';
+  return `<div class="social-links">${LINKS.social.map(l => ext(l.url, 'social-link', `<span>${esc(l.name)}</span>${ic('extern')}`, `Helene Fischer bei ${l.name}`)).join('')}</div>`;
+}
+
 // ---------- Kopf- und Fußbereich ----------
 const NAV_MITGLIEDER = [
   ['index.html', 'Start'], ['news.html', 'News'], ['konzerte.html', 'Konzerte'],
@@ -224,6 +247,11 @@ export async function initLayout({ requireLogin = false } = {}) {
     <div>
       <p><strong>Inoffizielle Fanseite.</strong> Diese Seite wird von Fans betrieben und steht in keiner Verbindung zu Helene Fischer, ihrem Management oder ihrer Plattenfirma.</p>
       <p>Fans aus Deutschland, Österreich und der Schweiz sind herzlich willkommen.</p>
+    </div>
+    <div class="footer-offiziell">
+      <p><strong>Helene Fischer offiziell</strong></p>
+      ${socialHtml()}
+      <p class="meta" style="font-size:.8rem">Links zu den offiziellen Kanälen der Künstlerin.</p>
     </div>
     <div>
       <p><strong>Fragen oder Bedenken zu deinen Daten?</strong><br>Schreib uns jederzeit: ${CONTACT_EMAIL ? `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : 'siehe Impressum'}</p>
