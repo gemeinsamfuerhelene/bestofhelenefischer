@@ -3,7 +3,6 @@
 So trägst du sie ein: Supabase → **Authentication → Emails → Templates**.
 Für jede Vorlage den **Betreff** (Subject) und den **Inhalt** (Message body, Feld „Source“) ersetzen und speichern.
 
-Vorher `KONTAKT-E-MAIL` durch deine Kontaktadresse ersetzen (in allen vier Vorlagen).
 
 > Hinweis: Supabase lässt die Vorlagen nur bearbeiten, wenn ein eigener E-Mail-Versand (Custom SMTP) eingerichtet ist – siehe README, Abschnitt „E-Mail-Versand“.
 
@@ -35,7 +34,7 @@ Bitte bestätige deine Anmeldung bei der Helene Fischer Fanwelt
     </div>
     <div style="padding:18px 30px;background:#faf5f5;color:#8a7475;font-size:12px;line-height:1.5;text-align:center;">
       Inoffizielle Fanseite – nicht verbunden mit Helene Fischer oder ihrem Management.<br>
-      Fragen zu deinen Daten? Schreib uns an KONTAKT-E-MAIL
+      Fragen zu deinen Daten? Schreib uns an helene-fanwelt@web.de
     </div>
   </div>
 </div>
@@ -69,7 +68,7 @@ Neues Passwort für die Helene Fischer Fanwelt
     </div>
     <div style="padding:18px 30px;background:#faf5f5;color:#8a7475;font-size:12px;line-height:1.5;text-align:center;">
       Inoffizielle Fanseite – nicht verbunden mit Helene Fischer oder ihrem Management.<br>
-      Fragen zu deinen Daten? Schreib uns an KONTAKT-E-MAIL
+      Fragen zu deinen Daten? Schreib uns an helene-fanwelt@web.de
     </div>
   </div>
 </div>
@@ -103,7 +102,7 @@ Bitte bestätige deine neue E-Mail-Adresse
     </div>
     <div style="padding:18px 30px;background:#faf5f5;color:#8a7475;font-size:12px;line-height:1.5;text-align:center;">
       Inoffizielle Fanseite – nicht verbunden mit Helene Fischer oder ihrem Management.<br>
-      Fragen zu deinen Daten? Schreib uns an KONTAKT-E-MAIL
+      Fragen zu deinen Daten? Schreib uns an helene-fanwelt@web.de
     </div>
   </div>
 </div>
@@ -137,7 +136,7 @@ Dein Anmeldelink für die Helene Fischer Fanwelt
     </div>
     <div style="padding:18px 30px;background:#faf5f5;color:#8a7475;font-size:12px;line-height:1.5;text-align:center;">
       Inoffizielle Fanseite – nicht verbunden mit Helene Fischer oder ihrem Management.<br>
-      Fragen zu deinen Daten? Schreib uns an KONTAKT-E-MAIL
+      Fragen zu deinen Daten? Schreib uns an helene-fanwelt@web.de
     </div>
   </div>
 </div>
