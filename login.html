@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anmelden · Helene Fischer Fanwelt</title>
+  <meta name="description" content="Inoffizielle Helene Fischer Fanseite: News, Konzerte, Fan-Erlebnisse, Charts, Diskografie und Gold- &amp; Platin-Datenbank.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/pages/login.js"></script>
+</head>
+<body>
+<main class="container">
+<div class="grid-2" id="auth">
+  <form class="card form" id="login-form">
+    <h2>Anmelden</h2>
+    <div class="field"><label for="l_email">E-Mail</label><input id="l_email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="l_pw">Passwort</label><input id="l_pw" name="passwort" type="password" autocomplete="current-password" required></div>
+    <div class="actions"><button class="btn" type="submit">Anmelden</button><button class="btn btn-ghost" type="button" id="reset-pw">Passwort vergessen?</button></div>
+    <div class="msg"></div>
+  </form>
+  <form class="card form" id="register-form">
+    <h2>Neu hier? Registrieren</h2>
+    <div class="field"><label for="r_name">Benutzername</label><input id="r_name" name="username" minlength="2" maxlength="30" required></div>
+    <div class="field"><label for="r_email">E-Mail</label><input id="r_email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="r_pw">Passwort <small>(mind. 8 Zeichen)</small></label><input id="r_pw" name="passwort" type="password" minlength="8" autocomplete="new-password" required></div>
+    <label class="check"><input type="checkbox" required> Ich habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen.</label>
+    <div class="actions"><button class="btn" type="submit">Konto erstellen</button></div>
+    <div class="msg"></div>
+  </form>
+</div>
+</main>
+</body>
+</html>
