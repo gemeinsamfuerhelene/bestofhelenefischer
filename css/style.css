@@ -319,3 +319,31 @@ details ol { padding-left: 1.3rem; margin: .5rem 0 0; color: var(--muted); }
 .intro-links a { padding: .45rem 1rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .7); color: #fff; text-decoration: none; font-size: .9rem; font-weight: 600; }
 .intro-links a:hover { background: rgba(255, 255, 255, .14); color: #fff; }
 @media (max-width: 760px) { .intro-links { justify-content: center; } }
+
+/* ---------- Terminseite: Live & TV ---------- */
+.termin-tabs { display: flex; gap: .5rem; margin: 1.4rem 0 0; border-bottom: 2px solid var(--border); }
+.termin-tab { display: inline-flex; align-items: center; gap: .55rem; padding: .85rem 1.3rem; font: inherit; font-weight: 600; font-size: 1.02rem; cursor: pointer;
+  color: var(--muted); background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: 12px 12px 0 0; margin-bottom: -2px; }
+.termin-tab:hover { color: var(--text); }
+.termin-tab[aria-selected="true"] { color: var(--text); background: var(--surface); border-color: var(--border); border-bottom: 2px solid var(--surface); }
+.termin-tab.live[aria-selected="true"] { box-shadow: inset 0 3px 0 var(--accent); }
+.termin-tab.tv[aria-selected="true"] { box-shadow: inset 0 3px 0 #ffffff; }
+.termin-tab .anzahl:not(:empty) { min-width: 1.6rem; padding: .05rem .45rem; border-radius: 999px; font-size: .78rem; background: var(--surface-2); text-align: center; }
+.termin-panel { padding: 1.3rem 0 0; }
+.panel-info { display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; color: var(--muted); }
+.art-badge { display: inline-block; padding: .1rem .5rem; border-radius: 6px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; vertical-align: middle; }
+.art-badge.live { background: var(--accent); color: #fff; }
+.art-badge.tv { background: #fff; color: #8f0d15; }
+.art-pill { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; border: 1px solid var(--border); }
+.sender { display: inline-block; padding: .15rem .55rem; border-radius: 6px; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); }
+.termin-tabelle .wt { display: inline-block; min-width: 2.1rem; color: var(--muted); }
+.termin-tabelle td.aktionen { text-align: right; white-space: nowrap; }
+.termin-tabelle td.aktionen .btn + .btn { margin-left: .4rem; }
+.termin-tabelle tr.heute td { background: var(--accent-soft); }
+.termin-tabelle.tv thead th { border-top: 3px solid #fff; }
+.termin-tabelle.live thead th { border-top: 3px solid var(--accent); }
+.vergangen { margin: 1.4rem 0 0; }
+.vergangen > div { margin-top: .8rem; opacity: .85; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tv-kurz { display: flex; gap: .8rem; align-items: center; padding: .8rem 1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+@media (max-width: 640px) { .termin-tab { padding: .7rem .8rem; font-size: .92rem; } }

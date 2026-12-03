@@ -1,5 +1,5 @@
 import { zeigeIntro } from '../intro.js';
-import { supabase, initLayout, configured, esc, fmtDate, stars, newsCard, konzertItem, trustHtml, albumButtonsHtml } from '../app.js';
+import { supabase, initLayout, configured, esc, fmtDate, stars, newsCard, konzertItem, trustHtml, albumButtonsHtml, heuteISO } from '../app.js';
 
 zeigeIntro();
 const { user, profile } = await initLayout();
@@ -19,14 +19,19 @@ if (!user) {
   }
 
   if (configured) {
-    const heute = new Date().toISOString().slice(0, 10);
-    const [news, konzerte, berichte] = await Promise.all([
+    const heute = heuteISO();
+    const [news, konzerte, berichte, tv] = await Promise.all([
       supabase.from('news').select('id,titel,inhalt,bild_url,created_at').eq('veroeffentlicht', true)
         .order('created_at', { ascending: false }).limit(3),
       supabase.from('konzerte').select('*').gte('datum', heute).order('datum').limit(5),
       supabase.from('konzert_berichte').select('id,titel,text,bewertung,created_at,profiles(username),konzerte(stadt,datum)')
         .eq('freigegeben', true).order('created_at', { ascending: false }).limit(3),
+      supabase.from('tv_termine').select('*').gte('datum', heute).order('datum').order('uhrzeit').limit(3),
     ]);
+    document.getElementById('tv').innerHTML = tv.data?.length
+      ? tv.data.map(t => `<div class="tv-kurz"><span class="art-badge tv">TV</span>
+          <div><strong>${esc(t.sendung)}</strong><br><span class="meta">${fmtDate(t.datum, { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}${t.uhrzeit ? ', ' + esc(t.uhrzeit) + ' Uhr' : ''} · ${esc(t.sender)}</span></div></div>`).join('')
+      : leer('Aktuell sind keine TV-Termine eingetragen.');
 
     document.getElementById('news').innerHTML = news.data?.length
       ? news.data.map(newsCard).join('') : leer('Noch keine News.');

@@ -86,8 +86,8 @@
 [data-theme="wir"] .main-nav a[aria-current="page"] { color: #fff; }
 [data-theme="wir"] h3 a:not(.btn) { color: var(--text); }
 [data-theme="wir"] .site-header { background: rgba(26, 4, 7, .85); }
-[data-theme="wir"] .main-nav { gap: .2rem .75rem; }
-[data-theme="wir"] .main-nav a { font-size: .9rem; }
+[data-theme="wir"] .main-nav { gap: .2rem .65rem; }
+[data-theme="wir"] .main-nav a { font-size: .87rem; }
 
 /* ---------- „Klassik“ – das bisherige Lila/Pink-Design ---------- */
 [data-theme="klassik"] { /* nutzt die Standardfarben aus style.css */ }

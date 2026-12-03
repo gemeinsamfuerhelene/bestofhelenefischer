@@ -22,6 +22,8 @@ export function fmtDate(d, opts = { day: 'numeric', month: 'long', year: 'numeri
   if (!d) return '';
   return new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('de-DE', opts);
 }
+// Heutiges Datum nach deutscher Zeit (YYYY-MM-DD)
+export const heuteISO = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
 export const stars = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '';
 export function nl2p(text) {
   return esc(text).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
@@ -187,7 +189,7 @@ export function socialHtml() {
 
 // ---------- Kopf- und Fußbereich ----------
 const NAV_MITGLIEDER = [
-  ['index.html', 'Start'], ['news.html', 'News'], ['konzerte.html', 'Konzerte'],
+  ['index.html', 'Start'], ['news.html', 'News'], ['konzerte.html', 'Termine'],
   ['erlebnisse.html', 'Fan-Erlebnisse'], ['charts.html', 'Charts'],
   ['diskografie.html', 'Diskografie'], ['auszeichnungen.html', 'Gold & Platin'],
   ['gaestebuch.html', 'Gästebuch'],
