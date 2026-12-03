@@ -35,7 +35,7 @@ zeige(location.hash === '#tv' ? 'tv' : 'live');
 function liveTabelle(rows, vergangen) {
   if (!rows.length) return `<p class="meta">${vergangen ? 'Noch keine vergangenen Live-Termine.' : 'Aktuell sind keine Live-Termine eingetragen.'}</p>`;
   return `<div class="table-wrap"><table class="termin-tabelle live">
-    <thead><tr><th>Datum</th><th>Uhrzeit</th><th>Stadt</th><th>Location</th><th>Land</th><th>Tour / Anlass</th><th><span class="sr">Aktionen</span></th></tr></thead>
+    <thead><tr><th>Datum</th><th>Uhrzeit</th><th>Stadt</th><th>Location</th><th>Land</th><th>Tour / Anlass</th><th><span class="sr">Tickets</span></th></tr></thead>
     <tbody>${rows.map(k => `<tr${k.datum === heute ? ' class="heute"' : ''}>
       <td>${datum(k.datum)}${k.datum === heute ? ' <span class="art-badge live">HEUTE</span>' : ''}</td>
       <td>${esc(k.uhrzeit || '–')}</td>
@@ -43,8 +43,7 @@ function liveTabelle(rows, vergangen) {
       <td class="wrap">${esc(k.location || '–')}</td>
       <td>${esc(k.land || '')}</td>
       <td class="wrap">${esc(k.tour || '')}${k.hinweis ? `<br><span class="meta">${esc(k.hinweis)}</span>` : ''}</td>
-      <td class="aktionen">${!vergangen ? link(k.ticket_url, 'Tickets') : ''}
-        <a class="btn btn-small btn-ghost" href="erlebnisse.html?konzert=${k.id}">Fan-Erlebnisse</a></td>
+      <td class="aktionen">${link(k.ticket_url, 'Tickets')}</td>
     </tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -72,15 +71,13 @@ if (configured) {
   if (tv.error) $('tv-kommend').innerHTML = msgHtml(tv.error.message, 'error');
 
   const teile = (rows = []) => [rows.filter(r => r.datum >= heute), rows.filter(r => r.datum < heute).reverse()];
-  const [lk, lv] = teile(live.data || []);
+  const [lk] = teile(live.data || []);
   const [tk, tvv] = teile(tv.data || []);
 
   $('live-kommend').innerHTML = liveTabelle(lk, false);
-  $('live-vergangen').innerHTML = liveTabelle(lv, true);
   $('tv-kommend').innerHTML = tvTabelle(tk, false);
   $('tv-vergangen').innerHTML = tvTabelle(tvv, true);
   $('anzahl-live').textContent = lk.length;
   $('anzahl-tv').textContent = tk.length;
-  $('live-vergangen-titel').textContent = `Vergangene Live-Termine (${lv.length})`;
   $('tv-vergangen-titel').textContent = `Vergangene TV-Termine (${tvv.length})`;
 }

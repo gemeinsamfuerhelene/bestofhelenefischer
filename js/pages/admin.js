@@ -103,7 +103,7 @@ const TABLES = {
   },
   konzert_berichte: {
     label: 'Fan-Erlebnisse', order: 'created_at', desc: true, moderate: 'freigegeben', select: '*, profiles(username)',
-    row: r => `<strong>${esc(r.titel)}</strong> <span class="meta">von ${esc(r.profiles?.username || '?')} · ${fmtDate(r.created_at)}${r.freigegeben ? '' : ' · <span class="badge-off">ausgeblendet</span>'}</span><p>${kurz(r.text)}</p>`,
+    row: r => `<strong>${esc(r.titel)}</strong> <span class="meta">${r.konzert_stadt ? esc(r.konzert_stadt) + ', ' + fmtDate(r.konzert_datum) + ' · ' : ''}von ${esc(r.profiles?.username || '?')} · ${fmtDate(r.created_at)}${r.freigegeben ? '' : ' · <span class="badge-off">ausgeblendet</span>'}</span><p>${kurz(r.text)}</p>`,
   },
   gaestebuch: {
     label: 'Gästebuch', order: 'created_at', desc: true, moderate: 'sichtbar', select: '*, profiles(username)',

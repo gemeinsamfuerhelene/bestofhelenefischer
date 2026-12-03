@@ -1,63 +1,85 @@
-import { supabase, initLayout, configured, getUser, esc, fmtDate, stars, nl2p, fanbildUrls, uploadImage, msgHtml, deFehler } from '../app.js';
+import { supabase, initLayout, configured, getUser, esc, fmtDate, stars, nl2p, fanbildUrls, uploadImage, msgHtml, deFehler, heuteISO } from '../app.js';
 
 await initLayout({ requireLogin: true });
 
 const MAX_FOTOS = 6;
-let konzertId = new URLSearchParams(location.search).get('konzert') || '';
-const filter = document.getElementById('filter');
-const formWrap = document.getElementById('form-wrap');
-const liste = document.getElementById('liste');
+const $ = id => document.getElementById(id);
+const formWrap = $('form-wrap');
+const liste = $('liste');
+let alle = [], urls = {};
 
-const konzerte = configured
-  ? (await supabase.from('konzerte').select('id,datum,stadt,location').order('datum', { ascending: false })).data || []
-  : [];
-const kLabel = k => `${fmtDate(k.datum)} – ${k.stadt}${k.location ? ` (${k.location})` : ''}`;
-const optionen = konzerte.map(k => `<option value="${k.id}">${esc(kLabel(k))}</option>`).join('');
+// ---------- Darstellung ----------
+function konzertInfo(b) {
+  const d = b.konzert_datum || b.konzerte?.datum;
+  const stadt = b.konzert_stadt || b.konzerte?.stadt;
+  const teile = [stadt, b.konzert_location || b.konzerte?.location].filter(Boolean).map(esc).join(', ');
+  if (!d && !teile) return '';
+  return `<p class="konzert-info-zeile"><span class="art-badge live">KONZERT</span>
+    ${teile ? `<strong>${teile}</strong>` : ''}${d ? ` · ${fmtDate(d)}` : ''}${b.konzert_anlass ? ` · ${esc(b.konzert_anlass)}` : ''}</p>`;
+}
 
-filter.innerHTML = `<option value="">Alle Konzerte</option>${optionen}`;
-filter.value = konzertId;
-filter.onchange = () => {
-  konzertId = filter.value;
-  history.replaceState(null, '', konzertId ? `?konzert=${konzertId}` : location.pathname);
-  laden();
-};
-
-function berichtCard(b, urls) {
+function berichtCard(b) {
   const bilder = b.berichte_bilder || [];
   return `<article class="card bericht">
     <header><h3>${esc(b.titel)}</h3><span class="stars" aria-label="${b.bewertung} von 5 Sternen">${stars(b.bewertung)}</span></header>
-    <p class="meta">von ${esc(b.profiles?.username || 'Fan')} · ${fmtDate(b.created_at)}${b.konzerte ? ` · Konzert: ${esc(b.konzerte.stadt)}, ${fmtDate(b.konzerte.datum)}` : ''}</p>
+    ${konzertInfo(b)}
+    <p class="meta">von ${esc(b.profiles?.username || 'Fan')} · geteilt am ${fmtDate(b.created_at)}</p>
     ${nl2p(b.text)}
     ${bilder.length ? `<div class="galerie">${bilder.map(i => {
       const u = esc(urls[i.pfad] || '');
-      if (!u) return '';
-      return `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Fanfoto" loading="lazy"></a>`;
+      return u ? `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Fanfoto" loading="lazy"></a>` : '';
     }).join('')}</div>` : ''}
   </article>`;
+}
+
+function anzeigen() {
+  const q = $('suche').value.trim().toLowerCase();
+  const jahr = $('jahr').value;
+  const rows = alle.filter(b => {
+    const d = b.konzert_datum || b.konzerte?.datum || '';
+    const ort = `${b.konzert_stadt || b.konzerte?.stadt || ''} ${b.konzert_location || b.konzerte?.location || ''} ${b.konzert_anlass || ''}`.toLowerCase();
+    return (!jahr || d.startsWith(jahr)) && (!q || ort.includes(q));
+  });
+  liste.innerHTML = rows.length ? rows.map(berichtCard).join('')
+    : `<p class="meta">${alle.length ? 'Keine Erlebnisse für diese Suche gefunden.' : 'Noch keine Erlebnisse – sei die/der Erste!'}</p>`;
 }
 
 async function laden() {
   if (!configured) return;
   liste.innerHTML = '<p class="meta">Lade Erlebnisse …</p>';
-  let q = supabase.from('konzert_berichte')
-    .select('id,titel,text,bewertung,created_at,profiles(username),konzerte(datum,stadt),berichte_bilder(pfad)')
-    .eq('freigegeben', true).order('created_at', { ascending: false }).limit(50);
-  if (konzertId) q = q.eq('konzert_id', konzertId);
-  const { data, error } = await q;
+  const { data, error } = await supabase.from('konzert_berichte')
+    .select('id,titel,text,bewertung,created_at,konzert_datum,konzert_stadt,konzert_location,konzert_anlass,profiles(username),konzerte(datum,stadt,location),berichte_bilder(pfad)')
+    .eq('freigegeben', true).order('created_at', { ascending: false }).limit(200);
   if (error) { liste.innerHTML = msgHtml(deFehler(error), 'error'); return; }
-  const urls = await fanbildUrls(data.flatMap(b => (b.berichte_bilder || []).map(i => i.pfad)));
-  liste.innerHTML = data.length ? data.map(b => berichtCard(b, urls)).join('')
-    : '<p class="meta">Hierzu gibt es noch keine Erlebnisse – teile als Erste/r deins!</p>';
+  alle = data;
+  urls = await fanbildUrls(data.flatMap(b => (b.berichte_bilder || []).map(i => i.pfad)));
+  const jahre = [...new Set(data.map(b => (b.konzert_datum || b.konzerte?.datum || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+  const sel = $('jahr'), alt = sel.value;
+  sel.innerHTML = '<option value="">Alle Jahre</option>' + jahre.map(j => `<option>${j}</option>`).join('');
+  sel.value = jahre.includes(alt) ? alt : '';
+  anzeigen();
 }
+$('suche').addEventListener('input', anzeigen);
+$('jahr').addEventListener('input', anzeigen);
 
+// ---------- Formular ----------
 const user = await getUser();
 if (!user) {
-  formWrap.innerHTML = `<div class="card cta"><p style="margin:0">Du warst auf einem Konzert? <a href="login.html?next=erlebnisse.html">Melde dich an</a>, um dein Erlebnis, deine Bewertung und deine Fotos zu teilen.</p></div>`;
+  formWrap.innerHTML = `<div class="card cta"><p style="margin:0"><a href="login.html?next=erlebnisse.html">Melde dich an</a>, um dein Erlebnis zu teilen.</p></div>`;
 } else {
   formWrap.innerHTML = `<form class="card form" id="bericht-form">
     <h2>Dein Konzerterlebnis teilen</h2>
-    <div class="field"><label for="b_konzert">Konzert</label>
-      <select id="b_konzert" name="konzert_id"><option value="">– nicht in der Liste –</option>${optionen}</select></div>
+    <fieldset class="konzert-felder">
+      <legend>Dein Konzert</legend>
+      <div class="field"><label for="b_datum">Datum des Konzerts *</label>
+        <input id="b_datum" name="konzert_datum" type="date" required max="${heuteISO()}"></div>
+      <div class="field"><label for="b_stadt">Stadt *</label>
+        <input id="b_stadt" name="konzert_stadt" required maxlength="80" placeholder="z. B. Hamburg" autocomplete="address-level2"></div>
+      <div class="field"><label for="b_location">Location <small>(freiwillig)</small></label>
+        <input id="b_location" name="konzert_location" maxlength="120" placeholder="z. B. Volksparkstadion"></div>
+      <div class="field"><label for="b_anlass">Tour / Anlass <small>(freiwillig)</small></label>
+        <input id="b_anlass" name="konzert_anlass" maxlength="120" placeholder="z. B. 360° Stadion Tour, Festival, TV-Aufzeichnung"></div>
+    </fieldset>
     <div class="field"><label for="b_titel">Überschrift *</label>
       <input id="b_titel" name="titel" required minlength="3" maxlength="120" placeholder="z. B. Gänsehaut pur in Hamburg!"></div>
     <div class="field"><label>Deine Bewertung *</label>
@@ -66,30 +88,30 @@ if (!user) {
       <textarea id="b_text" name="text" rows="7" required minlength="10" maxlength="5000" placeholder="Wie war die Stimmung? Was war dein Highlight? Wie waren Sound, Show und Organisation?"></textarea></div>
     <div class="field"><label for="b_bilder">Fotos <small>(max. ${MAX_FOTOS}, je max. 5 MB, JPG/PNG/WebP)</small></label>
       <input id="b_bilder" name="bilder" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
-    <label class="check"><input type="checkbox" required> Ich habe die Fotos selbst gemacht und bin einverstanden, dass sie hier veröffentlicht werden. Andere erkennbare Personen haben zugestimmt.</label>
+    <label class="check"><input type="checkbox" required> <span>Ich habe die Fotos selbst gemacht und bin einverstanden, dass sie hier veröffentlicht werden. Andere erkennbare Personen haben zugestimmt.</span></label>
     <div class="actions"><button class="btn" type="submit">Veröffentlichen</button></div>
-    <div class="msg"></div>
+    <div class="msg" aria-live="polite"></div>
   </form>`;
 
-  const form = document.getElementById('bericht-form');
+  const form = $('bericht-form');
   const f = form.elements;
-  if (konzertId) f['konzert_id'].value = konzertId;
-
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const msg = form.querySelector('.msg');
     const btn = form.querySelector('button[type=submit]');
+    if (!form.reportValidity()) return;
     const files = [...f['bilder'].files];
     if (files.length > MAX_FOTOS) { msg.innerHTML = msgHtml(`Bitte maximal ${MAX_FOTOS} Fotos auswählen.`, 'error'); return; }
+    if (f['konzert_datum'].value > heuteISO()) { msg.innerHTML = msgHtml('Das Konzertdatum darf nicht in der Zukunft liegen.', 'error'); return; }
 
     btn.disabled = true;
     msg.innerHTML = '<p class="meta">Wird gespeichert …</p>';
     try {
+      const v = n => f[n].value.trim() || null;
       const { data: bericht, error } = await supabase.from('konzert_berichte').insert({
-        konzert_id: f['konzert_id'].value ? Number(f['konzert_id'].value) : null,
-        titel: f['titel'].value.trim(),
-        text: f['text'].value.trim(),
-        bewertung: Number(f['bewertung'].value),
+        konzert_datum: v('konzert_datum'), konzert_stadt: v('konzert_stadt'),
+        konzert_location: v('konzert_location'), konzert_anlass: v('konzert_anlass'),
+        titel: v('titel'), text: v('text'), bewertung: Number(f['bewertung'].value),
       }).select('id').single();
       if (error) throw error;
 

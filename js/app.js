@@ -116,7 +116,6 @@ export function konzertItem(k) {
     </div>
     <div class="konzert-actions">
       ${ticket && !vergangen ? `<a class="btn btn-small" href="${esc(ticket)}" target="_blank" rel="noopener">Tickets</a>` : ''}
-      <a class="btn btn-small btn-ghost" href="erlebnisse.html?konzert=${k.id}">Fan-Erlebnisse</a>
     </div></article>`;
 }
 

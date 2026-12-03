@@ -126,7 +126,8 @@ h3 a:hover { color: var(--accent); }
 .galerie img { aspect-ratio: 1; object-fit: cover; border-radius: 8px; transition: transform .2s; }
 .galerie a:hover img { transform: scale(1.03); }
 .rating { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: .1rem; }
-.rating input { position: absolute; opacity: 0; pointer-events: none; }
+.rating { position: relative; }
+.rating input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .rating label { font-size: 1.9rem; color: var(--border); cursor: pointer; margin: 0; }
 .rating input:checked ~ label, .rating label:hover, .rating label:hover ~ label { color: var(--star); }
 .rating input:focus-visible + label { outline: 2px solid var(--accent); border-radius: 4px; }
@@ -347,3 +348,9 @@ details ol { padding-left: 1.3rem; margin: .5rem 0 0; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .tv-kurz { display: flex; gap: .8rem; align-items: center; padding: .8rem 1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
 @media (max-width: 640px) { .termin-tab { padding: .7rem .8rem; font-size: .92rem; } }
+.konzert-felder { min-width: 0; min-inline-size: 0; border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem 1.1rem; margin: 0; display: grid; gap: .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.konzert-felder legend { padding: 0 .4rem; font-weight: 700; }
+@media (max-width: 640px) { .konzert-felder { grid-template-columns: 1fr; } }
+.konzert-info-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0 0 .3rem; }
+.hinweis-erlebnisse { margin-top: 1.2rem; }
+.konzert-felder .field, .konzert-felder input { min-width: 0; }

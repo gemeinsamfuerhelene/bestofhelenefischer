@@ -72,7 +72,7 @@ const datenMsg = document.querySelector('#daten .msg');
 document.getElementById('export').addEventListener('click', async () => {
   const [prof, berichte, gb] = await Promise.all([
     supabase.from('profiles').select('username,land,lieblingssong,bio,created_at').eq('id', user.id).maybeSingle(),
-    supabase.from('konzert_berichte').select('titel,text,bewertung,created_at,berichte_bilder(pfad)').eq('user_id', user.id),
+    supabase.from('konzert_berichte').select('titel,text,bewertung,konzert_datum,konzert_stadt,konzert_location,konzert_anlass,created_at,berichte_bilder(pfad)').eq('user_id', user.id),
     supabase.from('gaestebuch').select('nachricht,created_at').eq('user_id', user.id),
   ]);
   const daten = {
@@ -110,10 +110,10 @@ document.getElementById('loeschen').addEventListener('click', async () => {
 // ---------- Eigene Erlebnisse ----------
 const meine = document.getElementById('meine');
 async function laden() {
-  const { data } = await supabase.from('konzert_berichte').select('id,titel,created_at,freigegeben')
+  const { data } = await supabase.from('konzert_berichte').select('id,titel,created_at,freigegeben,konzert_stadt,konzert_datum')
     .eq('user_id', user.id).order('created_at', { ascending: false });
   meine.innerHTML = data?.length ? data.map(b => `<div class="admin-row">
-      <div class="admin-row-main"><strong>${esc(b.titel)}</strong> <span class="meta">${fmtDate(b.created_at)}${b.freigegeben ? '' : ' · <span class="badge-off">ausgeblendet</span>'}</span></div>
+      <div class="admin-row-main"><strong>${esc(b.titel)}</strong> <span class="meta">${b.konzert_stadt ? esc(b.konzert_stadt) + ', ' + fmtDate(b.konzert_datum) : fmtDate(b.created_at)}${b.freigegeben ? '' : ' · <span class="badge-off">ausgeblendet</span>'}</span></div>
       <button class="btn btn-small btn-danger" data-del="${b.id}">Löschen</button></div>`).join('')
     : '<p class="meta">Du hast noch keine Erlebnisse geteilt. <a href="erlebnisse.html">Jetzt teilen →</a></p>';
 }

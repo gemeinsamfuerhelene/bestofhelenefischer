@@ -24,7 +24,7 @@ if (!user) {
       supabase.from('news').select('id,titel,inhalt,bild_url,created_at').eq('veroeffentlicht', true)
         .order('created_at', { ascending: false }).limit(3),
       supabase.from('konzerte').select('*').gte('datum', heute).order('datum').limit(5),
-      supabase.from('konzert_berichte').select('id,titel,text,bewertung,created_at,profiles(username),konzerte(stadt,datum)')
+      supabase.from('konzert_berichte').select('id,titel,text,bewertung,created_at,konzert_stadt,konzert_datum,profiles(username),konzerte(stadt,datum)')
         .eq('freigegeben', true).order('created_at', { ascending: false }).limit(3),
       supabase.from('tv_termine').select('*').gte('datum', heute).order('datum').order('uhrzeit').limit(3),
     ]);
@@ -40,7 +40,7 @@ if (!user) {
     document.getElementById('berichte').innerHTML = berichte.data?.length
       ? berichte.data.map(b => `<article class="card bericht">
           <header><h3><a href="erlebnisse.html">${esc(b.titel)}</a></h3><span class="stars">${stars(b.bewertung)}</span></header>
-          <p class="meta">von ${esc(b.profiles?.username || 'Fan')}${b.konzerte ? ` · ${esc(b.konzerte.stadt)}, ${fmtDate(b.konzerte.datum)}` : ''}</p>
+          <p class="meta">von ${esc(b.profiles?.username || 'Fan')}${(b.konzert_stadt || b.konzerte) ? ` · ${esc(b.konzert_stadt || b.konzerte.stadt)}, ${fmtDate(b.konzert_datum || b.konzerte?.datum)}` : ''}</p>
           <p>${esc(b.text.length > 160 ? b.text.slice(0, 160) + '…' : b.text)}</p>
         </article>`).join('')
       : leer('Noch keine Erlebnisse – teile als Erste/r deins!');
