@@ -12,3 +12,18 @@ export const SITE_NAME = 'Helene Fischer Fanwelt';
 // Kontaktadresse für Fragen zu Daten & Datenschutz (erscheint im Footer,
 // bei der Anmeldung und in der Datenschutzerklärung). Bitte anpassen!
 export const CONTACT_EMAIL = 'helene-fanwelt@web.de';
+
+// =====================================================================
+//  INTRO / COUNTDOWN auf der Startseite
+//  Zeiten immer mit +01:00 (deutsche Winterzeit) bzw. +02:00 (Sommerzeit).
+//  Zum Abschalten: aktiv: false
+// =====================================================================
+export const INTRO = {
+  aktiv: true,
+  countdownBis: '2026-12-04T00:00:00+01:00',   // Freitag, 00:00 Uhr
+  sichtbarBis:  '2026-12-05T00:00:00+01:00',   // Freitag ganztägig, danach aus
+  vorher:  { oben: 'Das neue Album', titel: 'WIR', unten: 'erscheint am Freitag, 4. Dezember 2026' },
+  nachher: { oben: 'Es ist da!', titel: 'WIR', unten: 'Das neue Album von Helene Fischer – ab heute erhältlich' },
+  bild: 'img/intro-cover.webp',                // Bilddatei in den Ordner img legen
+  bildnachweis: 'Foto: © Armin Morbach',
+};

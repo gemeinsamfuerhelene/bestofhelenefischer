@@ -1,5 +1,7 @@
+import { zeigeIntro } from '../intro.js';
 import { supabase, initLayout, configured, esc, fmtDate, stars, newsCard, konzertItem, trustHtml } from '../app.js';
 
+zeigeIntro();
 const { user, profile } = await initLayout();
 const leer = text => `<p class="meta">${text}</p>`;
 

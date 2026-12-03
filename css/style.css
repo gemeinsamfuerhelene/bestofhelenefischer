@@ -242,3 +242,36 @@ details ol { padding-left: 1.3rem; margin: .5rem 0 0; color: var(--muted); }
 .legal li { margin: .25rem 0; }
 .form { align-content: start; }
 #auth { align-items: start; }
+
+/* ---------- Countdown-Intro ---------- */
+.intro-offen, .intro-offen body { overflow: hidden; }
+.intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow-y: auto; padding: 4vh 5vw; color: #fff;
+  background: radial-gradient(1100px 800px at 30% 30%, #e3232c 0%, #b5121b 45%, #4e040a 100%); transition: opacity .5s; }
+.intro.weg { opacity: 0; pointer-events: none; }
+.intro::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5vh; height: 90px; pointer-events: none; opacity: .8;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cpath d='M0 60 C 200 85, 380 20, 580 45 S 860 85, 1000 40 S 1160 20, 1200 30' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") no-repeat center / 100% 100%; }
+.intro-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: clamp(1.5rem, 5vw, 4.5rem); max-width: 1100px; width: 100%; }
+.intro-bild { margin: 0; flex: 0 1 46%; }
+.intro-bild img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; box-shadow: 0 30px 80px rgba(40, 0, 5, .55); }
+.intro-bild figcaption { margin-top: .5rem; font-size: .78rem; opacity: .85; letter-spacing: .04em; }
+.intro-text { flex: 1 1 0; min-width: 0; }
+.intro-oben { margin: 0 0 .4rem; text-transform: uppercase; letter-spacing: .35em; font-size: clamp(.8rem, 1.6vw, 1rem); }
+.intro-titel { margin: 0; font-family: var(--font); font-weight: 300; letter-spacing: .25em; font-size: clamp(3rem, 9vw, 6.5rem); line-height: 1; text-transform: uppercase; }
+.intro-unten { margin: .8rem 0 1.8rem; font-size: clamp(1rem, 2vw, 1.25rem); opacity: .95; }
+.intro-countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; max-width: 520px; margin-bottom: 2rem; }
+.intro-countdown > div { display: grid; text-align: center; padding: .9rem .3rem; border: 1px solid rgba(255, 255, 255, .55); border-radius: 12px; background: rgba(60, 0, 6, .25); }
+.intro-countdown .zahl { font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.intro-countdown .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .15em; opacity: .9; }
+.intro.ist-da .intro-countdown { display: none; }
+.intro.ist-da .intro-oben { font-family: var(--font-script, cursive); text-transform: none; letter-spacing: 0; font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: .2rem; }
+.intro .btn.intro-weiter { background: #fff; color: #a3101a; box-shadow: 0 10px 30px rgba(40, 0, 5, .35); }
+.intro .btn.intro-weiter:hover { background: #ffe9e7; color: #a3101a; }
+.intro-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 760px) {
+  .intro { place-items: start center; }
+  .intro-inner { flex-direction: column; text-align: center; }
+  .intro-bild { flex: none; width: min(68vw, 330px); }
+  .intro-countdown { margin-left: auto; margin-right: auto; }
+  .intro::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .intro { transition: none; } }
