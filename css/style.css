@@ -1,3 +1,5 @@
+@font-face { font-family: 'Fanwelt Script'; src: url('../fonts/Sacramento-Regular.ttf') format('truetype'); font-display: swap; }
+
 /* Helene Fischer Fanwelt – Design
    Bewusst ohne Google Fonts (DSGVO): es werden Systemschriften verwendet.
    Farben je Album-Motto: siehe css/themes.css */
@@ -256,7 +258,12 @@ details ol { padding-left: 1.3rem; margin: .5rem 0 0; color: var(--muted); }
 .intro-bild figcaption { margin-top: .5rem; font-size: .78rem; opacity: .85; letter-spacing: .04em; }
 .intro-text { flex: 1 1 0; min-width: 0; }
 .intro-oben { margin: 0 0 .4rem; text-transform: uppercase; letter-spacing: .35em; font-size: clamp(.8rem, 1.6vw, 1rem); }
-.intro-titel { margin: 0; font-family: var(--font); font-weight: 300; letter-spacing: .25em; font-size: clamp(3rem, 9vw, 6.5rem); line-height: 1; text-transform: uppercase; }
+.intro h1.intro-titel { position: relative; display: inline-block; margin: -.15em 0 -.1em; padding-right: .3em;
+  font-family: 'Fanwelt Script', 'Sacramento', 'Segoe Script', 'Snell Roundhand', 'Dancing Script', 'Brush Script MT', cursive;
+  font-weight: 400; letter-spacing: 0; text-transform: none; font-size: clamp(5rem, 15vw, 10rem); line-height: 1.15; transform: rotate(-4deg); transform-origin: left center; }
+.intro h1.intro-titel::after { content: ""; position: absolute; left: -12%; right: -70%; bottom: .12em; height: .42em; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 60' preserveAspectRatio='none'%3E%3Cpath d='M2 48 C 90 58, 170 30, 250 38 S 380 58, 450 30 S 560 6, 598 14' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%; }
+.intro-oben + .intro-titel { margin-top: 0; }
 .intro-unten { margin: .8rem 0 1.8rem; font-size: clamp(1rem, 2vw, 1.25rem); opacity: .95; }
 .intro-countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; max-width: 520px; margin-bottom: 2rem; }
 .intro-countdown > div { display: grid; text-align: center; padding: .9rem .3rem; border: 1px solid rgba(255, 255, 255, .55); border-radius: 12px; background: rgba(60, 0, 6, .25); }
@@ -272,6 +279,8 @@ details ol { padding-left: 1.3rem; margin: .5rem 0 0; color: var(--muted); }
   .intro-inner { flex-direction: column; text-align: center; }
   .intro-bild { flex: none; width: min(68vw, 330px); }
   .intro-countdown { margin-left: auto; margin-right: auto; }
+  .intro h1.intro-titel { transform-origin: center; }
+  .intro h1.intro-titel::after { left: -30%; right: -30%; }
   .intro::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .intro { transition: none; } }
