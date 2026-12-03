@@ -199,3 +199,4 @@ details ol { padding-left: 1.3rem; margin: .5rem 0 0; color: var(--muted); }
 .legal { max-width: 760px; }
 .legal h2 { font-size: 1.3rem; }
 .platzhalter { background: rgba(233, 196, 106, .18); padding: 0 .3rem; border-radius: 4px; }
+.main-nav a.btn { color: #fff; }
