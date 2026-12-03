@@ -1,6 +1,6 @@
-import { supabase, initLayout, configured, getUser, esc, fmtDate, stars, nl2p, fanbildUrl, uploadImage, msgHtml } from '../app.js';
+import { supabase, initLayout, configured, getUser, esc, fmtDate, stars, nl2p, fanbildUrls, uploadImage, msgHtml, deFehler } from '../app.js';
 
-await initLayout();
+await initLayout({ requireLogin: true });
 
 const MAX_FOTOS = 6;
 let konzertId = new URLSearchParams(location.search).get('konzert') || '';
@@ -22,14 +22,15 @@ filter.onchange = () => {
   laden();
 };
 
-function berichtCard(b) {
+function berichtCard(b, urls) {
   const bilder = b.berichte_bilder || [];
   return `<article class="card bericht">
     <header><h3>${esc(b.titel)}</h3><span class="stars" aria-label="${b.bewertung} von 5 Sternen">${stars(b.bewertung)}</span></header>
     <p class="meta">von ${esc(b.profiles?.username || 'Fan')} · ${fmtDate(b.created_at)}${b.konzerte ? ` · Konzert: ${esc(b.konzerte.stadt)}, ${fmtDate(b.konzerte.datum)}` : ''}</p>
     ${nl2p(b.text)}
     ${bilder.length ? `<div class="galerie">${bilder.map(i => {
-      const u = esc(fanbildUrl(i.pfad));
+      const u = esc(urls[i.pfad] || '');
+      if (!u) return '';
       return `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Fanfoto" loading="lazy"></a>`;
     }).join('')}</div>` : ''}
   </article>`;
@@ -43,8 +44,9 @@ async function laden() {
     .eq('freigegeben', true).order('created_at', { ascending: false }).limit(50);
   if (konzertId) q = q.eq('konzert_id', konzertId);
   const { data, error } = await q;
-  if (error) { liste.innerHTML = msgHtml(error.message, 'error'); return; }
-  liste.innerHTML = data.length ? data.map(berichtCard).join('')
+  if (error) { liste.innerHTML = msgHtml(deFehler(error), 'error'); return; }
+  const urls = await fanbildUrls(data.flatMap(b => (b.berichte_bilder || []).map(i => i.pfad)));
+  liste.innerHTML = data.length ? data.map(b => berichtCard(b, urls)).join('')
     : '<p class="meta">Hierzu gibt es noch keine Erlebnisse – teile als Erste/r deins!</p>';
 }
 
@@ -101,7 +103,7 @@ if (!user) {
       msg.innerHTML = msgHtml('Danke! Dein Erlebnis ist jetzt online. 💖', 'ok');
       laden();
     } catch (err) {
-      msg.innerHTML = msgHtml('Fehler: ' + err.message, 'error');
+      msg.innerHTML = msgHtml(err.message?.startsWith('"') ? err.message : deFehler(err), 'error');
     } finally {
       btn.disabled = false;
     }

@@ -8,3 +8,7 @@ export const SUPABASE_URL = 'https://uinujmnwlvxhxhhnowep.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_X-8x_B0Yra5wrN96-B_HJQ_UhBLz0jq';
 
 export const SITE_NAME = 'Helene Fischer Fanwelt';
+
+// Kontaktadresse für Fragen zu Daten & Datenschutz (erscheint im Footer,
+// bei der Anmeldung und in der Datenschutzerklärung). Bitte anpassen!
+export const CONTACT_EMAIL = 'kontakt@DEINE-DOMAIN.de';

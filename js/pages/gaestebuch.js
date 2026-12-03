@@ -1,6 +1,6 @@
 import { supabase, initLayout, configured, getUser, getProfile, esc, fmtDate, nl2p, msgHtml } from '../app.js';
 
-await initLayout();
+await initLayout({ requireLogin: true });
 
 const formWrap = document.getElementById('form-wrap');
 const liste = document.getElementById('liste');

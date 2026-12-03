@@ -1,6 +1,6 @@
 import { supabase, initLayout, configured, konzertItem } from '../app.js';
 
-await initLayout();
+await initLayout({ requireLogin: true });
 
 if (configured) {
   const heute = new Date().toISOString().slice(0, 10);

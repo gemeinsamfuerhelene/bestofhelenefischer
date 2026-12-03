@@ -1,6 +1,6 @@
 import { supabase, initLayout, configured, esc, fmtDate, msgHtml } from '../app.js';
 
-await initLayout();
+await initLayout({ requireLogin: true });
 
 const $ = id => document.getElementById(id);
 let daten = [];

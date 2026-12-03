@@ -1,6 +1,6 @@
 import { supabase, initLayout, configured, esc, fmtDate, nl2p, safeUrl, newsCard, msgHtml } from '../app.js';
 
-await initLayout();
+await initLayout({ requireLogin: true });
 
 const id = new URLSearchParams(location.search).get('id');
 const inhalt = document.getElementById('inhalt');

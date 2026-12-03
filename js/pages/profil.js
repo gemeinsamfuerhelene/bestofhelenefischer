@@ -1,66 +1,128 @@
-import { supabase, initLayout, getUser, getProfile, esc, fmtDate, msgHtml, deleteBerichtBilder } from '../app.js';
+import { supabase, initLayout, esc, fmtDate, msgHtml, deFehler, deleteBerichtBilder, CONTACT_EMAIL } from '../app.js';
 
-await initLayout();
+const { user, profile: p } = await initLayout({ requireLogin: true });
+const profile = p || {};
+const LAENDER = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
 
-const user = await getUser();
-if (!user) location.replace('login.html?next=profil.html');
-else {
-  const profile = (await getProfile()) || {};
-  document.getElementById('profil').innerHTML = `
-    <form class="card form" id="profil-form">
-      <h2>Meine Angaben</h2>
-      <div class="field"><label for="p_name">Benutzername</label><input id="p_name" name="username" minlength="2" maxlength="30" required value="${esc(profile.username)}"></div>
-      <div class="field"><label for="p_song">Lieblingssong</label><input id="p_song" name="lieblingssong" maxlength="100" value="${esc(profile.lieblingssong)}"></div>
-      <div class="field"><label for="p_bio">Über mich</label><textarea id="p_bio" name="bio" rows="4" maxlength="1000">${esc(profile.bio)}</textarea></div>
-      <p class="meta">Angemeldet als ${esc(user.email)}</p>
-      <div class="actions"><button class="btn" type="submit">Speichern</button></div>
-      <div class="msg"></div>
-    </form>
+document.getElementById('profil').innerHTML = `
+  <form class="card form" id="profil-form">
+    <h2>Meine Angaben</h2>
+    <div class="field"><label for="p_name">Benutzername</label><input id="p_name" name="username" minlength="2" maxlength="30" required value="${esc(profile.username)}"></div>
+    <div class="field"><label for="p_land">Land</label><select id="p_land" name="land">
+      <option value="">– bitte wählen –</option>
+      ${Object.entries(LAENDER).map(([k, v]) => `<option value="${k}"${profile.land === k ? ' selected' : ''}>${v}</option>`).join('')}
+    </select></div>
+    <div class="field"><label for="p_song">Lieblingssong <small>(freiwillig)</small></label><input id="p_song" name="lieblingssong" maxlength="100" value="${esc(profile.lieblingssong)}"></div>
+    <div class="field"><label for="p_bio">Über mich <small>(freiwillig)</small></label><textarea id="p_bio" name="bio" rows="4" maxlength="1000">${esc(profile.bio)}</textarea></div>
+    <p class="meta">Angemeldet als ${esc(user.email)} · Mitglied seit ${fmtDate(profile.created_at || user.created_at)}</p>
+    <div class="actions"><button class="btn" type="submit">Speichern</button></div>
+    <div class="msg" aria-live="polite"></div>
+  </form>
+  <div class="stack">
     <form class="card form" id="passwort">
       <h2>Passwort ändern</h2>
-      <div class="field"><label for="p_pw">Neues Passwort <small>(mind. 8 Zeichen)</small></label><input id="p_pw" name="pw" type="password" minlength="8" autocomplete="new-password" required></div>
-      <div class="actions"><button class="btn" type="submit">Passwort setzen</button></div>
-      <div class="msg"></div>
-    </form>`;
+      <div class="field"><label for="p_pw">Neues Passwort <small>(mind. 10 Zeichen)</small></label><input id="p_pw" name="pw" type="password" minlength="10" autocomplete="new-password" required></div>
+      <div class="field"><label for="p_pw2">Neues Passwort wiederholen</label><input id="p_pw2" name="pw2" type="password" autocomplete="new-password" required></div>
+      <div class="actions"><button class="btn" type="submit">Passwort speichern</button></div>
+      <div class="msg" aria-live="polite"></div>
+    </form>
+    <div class="card form" id="daten">
+      <h2>Meine Daten</h2>
+      <p class="meta" style="margin:0">Du hast jederzeit volle Kontrolle über deine Daten.</p>
+      <div class="actions">
+        <button class="btn btn-ghost" type="button" id="export">Meine Daten herunterladen</button>
+        <button class="btn btn-danger" type="button" id="loeschen">Konto löschen</button>
+      </div>
+      <div class="msg" aria-live="polite"></div>
+    </div>
+  </div>`;
 
-  const pf = document.getElementById('profil-form');
-  pf.addEventListener('submit', async e => {
-    e.preventDefault();
-    const el = pf.elements;
-    const { error } = await supabase.from('profiles').update({
-      username: el['username'].value.trim(),
-      lieblingssong: el['lieblingssong'].value.trim() || null,
-      bio: el['bio'].value.trim() || null,
-    }).eq('id', user.id);
-    pf.querySelector('.msg').innerHTML = error
-      ? msgHtml(error.code === '23505' ? 'Dieser Benutzername ist leider schon vergeben.' : error.message, 'error')
-      : msgHtml('Gespeichert!', 'ok');
-  });
+// ---------- Profil speichern ----------
+const pf = document.getElementById('profil-form');
+pf.addEventListener('submit', async e => {
+  e.preventDefault();
+  const el = pf.elements;
+  const { error } = await supabase.from('profiles').update({
+    username: el['username'].value.trim(),
+    land: el['land'].value || null,
+    lieblingssong: el['lieblingssong'].value.trim() || null,
+    bio: el['bio'].value.trim() || null,
+  }).eq('id', user.id);
+  pf.querySelector('.msg').innerHTML = error ? msgHtml(deFehler(error), 'error') : msgHtml('Deine Angaben wurden gespeichert.', 'ok');
+});
 
-  const pw = document.getElementById('passwort');
-  pw.addEventListener('submit', async e => {
-    e.preventDefault();
-    const { error } = await supabase.auth.updateUser({ password: pw.elements['pw'].value });
-    pw.querySelector('.msg').innerHTML = error ? msgHtml(error.message, 'error') : msgHtml('Passwort geändert.', 'ok');
-    if (!error) pw.reset();
-  });
-
-  const meine = document.getElementById('meine');
-  async function laden() {
-    const { data } = await supabase.from('konzert_berichte').select('id,titel,created_at,freigegeben')
-      .eq('user_id', user.id).order('created_at', { ascending: false });
-    meine.innerHTML = data?.length ? data.map(b => `<div class="admin-row">
-        <div class="admin-row-main"><strong>${esc(b.titel)}</strong> <span class="meta">${fmtDate(b.created_at)}${b.freigegeben ? '' : ' · <span class="badge-off">ausgeblendet</span>'}</span></div>
-        <button class="btn btn-small btn-danger" data-del="${b.id}">Löschen</button></div>`).join('')
-      : '<p class="meta">Du hast noch keine Erlebnisse geteilt. <a href="erlebnisse.html">Jetzt teilen →</a></p>';
-  }
-  meine.addEventListener('click', async e => {
-    const id = e.target.closest('[data-del]')?.dataset.del;
-    if (!id || !confirm('Erlebnis samt Fotos wirklich löschen?')) return;
-    await deleteBerichtBilder(id);
-    const { error } = await supabase.from('konzert_berichte').delete().eq('id', id);
-    if (error) alert(error.message);
-    laden();
-  });
-  laden();
+// ---------- Passwort ----------
+const pw = document.getElementById('passwort');
+pw.addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = pw.querySelector('.msg');
+  if (pw.elements['pw'].value.length < 10) { msg.innerHTML = msgHtml('Das Passwort muss mindestens 10 Zeichen lang sein.', 'error'); return; }
+  if (pw.elements['pw'].value !== pw.elements['pw2'].value) { msg.innerHTML = msgHtml('Die beiden Passwörter stimmen nicht überein.', 'error'); return; }
+  const { error } = await supabase.auth.updateUser({ password: pw.elements['pw'].value });
+  msg.innerHTML = error ? msgHtml(deFehler(error), 'error') : msgHtml('Dein Passwort wurde geändert.', 'ok');
+  if (!error) pw.reset();
+});
+if (location.hash === '#passwort') {
+  pw.querySelector('.msg').innerHTML = msgHtml('Bitte lege jetzt ein neues Passwort fest.', 'info');
+  pw.elements['pw'].focus();
 }
+
+// ---------- Daten herunterladen (Auskunft) ----------
+const datenMsg = document.querySelector('#daten .msg');
+document.getElementById('export').addEventListener('click', async () => {
+  const [prof, berichte, gb] = await Promise.all([
+    supabase.from('profiles').select('username,land,lieblingssong,bio,created_at').eq('id', user.id).maybeSingle(),
+    supabase.from('konzert_berichte').select('titel,text,bewertung,created_at,berichte_bilder(pfad)').eq('user_id', user.id),
+    supabase.from('gaestebuch').select('nachricht,created_at').eq('user_id', user.id),
+  ]);
+  const daten = {
+    exportiert_am: new Date().toISOString(),
+    konto: { email: user.email, registriert_am: user.created_at, letzte_anmeldung: user.last_sign_in_at },
+    profil: prof.data, konzerterlebnisse: berichte.data || [], gaestebuch: gb.data || [],
+  };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' }));
+  a.download = 'meine-daten-fanwelt.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  datenMsg.innerHTML = msgHtml('Deine Daten wurden als Datei heruntergeladen.', 'ok');
+});
+
+// ---------- Konto löschen ----------
+document.getElementById('loeschen').addEventListener('click', async () => {
+  const eingabe = prompt('Möchtest du dein Konto wirklich endgültig löschen?\n\nDabei werden dein Profil, alle deine Konzerterlebnisse, Fotos und Gästebucheinträge gelöscht. Das kann nicht rückgängig gemacht werden.\n\nZur Bestätigung bitte LÖSCHEN eintippen:');
+  if (eingabe?.trim().toUpperCase() !== 'LÖSCHEN') return;
+  datenMsg.innerHTML = '<p class="meta">Konto wird gelöscht …</p>';
+  try {
+    const { data: berichte } = await supabase.from('konzert_berichte').select('id').eq('user_id', user.id);
+    for (const b of berichte || []) await deleteBerichtBilder(b.id);
+    const { error } = await supabase.rpc('konto_loeschen');
+    if (error) throw error;
+    await supabase.auth.signOut();
+    document.querySelector('main').innerHTML = `<div class="card pad"><h1>Dein Konto wurde gelöscht</h1>
+      <p>Alle deine Daten wurden entfernt. Danke, dass du Teil der Fanwelt warst – du bist jederzeit wieder willkommen!</p>
+      <a class="btn" href="index.html">Zur Startseite</a></div>`;
+  } catch (err) {
+    datenMsg.innerHTML = msgHtml(deFehler(err) + (CONTACT_EMAIL ? ` Du kannst die Löschung auch per E-Mail an ${CONTACT_EMAIL} beantragen.` : ''), 'error');
+  }
+});
+
+// ---------- Eigene Erlebnisse ----------
+const meine = document.getElementById('meine');
+async function laden() {
+  const { data } = await supabase.from('konzert_berichte').select('id,titel,created_at,freigegeben')
+    .eq('user_id', user.id).order('created_at', { ascending: false });
+  meine.innerHTML = data?.length ? data.map(b => `<div class="admin-row">
+      <div class="admin-row-main"><strong>${esc(b.titel)}</strong> <span class="meta">${fmtDate(b.created_at)}${b.freigegeben ? '' : ' · <span class="badge-off">ausgeblendet</span>'}</span></div>
+      <button class="btn btn-small btn-danger" data-del="${b.id}">Löschen</button></div>`).join('')
+    : '<p class="meta">Du hast noch keine Erlebnisse geteilt. <a href="erlebnisse.html">Jetzt teilen →</a></p>';
+}
+meine.addEventListener('click', async e => {
+  const id = e.target.closest('[data-del]')?.dataset.del;
+  if (!id || !confirm('Erlebnis samt Fotos wirklich löschen?')) return;
+  await deleteBerichtBilder(id);
+  const { error } = await supabase.from('konzert_berichte').delete().eq('id', id);
+  if (error) alert(deFehler(error));
+  laden();
+});
+laden();

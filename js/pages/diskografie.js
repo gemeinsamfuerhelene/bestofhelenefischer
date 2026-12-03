@@ -1,6 +1,6 @@
 import { supabase, initLayout, configured, esc, fmtDate, safeUrl, nl2p, msgHtml } from '../app.js';
 
-await initLayout();
+await initLayout({ requireLogin: true });
 
 let daten = [], aktiv = '';
 const STUFEN = ['Diamant', 'Platin', 'Gold'];
