@@ -11,4 +11,4 @@ export const SITE_NAME = 'Helene Fischer Fanwelt';
 
 // Kontaktadresse für Fragen zu Daten & Datenschutz (erscheint im Footer,
 // bei der Anmeldung und in der Datenschutzerklärung). Bitte anpassen!
-export const CONTACT_EMAIL = 'kontakt@DEINE-DOMAIN.de';
+export const CONTACT_EMAIL = 'helene-fanwelt@web.de';
