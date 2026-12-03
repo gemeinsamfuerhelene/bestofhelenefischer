@@ -251,11 +251,8 @@ async function tabOeffnen(key) {
 // ---------------------------------------------------------------------
 const profile = await getProfile();
 if (!profile?.is_admin) {
-  root.innerHTML = `<div class="notice warn">
-    <p><strong>Kein Zugriff.</strong> Dieser Bereich ist nur für Admins.</p>
-    <p>Um dich selbst zum Admin zu machen: registriere dich zuerst auf der Seite und führe dann im Supabase SQL-Editor aus:</p>
-    <pre>update public.profiles set is_admin = true
-where id = (select id from auth.users where email = 'deine@email.de');</pre></div>`;
+  // Wer kein Admin ist, wird ohne Hinweis zur Startseite geschickt
+  location.replace('index.html');
 } else {
   root.innerHTML = `<div class="tabs">${Object.entries(TABLES).map(([k, c]) => `<button class="tab" data-tab="${k}">${esc(c.label)}</button>`).join('')}</div>
     <div class="admin-body"></div>`;
