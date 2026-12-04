@@ -16,7 +16,7 @@ begin
     n := 'Besuch';
   elsif p_art = 'seite' then
     if n not in ('start','news','konzerte','erlebnisse','charts','diskografie','auszeichnungen',
-                 'gaestebuch','login','profil','impressum','datenschutz') then return; end if;
+                 'gaestebuch','chat','login','profil','impressum','datenschutz') then return; end if;
   elsif p_art = 'album' then
     if not exists (select 1 from public.releases where titel = n) then return; end if;
   elsif p_art = 'link' then

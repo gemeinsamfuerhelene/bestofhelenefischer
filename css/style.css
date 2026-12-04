@@ -156,7 +156,7 @@ textarea { resize: vertical; }
 
 /* Filter & Tabellen */
 .filters { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1rem 0 1.4rem; }
-.filters > * { width: auto; min-width: 160px; flex: 1 1 160px; max-width: 280px; }
+.filters > * { width: auto; min-width: 170px; flex: 1 1 170px; max-width: 280px; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.4rem; }
 .chip { padding: .35rem .9rem; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: .9rem; }
 .chip.active, .chip:hover { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
@@ -592,3 +592,16 @@ html[data-layout="flach"] .chat { border-radius: 0; border-left: 0; border-right
 .tab .nav-badge { margin-left: .4em; }
 .tab.active .nav-badge { background: #9b0f19; color: #ffffff; }
 .melden-dialog h2 { margin-top: 0 !important; }
+
+.filter-info:empty { display: none; }
+.filter-info { margin: -.4rem 0 1rem; font-size: .85rem; }
+
+/* Sortierbare Spaltenköpfe */
+.sort-btn { display: inline-flex; align-items: center; gap: .4rem; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; white-space: nowrap; }
+.sort-btn .pfeil { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; font-size: .95em; opacity: .45; transition: opacity .2s, background .2s; }
+.sort-btn:hover .pfeil, .sort-btn:focus-visible .pfeil { opacity: .9; }
+.sort-btn.aktiv { color: #ffffff; }
+.sort-btn.aktiv .pfeil { opacity: 1; background: #ffffff; color: #9b0f19; font-weight: 800; }
+#tabelle th { letter-spacing: .05em; font-size: .78rem; }
+#tabelle th, #tabelle td { padding-left: .7rem; padding-right: .7rem; }
