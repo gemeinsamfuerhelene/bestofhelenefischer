@@ -109,15 +109,65 @@ export async function deleteBerichtBilder(berichtId) {
 }
 
 // ---------- wiederverwendbare Bausteine ----------
-export function newsCard(n) {
-  const kurz = n.inhalt.length > 220 ? n.inhalt.slice(0, 220) + '…' : n.inhalt;
+/** Bis zu zwei Knöpfe unter einer News (z. B. „Jetzt streamen“ / „Jetzt kaufen“ / „Zum Fan-Chat“) */
+export function newsKnoepfe(n, klein = false) {
+  const k = [[n.knopf1_text, n.knopf1_url], [n.knopf2_text, n.knopf2_url]]
+    .map(([t, u]) => [t && String(t).trim(), safeUrl(u)]).filter(([t, u]) => t && u);
+  if (!k.length) return '';
+  return `<div class="news-knoepfe">${k.map(([t, u], i) => {
+    const extern = new URL(u).origin !== location.origin;
+    return `<a class="btn${klein ? ' btn-small' : ''}${i ? ' btn-ghost' : ''}" href="${esc(u)}"${extern
+      ? ` target="_blank" rel="noopener" data-stat="${esc(/kauf|shop/i.test(t) ? 'Album kaufen' : /stream|hör/i.test(t) ? 'Album streamen' : '')}" aria-label="${esc(t)} (öffnet in neuem Tab)"` : ''}>${esc(t)}</a>`;
+  }).join('')}</div>`;
+}
+
+// ---------- News: Thema erkennen & kleine Infografik ----------
+const NEWS_THEMEN = [
+  { key: 'musik',   label: 'Musik',          re: /album|single|song|cd\b|vinyl|stream|tracklist|deluxe/i,
+    icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
+  { key: 'tv',      label: 'TV-Tipp',        re: /\btv\b|voice|show|sendung|fernseh|zdf|ard|sat\.?1|rtl|joyn|mediathek/i,
+    icon: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3M8 21h8"/>' },
+  { key: 'live',    label: 'Live',           re: /konzert|tour|ticket|stadion|arena|bühne|live/i,
+    icon: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/>' },
+  { key: 'fanwelt', label: 'Neu in der Fanwelt', re: /fanwelt|fan-chat|chat|funktion|neu auf der seite|gästebuch|profil/i,
+    icon: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>' },
+];
+const NEWS_STANDARD = { key: 'news', label: 'News', icon: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>' };
+export function newsThema(n) {
+  const titel = n.titel || '', alles = titel + ' ' + (n.inhalt || '');
+  return NEWS_THEMEN.find(t => t.re.test(titel)) || NEWS_THEMEN.find(t => t.re.test(alles)) || NEWS_STANDARD;
+}
+function newsKopf(n, th) {
+  const d = n.created_at ? new Date(n.created_at) : null;
   const bild = safeUrl(n.bild_url);
-  return `<article class="card news">
-    ${bild ? `<img class="card-img" src="${esc(bild)}" alt="" loading="lazy">` : ''}
+  const grafik = `<div class="news-grafik news-${th.key}"${bild ? ' hidden' : ''} aria-hidden="true">
+      <svg class="news-welle" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M-10 108 C 70 118, 140 92, 210 100 S 330 118, 410 88"/></svg>
+      <span class="news-icon"><svg viewBox="0 0 24 24">${th.icon}</svg></span>
+      ${d ? `<span class="news-datum"><b>${d.toLocaleDateString('de-DE', { day: '2-digit' })}</b>${d.toLocaleDateString('de-DE', { month: 'short' }).replace('.', '')}</span>` : ''}
+    </div>`;
+  return `<div class="news-kopf">
+    ${bild ? `<img class="news-bild" src="${esc(bild)}" alt="" loading="lazy" onerror="this.remove();this.nextElementSibling.hidden=false">` : ''}
+    ${grafik}
+    <span class="news-thema">${esc(th.label)}</span>
+  </div>`;
+}
+
+/** News-Karte. Mit { gross: true } als breite Aufmacher-Karte (Bild links, Text rechts). */
+export function newsCard(n, opt) {
+  const gross = typeof opt === 'object' && opt?.gross;
+  const max = gross ? 420 : 160;
+  const kurz = n.inhalt.length > max ? n.inhalt.slice(0, max).replace(/\s+\S*$/, '') + ' …' : n.inhalt;
+  const th = newsThema(n);
+  return `<article class="card news-karte${gross ? ' news-gross' : ''}">
+    <a class="news-kopf-link" href="news.html?id=${n.id}" tabindex="-1" aria-hidden="true">${newsKopf(n, th)}</a>
     <div class="card-body">
       <p class="meta">${fmtDate(n.created_at)}</p>
       <h3><a href="news.html?id=${n.id}">${esc(n.titel)}</a></h3>
-      <p>${esc(kurz)}</p>
+      <p class="news-text">${esc(kurz)}</p>
+      <div class="news-fuss">
+        ${newsKnoepfe(n, true)}
+        <a class="news-weiter" href="news.html?id=${n.id}">Weiterlesen <span aria-hidden="true">→</span></a>
+      </div>
     </div></article>`;
 }
 

@@ -19,9 +19,9 @@ if (!user) {
   if (profile?.username) document.getElementById('begruessung').innerHTML = `Hallo <span class="glitzer">${esc(profile.username)}</span>`;
 
   if (configured) {
-    const { data } = await supabase.from('news').select('id,titel,inhalt,bild_url,created_at')
+    const { data } = await supabase.from('news').select('*')
       .eq('veroeffentlicht', true).order('created_at', { ascending: false }).limit(6);
     document.getElementById('news').innerHTML = data?.length
-      ? data.map(newsCard).join('') : '<p class="meta">Noch keine News veröffentlicht.</p>';
+      ? data.map(n => newsCard(n)).join('') : '<p class="meta">Noch keine News veröffentlicht.</p>';
   }
 }

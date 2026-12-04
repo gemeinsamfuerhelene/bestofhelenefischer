@@ -1,4 +1,4 @@
-import { supabase, initLayout, configured, esc, fmtDate, nl2p, safeUrl, newsCard, msgHtml } from '../app.js';
+import { supabase, initLayout, configured, esc, fmtDate, nl2p, safeUrl, newsCard, newsKnoepfe, msgHtml } from '../app.js';
 
 await initLayout({ requireLogin: true });
 
@@ -16,13 +16,16 @@ if (configured && id) {
       <a href="news.html">← Alle News</a>
       <p class="meta" style="margin-top:1rem">${fmtDate(n.created_at)}</p>
       <h1>${esc(n.titel)}</h1>
-      ${bild ? `<img class="card-img" src="${esc(bild)}" alt="">` : ''}
+      ${bild ? `<img class="card-img" src="${esc(bild)}" alt="" onerror="this.remove()">` : ''}
       ${nl2p(n.inhalt)}
+      ${newsKnoepfe(n)}
     </article>`;
   }
 } else if (configured) {
-  const { data } = await supabase.from('news').select('id,titel,inhalt,bild_url,created_at')
+  const { data } = await supabase.from('news').select('*')
     .eq('veroeffentlicht', true).order('created_at', { ascending: false }).limit(60);
+  // Die neueste News groß als Aufmacher, die übrigen im Raster darunter
   document.getElementById('liste').innerHTML = data?.length
-    ? data.map(newsCard).join('') : '<p class="meta">Noch keine News veröffentlicht.</p>';
+    ? newsCard(data[0], { gross: true }) + data.slice(1).map(n => newsCard(n)).join('')
+    : '<p class="meta">Noch keine News veröffentlicht.</p>';
 }
