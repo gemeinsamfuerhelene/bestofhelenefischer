@@ -1,0 +1,216 @@
+import { supabase, initLayout, configured, esc, msgHtml, deFehler } from '../app.js';
+import { hinweiseAn, hinweiseSetzen, browserErlaubt } from '../chat-hinweis.js';
+
+const { user, profile } = await initLayout({ requireLogin: true });
+
+const verlauf = document.getElementById('verlauf');
+const form = document.getElementById('eingabe');
+const feld = document.getElementById('nachricht');
+const zaehler = document.getElementById('zaehler');
+const neuBtn = document.getElementById('neu');
+const meldung = document.getElementById('chat-msg');
+const AUSWAHL = 'id,text,created_at,user_id,profiles(username,is_admin)';
+let letzterTag = '';
+const gemeldet = new Set();   // eigene Meldungen – Fähnchen bleibt markiert
+const FAHNE = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
+
+// ---------- Darstellung ----------
+const tagVon = iso => new Date(iso).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
+const uhrzeit = iso => new Date(iso).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
+function tagesTrenner(iso) {
+  const t = tagVon(iso);
+  if (t === letzterTag) return '';
+  letzterTag = t;
+  const heute = tagVon(new Date().toISOString());
+  const gestern = tagVon(new Date(Date.now() - 864e5).toISOString());
+  const label = t === heute ? 'Heute' : t === gestern ? 'Gestern'
+    : new Date(iso).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long' });
+  return `<div class="chat-tag"><span>${label}</span></div>`;
+}
+function nachrichtHtml(n) {
+  const name = n.profiles?.username || 'Fan';
+  const eigen = n.user_id === user.id;
+  const darfLoeschen = eigen || profile?.is_admin;
+  const darfMelden = !eigen && !profile?.is_admin && !n.profiles?.is_admin;
+  const schonGemeldet = gemeldet.has(String(n.id));
+  return tagesTrenner(n.created_at) + `<article class="chat-nachricht${eigen ? ' eigen' : ''}" data-id="${n.id}">
+    <span class="chat-avatar" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}</span>
+    <div class="chat-blase">
+      <header><strong>${esc(name)}</strong>${n.profiles?.is_admin ? '<span class="chat-team">Team</span>' : ''}
+        <time datetime="${n.created_at}">${uhrzeit(n.created_at)}</time>
+        ${darfMelden ? `<button class="chat-aktion chat-melden${schonGemeldet ? ' gemeldet' : ''}" type="button" data-melden="${n.id}"
+          ${schonGemeldet ? 'disabled aria-label="Bereits gemeldet" title="Bereits gemeldet – danke!"' : 'aria-label="Nachricht melden" title="Melden"'}>${FAHNE}</button>` : ''}
+        ${darfLoeschen ? `<button class="chat-aktion chat-loeschen" type="button" data-del="${n.id}" aria-label="Nachricht löschen" title="Löschen">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>` : ''}
+      </header>
+      <p>${esc(n.text).replace(/\n/g, '<br>')}</p>
+    </div>
+  </article>`;
+}
+const untenNah = () => verlauf.scrollHeight - verlauf.scrollTop - verlauf.clientHeight < 120;
+const nachUnten = (sanft = false) => verlauf.scrollTo({ top: verlauf.scrollHeight, behavior: sanft ? 'smooth' : 'auto' });
+
+function anhaengen(n) {
+  if (verlauf.querySelector(`[data-id="${n.id}"]`)) return;
+  const warUnten = untenNah();
+  verlauf.querySelector('.chat-leer')?.remove();
+  verlauf.insertAdjacentHTML('beforeend', nachrichtHtml(n));
+  if (warUnten || n.user_id === user.id) nachUnten(true);
+  else neuBtn.hidden = false;
+}
+
+// ---------- Laden ----------
+async function laden() {
+  const { data: meine } = await supabase.from('chat_meldungen').select('nachricht_id').eq('gemeldet_von', user.id);
+  (meine || []).forEach(m => m.nachricht_id && gemeldet.add(String(m.nachricht_id)));
+  const { data, error } = await supabase.from('chat_nachrichten').select(AUSWAHL)
+    .order('created_at', { ascending: false }).limit(100);
+  if (error) { verlauf.innerHTML = msgHtml(deFehler(error), 'error'); return; }
+  letzterTag = '';
+  const liste = (data || []).reverse();
+  verlauf.innerHTML = liste.length ? liste.map(nachrichtHtml).join('')
+    : '<p class="chat-leer meta">Noch ist es ruhig hier – schreib die erste Nachricht! 💬</p>';
+  nachUnten();
+}
+
+// ---------- Live: neue & gelöschte Nachrichten, wer ist online ----------
+// Der Kanal ist „privat“: nur angemeldete Mitglieder dürfen ihn betreten (Regel in update-10).
+// Falls die Regel noch fehlt, verbindet er sich ersatzweise normal (Nachrichten bleiben trotzdem geschützt).
+function liveVerbinden(privat = true) {
+  const kanal = supabase.channel('fan-chat', { config: { private: privat, presence: { key: user.id } } });
+  kanal
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_nachrichten' }, async ({ new: neu }) => {
+      const { data } = await supabase.from('chat_nachrichten').select(AUSWAHL).eq('id', neu.id).maybeSingle();
+      if (data) anhaengen(data);
+    })
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat_nachrichten' }, ({ old }) => {
+      verlauf.querySelector(`[data-id="${old.id}"]`)?.remove();
+    })
+    .on('presence', { event: 'sync' }, () => {
+      const anzahl = Object.keys(kanal.presenceState()).length;
+      document.getElementById('online').textContent = anzahl <= 1 ? 'Nur du bist gerade hier' : `${anzahl} Fans sind gerade hier`;
+    })
+    .subscribe(async status => {
+      if (status === 'SUBSCRIBED') await kanal.track({ name: profile?.username || 'Fan' });
+      if (status === 'CHANNEL_ERROR' && privat) { supabase.removeChannel(kanal); liveVerbinden(false); return; }
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') document.getElementById('online').textContent = 'Live-Verbindung unterbrochen – Seite neu laden';
+    });
+}
+
+// ---------- Schreiben (höchstens 1 Nachricht alle 15 Sekunden) ----------
+const WARTEZEIT = 15;
+const sendenBtn = form.querySelector('button[type=submit]');
+const sendenText = sendenBtn.innerHTML;
+let sperreBis = 0, sperreTimer;
+function sperren(sekunden) {
+  sperreBis = Date.now() + sekunden * 1000;
+  clearInterval(sperreTimer);
+  const tick = () => {
+    const rest = Math.ceil((sperreBis - Date.now()) / 1000);
+    if (rest <= 0) {
+      clearInterval(sperreTimer);
+      sendenBtn.disabled = false;
+      sendenBtn.innerHTML = sendenText;
+      sendenBtn.removeAttribute('aria-label');
+      return;
+    }
+    sendenBtn.disabled = true;
+    sendenBtn.innerHTML = `<span class="chat-warte">${rest} s</span>`;
+    sendenBtn.setAttribute('aria-label', `Noch ${rest} Sekunden bis zur nächsten Nachricht`);
+  };
+  tick();
+  sperreTimer = setInterval(tick, 250);
+}
+function hoeheAnpassen() {
+  feld.style.height = 'auto';
+  feld.style.height = Math.min(feld.scrollHeight, 160) + 'px';
+  zaehler.textContent = `${feld.value.length}/500`;
+}
+feld.addEventListener('input', hoeheAnpassen);
+feld.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+});
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = feld.value.trim();
+  if (!text || Date.now() < sperreBis) return;
+  sendenBtn.disabled = true;
+  meldung.innerHTML = '';
+  const { data, error } = await supabase.from('chat_nachrichten').insert({ text }).select(AUSWAHL).single();
+  sendenBtn.disabled = false;
+  if (error) {
+    const rest = String(error.message || '').match(/warte noch (\d+) Sekunden/i);
+    if (rest) sperren(+rest[1]);
+    meldung.innerHTML = msgHtml(deFehler(error), 'warn');
+    return;
+  }
+  sperren(WARTEZEIT);
+  feld.value = '';
+  hoeheAnpassen();
+  if (data) anhaengen(data);
+  feld.focus();
+});
+
+// ---------- Löschen & Springen ----------
+verlauf.addEventListener('click', async e => {
+  const id = e.target.closest('[data-del]')?.dataset.del;
+  if (!id || !confirm('Diese Nachricht löschen?')) return;
+  const { error } = await supabase.from('chat_nachrichten').delete().eq('id', id);
+  if (error) meldung.innerHTML = msgHtml(deFehler(error), 'error');
+  else verlauf.querySelector(`[data-id="${id}"]`)?.remove();
+});
+// ---------- Melden ----------
+const dlg = document.getElementById('melden-dialog');
+const dlgForm = dlg.querySelector('form');
+const dlgMsg = dlg.querySelector('.msg');
+let meldeId = null;
+verlauf.addEventListener('click', e => {
+  const b = e.target.closest('[data-melden]');
+  if (!b || b.disabled) return;
+  meldeId = b.dataset.melden;
+  const art = b.closest('.chat-nachricht');
+  dlg.querySelector('.melden-zitat').innerHTML = `<strong>${esc(art.querySelector('header strong').textContent)}:</strong> ${art.querySelector('p').innerHTML}`;
+  dlgForm.reset();
+  dlgMsg.innerHTML = '';
+  dlg.showModal();
+});
+dlg.querySelector('[data-schliessen]').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlgForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const fd = new FormData(dlgForm);
+  const btn = dlgForm.querySelector('button[type=submit]');
+  btn.disabled = true;
+  const { error } = await supabase.from('chat_meldungen').insert({
+    nachricht_id: Number(meldeId), grund: fd.get('grund'), anmerkung: (fd.get('anmerkung') || '').trim() || null,
+  });
+  btn.disabled = false;
+  if (error && !/chat_meldung_einmal/.test(error.message || '')) { dlgMsg.innerHTML = msgHtml(deFehler(error), 'warn'); return; }
+  gemeldet.add(meldeId);
+  const knopf = verlauf.querySelector(`[data-melden="${meldeId}"]`);
+  if (knopf) { knopf.classList.add('gemeldet'); knopf.disabled = true; knopf.title = 'Bereits gemeldet – danke!'; knopf.setAttribute('aria-label', 'Bereits gemeldet'); }
+  dlg.close();
+  meldung.innerHTML = msgHtml('Danke für deine Meldung! Das Team schaut sich die Nachricht so schnell wie möglich an.', 'success');
+  setTimeout(() => { meldung.innerHTML = ''; }, 6000);
+});
+
+verlauf.addEventListener('scroll', () => { if (untenNah()) neuBtn.hidden = true; });
+neuBtn.addEventListener('click', () => { nachUnten(true); neuBtn.hidden = true; });
+
+// ---------- Benachrichtigungen an/aus ----------
+const glocke = document.getElementById('glocke');
+function glockeZeigen() {
+  const an = hinweiseAn();
+  glocke.setAttribute('aria-pressed', an);
+  glocke.querySelector('span').textContent = an ? 'Benachrichtigungen an' : 'Benachrichtigungen aus';
+  const blockiert = an && 'Notification' in window && Notification.permission === 'denied';
+  document.getElementById('glocke-info').textContent = blockiert
+    ? 'Dein Browser blockiert Meldungen dieser Seite. Hinweise im Menü bekommst du trotzdem.' : '';
+}
+glocke.addEventListener('click', async () => {
+  await hinweiseSetzen(!hinweiseAn());
+  glockeZeigen();
+});
+glockeZeigen();
+
+if (configured) { await laden(); liveVerbinden(); }

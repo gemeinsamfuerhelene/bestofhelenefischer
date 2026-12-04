@@ -70,15 +70,16 @@ if (location.hash === '#passwort') {
 // ---------- Daten herunterladen (Auskunft) ----------
 const datenMsg = document.querySelector('#daten .msg');
 document.getElementById('export').addEventListener('click', async () => {
-  const [prof, berichte, gb] = await Promise.all([
+  const [prof, berichte, gb, chat] = await Promise.all([
     supabase.from('profiles').select('username,land,lieblingssong,bio,created_at').eq('id', user.id).maybeSingle(),
     supabase.from('konzert_berichte').select('titel,text,bewertung,konzert_datum,konzert_stadt,konzert_location,konzert_anlass,created_at,berichte_bilder(pfad)').eq('user_id', user.id),
     supabase.from('gaestebuch').select('nachricht,created_at').eq('user_id', user.id),
+    supabase.from('chat_nachrichten').select('text,created_at').eq('user_id', user.id),
   ]);
   const daten = {
     exportiert_am: new Date().toISOString(),
     konto: { email: user.email, registriert_am: user.created_at, letzte_anmeldung: user.last_sign_in_at },
-    profil: prof.data, konzerterlebnisse: berichte.data || [], gaestebuch: gb.data || [],
+    profil: prof.data, konzerterlebnisse: berichte.data || [], gaestebuch: gb.data || [], chat_nachrichten: chat.data || [],
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' }));
@@ -90,7 +91,7 @@ document.getElementById('export').addEventListener('click', async () => {
 
 // ---------- Konto löschen ----------
 document.getElementById('loeschen').addEventListener('click', async () => {
-  const eingabe = prompt('Möchtest du dein Konto wirklich endgültig löschen?\n\nDabei werden dein Profil, alle deine Konzerterlebnisse, Fotos und Gästebucheinträge gelöscht. Das kann nicht rückgängig gemacht werden.\n\nZur Bestätigung bitte LÖSCHEN eintippen:');
+  const eingabe = prompt('Möchtest du dein Konto wirklich endgültig löschen?\n\nDabei werden dein Profil, alle deine Konzerterlebnisse, Fotos, Gästebucheinträge und Chat-Nachrichten gelöscht. Das kann nicht rückgängig gemacht werden.\n\nZur Bestätigung bitte LÖSCHEN eintippen:');
   if (eingabe?.trim().toUpperCase() !== 'LÖSCHEN') return;
   datenMsg.innerHTML = '<p class="meta">Konto wird gelöscht …</p>';
   try {

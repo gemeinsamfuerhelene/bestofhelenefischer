@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fan-Chat · Helene Fischer Fanwelt</title>
+  <meta name="description" content="Inoffizielle Helene Fischer Fanseite: News, Konzerte, Fan-Erlebnisse, Charts, Diskografie und Gold- &amp; Platin-Datenbank.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/einheitlich.css">
+  <script src="js/theme.js"></script>
+  <script type="module" src="js/pages/chat.js"></script>
+</head>
+<body>
+<main class="container">
+<div class="chat-kopf">
+  <div>
+    <h1>Fan-Chat</h1>
+    <p class="lead">Hier tauschen sich Fans live aus. Sei freundlich und teile keine privaten Daten wie Adresse oder Telefonnummer.</p>
+  </div>
+  <div class="chat-status">
+    <p class="chat-online" aria-live="polite"><span class="punkt" aria-hidden="true"></span><span id="online">Verbinde …</span></p>
+    <button class="btn btn-small btn-ghost chat-glocke" id="glocke" type="button" aria-pressed="true">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
+      <span>Benachrichtigungen an</span></button>
+    <p class="chat-glocke-info meta" id="glocke-info" aria-live="polite"></p>
+  </div>
+</div>
+<noscript><p class="notice warn">Der Fan-Chat braucht JavaScript und ist nur für angemeldete Mitglieder.</p></noscript>
+<section class="chat" aria-label="Fan-Chat">
+  <div class="chat-verlauf" id="verlauf" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <button class="btn btn-small chat-neu" id="neu" type="button" hidden>Neue Nachrichten ↓</button>
+  <form class="chat-eingabe" id="eingabe">
+    <label for="nachricht" class="sr">Deine Nachricht</label>
+    <textarea id="nachricht" rows="1" maxlength="500" placeholder="Schreib eine Nachricht …" required></textarea>
+    <span class="chat-zaehler" id="zaehler">0/500</span>
+    <button class="btn" type="submit">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+      Senden</button>
+  </form>
+  <p class="chat-hinweis meta"><strong>Chat-Regeln:</strong> Rassistische, diskriminierende, homophobe oder beleidigende Nachrichten werden automatisch blockiert bzw. vom Team gelöscht. Siehst du eine unpassende Nachricht, tippe auf das Fähnchen, um sie dem Team zu melden. Damit niemand spammt, kann jeder nur <strong>eine Nachricht alle 15 Sekunden</strong> schicken. · Enter = senden, Shift + Enter = neue Zeile</p>
+  <div class="msg" id="chat-msg" aria-live="polite"></div>
+</section>
+
+<dialog class="melden-dialog" id="melden-dialog" aria-labelledby="melden-titel">
+  <form method="dialog" class="form">
+    <h2 id="melden-titel">Nachricht melden</h2>
+    <blockquote class="melden-zitat"></blockquote>
+    <fieldset>
+      <legend>Warum meldest du diese Nachricht?</legend>
+      <label class="melden-grund"><input type="radio" name="grund" value="Rassismus / Diskriminierung" required> Rassismus / Diskriminierung</label>
+      <label class="melden-grund"><input type="radio" name="grund" value="Beleidigung / Hass"> Beleidigung / Hass</label>
+      <label class="melden-grund"><input type="radio" name="grund" value="Belästigung"> Belästigung</label>
+      <label class="melden-grund"><input type="radio" name="grund" value="Spam / Werbung"> Spam / Werbung</label>
+      <label class="melden-grund"><input type="radio" name="grund" value="Private Daten"> Private Daten (Adresse, Telefonnummer …)</label>
+      <label class="melden-grund"><input type="radio" name="grund" value="Sonstiges"> Sonstiges</label>
+    </fieldset>
+    <label for="melden-anmerkung">Anmerkung <span class="meta">(freiwillig)</span></label>
+    <textarea id="melden-anmerkung" name="anmerkung" rows="2" maxlength="300" placeholder="Was sollte das Team wissen?"></textarea>
+    <p class="meta melden-info">Deine Meldung sieht nur das Team – die gemeldete Person erfährt nicht, wer gemeldet hat.</p>
+    <div class="msg" aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn" type="submit">Melden</button>
+      <button class="btn btn-ghost" type="button" data-schliessen>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+</main>
+</body>
+</html>

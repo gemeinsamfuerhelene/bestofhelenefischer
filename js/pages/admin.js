@@ -11,7 +11,8 @@ const kurz = (t, n = 120) => esc(t && t.length > n ? t.slice(0, n) + '…' : t);
 //  t: text (Standard) | textarea | date | number | url | checkbox | select | ref | image
 // ---------------------------------------------------------------------
 const TABLES = {
-  statistik: { label: 'Statistik', custom: true },
+  statistik: { label: 'Statistik', custom: true, zeigen: body => statistikZeigen(body) },
+  meldungen: { label: 'Chat-Meldungen', custom: true, zeigen: body => meldungenZeigen(body) },
   news: {
     label: 'News', order: 'created_at', desc: true,
     fields: [
@@ -57,6 +58,8 @@ const TABLES = {
       { n: 'erscheinungsdatum', l: 'Erscheinungsdatum', t: 'date' },
       { n: 'label', l: 'Plattenlabel' },
       { n: 'cover_url', l: 'Cover', t: 'image', hint: 'quadratisch, z. B. 1000 × 1000 Pixel' },
+      { n: 'kauf_url', l: 'Link „CD / Vinyl kaufen“', t: 'url', hint: 'z. B. Albumseite im offiziellen Shop' },
+      { n: 'stream_url', l: 'Link „Jetzt streamen“', t: 'url', hint: 'z. B. Spotify oder ein Link, der alle Dienste anbietet' },
       { n: 'beschreibung', l: 'Beschreibung', t: 'textarea' },
       { n: 'trackliste', l: 'Titelliste', t: 'textarea', hint: 'ein Titel pro Zeile, z. B. „Atemlos durch die Nacht (3:39)“' },
       { n: 'mitwirkende', l: 'Mitwirkende', t: 'textarea', hint: 'eine Person pro Zeile: Name – Rolle, z. B. „Jean Frankfurter – Produktion“' },
@@ -103,6 +106,14 @@ const TABLES = {
       { n: 'aktiv', l: 'Aktiv', t: 'checkbox', def: true },
     ],
     row: r => `<strong>${esc(r.titel)}</strong> <span class="meta">${esc(r.platz)} · ${r.aktiv ? 'aktiv' : '<span class="badge-off">inaktiv</span>'} · ${r.klicks} Klicks</span>`,
+  },
+  sperrwoerter: {
+    label: 'Sperrwörter', order: 'created_at', desc: true,
+    fields: [
+      { n: 'wort', l: 'Gesperrtes Wort oder Ausdruck', req: 1, hint: 'Groß-/Kleinschreibung egal; gilt für Chat, Gästebuch, Fan-Erlebnisse und Profile' },
+      { n: 'nur_ganzes_wort', l: 'Nur als ganzes Wort sperren (empfohlen – sonst auch innerhalb anderer Wörter)', t: 'checkbox', def: true },
+    ],
+    row: r => `<strong>${esc(r.wort)}</strong> <span class="meta">${r.nur_ganzes_wort ? 'ganzes Wort' : 'auch als Wortteil'}</span>`,
   },
   konzert_berichte: {
     label: 'Fan-Erlebnisse', order: 'created_at', desc: true, moderate: 'freigegeben', select: '*, profiles(username)',
@@ -171,7 +182,7 @@ async function tabOeffnen(key) {
   if (cfg.custom) {
     root.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
     history.replaceState(null, '', `?tab=${key}`);
-    return statistikZeigen(root.querySelector('.admin-body'));
+    return cfg.zeigen(root.querySelector('.admin-body'));
   }
   root.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
   history.replaceState(null, '', `?tab=${key}`);
@@ -431,4 +442,82 @@ async function statistikZeigen(body) {
     tip.style.top = Math.max(0, e.clientY - r.top - tip.offsetHeight - 14) + 'px';
   });
   chart.addEventListener('mouseleave', () => { tip.hidden = true; chart.querySelectorAll('.tag.aktiv').forEach(x => x.classList.remove('aktiv')); });
+}
+
+
+// =====================================================================
+//  CHAT-MELDUNGEN – von Fans gemeldete Chat-Nachrichten prüfen
+// =====================================================================
+var meldungFilter = 'offen';
+async function meldungenZeigen(body) {
+  body.innerHTML = '<p class="meta">Lade Meldungen …</p>';
+  let q = supabase.from('chat_meldungen').select('*').order('created_at', { ascending: false }).limit(300);
+  if (meldungFilter === 'offen') q = q.eq('erledigt', false);
+  const { data, error } = await q;
+  if (error) {
+    body.innerHTML = /chat_meldungen|does not exist|schema cache/i.test(error.message || '')
+      ? msgHtml('Die Meldungen sind noch nicht eingerichtet. Bitte führe im Supabase SQL-Editor „update-11-chat-melden.sql“ aus.', 'warn')
+      : msgHtml(error.message, 'error');
+    return;
+  }
+  // Mehrere Meldungen zur selben Nachricht zusammenfassen
+  const gruppen = new Map();
+  for (const m of data) {
+    const k = m.nachricht_id ? 'n' + m.nachricht_id : `t${m.verfasser_id}|${m.nachricht_zeit}`;
+    if (!gruppen.has(k)) gruppen.set(k, []);
+    gruppen.get(k).push(m);
+  }
+  const offen = data.filter(m => !m.erledigt).length;
+  const zeit = iso => iso ? new Date(iso).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+  body.innerHTML = `<div class="stat-kopf">
+      <div class="chips" role="group" aria-label="Filter">
+        <button class="chip${meldungFilter === 'offen' ? ' active' : ''}" data-mfilter="offen" aria-pressed="${meldungFilter === 'offen'}">Offen</button>
+        <button class="chip${meldungFilter === 'alle' ? ' active' : ''}" data-mfilter="alle" aria-pressed="${meldungFilter === 'alle'}">Alle</button>
+      </div>
+      <p class="meta">Fans melden hier unpassende Chat-Nachrichten. Lösche die Nachricht oder markiere die Meldung als erledigt, wenn alles in Ordnung ist.</p>
+    </div>
+    ${gruppen.size ? '' : `<p class="meldung-leer meta">${meldungFilter === 'offen' ? 'Keine offenen Meldungen – im Chat ist alles friedlich. ✨' : 'Noch keine Meldungen.'}</p>`}
+    <div class="meldungen">${[...gruppen.values()].map(liste => {
+      const m = liste[0];
+      const erledigt = liste.every(x => x.erledigt);
+      const gruende = [...new Set(liste.map(x => x.grund))];
+      return `<article class="meldung${erledigt ? ' erledigt' : ''}">
+        <header>
+          <div class="meldung-gruende">${gruende.map(g => `<span class="meldung-grund">${esc(g)}</span>`).join('')}
+            <span class="meta">${liste.length === 1 ? '1 Meldung' : liste.length + ' Meldungen'}</span>
+            ${erledigt ? '<span class="badge-off">erledigt</span>' : ''}</div>
+          <span class="meta">${zeit(m.created_at)}</span>
+        </header>
+        <blockquote class="melden-zitat"><strong>${esc(m.verfasser_name || 'Gelöschtes Konto')}</strong>
+          <span class="meta">· ${zeit(m.nachricht_zeit)}${m.nachricht_id ? '' : ' · Nachricht ist bereits gelöscht'}</span><br>
+          ${esc(m.nachricht_text || '').replace(/\n/g, '<br>')}</blockquote>
+        <ul class="meldung-melder">${liste.map(x => `<li>Gemeldet von <strong>${esc(x.melder_name || 'Fan')}</strong> – ${esc(x.grund)}${x.anmerkung ? `: „${esc(x.anmerkung)}“` : ''}</li>`).join('')}</ul>
+        <div class="actions">
+          ${m.nachricht_id ? `<button class="btn btn-small" data-mloeschen="${m.nachricht_id}" data-ids="${liste.map(x => x.id).join(',')}">Nachricht löschen</button>` : ''}
+          ${erledigt
+            ? `<button class="btn btn-small btn-ghost" data-mstatus="false" data-ids="${liste.map(x => x.id).join(',')}">Wieder öffnen</button>`
+            : `<button class="btn btn-small btn-ghost" data-mstatus="true" data-ids="${liste.map(x => x.id).join(',')}">Kein Verstoß – erledigt</button>`}
+        </div>
+      </article>`;
+    }).join('')}</div>
+    <div class="msg" aria-live="polite"></div>`;
+
+  // Zähler am Reiter
+  const reiter = root.querySelector('[data-tab="meldungen"]');
+  if (reiter && meldungFilter === 'offen') reiter.innerHTML = 'Chat-Meldungen' + (offen ? ` <span class="nav-badge">${offen}</span>` : '');
+
+  const fehler = e => { body.querySelector('.msg').innerHTML = msgHtml(e.message, 'error'); };
+  body.querySelectorAll('[data-mfilter]').forEach(b => b.onclick = () => { meldungFilter = b.dataset.mfilter; meldungenZeigen(body); });
+  body.querySelectorAll('[data-mstatus]').forEach(b => b.onclick = async () => {
+    const { error } = await supabase.from('chat_meldungen').update({ erledigt: b.dataset.mstatus === 'true' }).in('id', b.dataset.ids.split(','));
+    error ? fehler(error) : meldungenZeigen(body);
+  });
+  body.querySelectorAll('[data-mloeschen]').forEach(b => b.onclick = async () => {
+    if (!confirm('Diese Chat-Nachricht für alle löschen?')) return;
+    const r1 = await supabase.from('chat_meldungen').update({ erledigt: true }).in('id', b.dataset.ids.split(','));
+    if (r1.error) return fehler(r1.error);
+    const r2 = await supabase.from('chat_nachrichten').delete().eq('id', b.dataset.mloeschen);
+    r2.error ? fehler(r2.error) : meldungenZeigen(body);
+  });
 }

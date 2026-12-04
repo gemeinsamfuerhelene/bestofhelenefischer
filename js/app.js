@@ -49,6 +49,14 @@ document.addEventListener('click', e => {
 
 // ---------- Fehlermeldungen auf Deutsch ----------
 const FEHLER = [
+  [/Begriffe, die bei uns nicht erlaubt|sperrwort/i, 'Dein Text enthält Begriffe, die bei uns nicht erlaubt sind – zum Beispiel rassistische, diskriminierende oder homophobe Ausdrücke. Bitte formuliere ihn respektvoll.'],
+  [/chat_meldung_einmal/i, 'Du hast diese Nachricht bereits gemeldet – danke!'],
+  [/Nachricht gibt es nicht mehr/i, 'Diese Nachricht gibt es nicht mehr.'],
+  [/Eigene Nachrichten kannst du nicht melden/i, 'Eigene Nachrichten kannst du nicht melden.'],
+  [/sehr viele Meldungen/i, 'Du hast in kurzer Zeit sehr viele Meldungen geschickt. Bitte versuche es später erneut.'],
+  [/Bitte warte noch (\d+) Sekunden/i, m => `Bitte warte noch ${m[1]} Sekunden, bevor du die nächste Nachricht schickst.`],
+  [/Bitte warte einen Moment/i, 'Bitte warte einen Moment, bevor du die nächste Nachricht schickst.'],
+  [/kleine Pause/i, 'Du hast in kurzer Zeit sehr viele Nachrichten geschrieben. Bitte mach eine kleine Pause.'],
   [/invalid login credentials/i, 'E-Mail-Adresse oder Passwort ist nicht korrekt.'],
   [/email not confirmed/i, 'Bitte bestätige zuerst deine E-Mail-Adresse. Den Link dazu haben wir dir per E-Mail geschickt.'],
   [/user already registered|already been registered/i, 'Mit dieser E-Mail-Adresse gibt es bereits ein Konto. Bitte melde dich an oder setze dein Passwort zurück.'],
@@ -65,7 +73,10 @@ const FEHLER = [
 ];
 export function deFehler(err) {
   const text = `${err?.message || err || ''} ${err?.code || ''}`;
-  for (const [muster, de] of FEHLER) if (muster.test(text)) return de;
+  for (const [muster, de] of FEHLER) {
+    const m = text.match(muster);
+    if (m) return typeof de === 'function' ? de(m) : de;
+  }
   return 'Da ist leider etwas schiefgelaufen. Bitte versuche es erneut' + (CONTACT_EMAIL ? ` oder schreib uns an ${CONTACT_EMAIL}.` : '.');
 }
 
@@ -202,6 +213,7 @@ const NAV_MITGLIEDER = [
   ['index.html', 'Start'], ['news.html', 'News'], ['konzerte.html', 'Termine'],
   ['erlebnisse.html', 'Fan-Erlebnisse'], ['charts.html', 'Charts'],
   ['diskografie.html', 'Diskografie'], ['auszeichnungen.html', 'Gold & Platin'],
+  ['chat.html', 'Fan-Chat'],
   ['gaestebuch.html', 'Gästebuch'],
 ];
 
@@ -281,6 +293,15 @@ export async function initLayout({ requireLogin = false } = {}) {
   let vonAussen = true;
   try { vonAussen = !document.referrer || new URL(document.referrer).host !== location.host; } catch {}
   if (vonAussen) zaehle('besuch', 'Besuch');
+
+  // Admin: offene Chat-Meldungen als Zähler am Menüpunkt „Admin“
+  if (profile?.is_admin && configured) {
+    supabase.from('chat_meldungen').select('id', { count: 'exact', head: true }).eq('erledigt', false).then(({ count }) => {
+      const a = header.querySelector('a[href="admin.html"]');
+      if (count && a) a.insertAdjacentHTML('beforeend', `<span class="nav-badge" title="Offene Chat-Meldungen" aria-label="${count} offene Meldungen">${count}</span>`);
+    }, () => {});
+  }
+  if (user && configured) import('./chat-hinweis.js').then(m => m.starten(user, page)).catch(() => {});
 
   return { user, profile };
 }

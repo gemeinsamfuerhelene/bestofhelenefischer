@@ -136,3 +136,11 @@ html[data-theme] input[type="file"]::file-selector-button {
 html[data-theme] input[type="file"]::file-selector-button:hover { background: #ffe9e7; }
 @media (prefers-reduced-motion: reduce) { html[data-theme] .btn::after { display: none; } html[data-theme] .btn:hover { transform: none; } }
 html[data-theme] .intro .btn:focus-visible { outline: 1px solid rgba(255, 255, 255, .5); outline-offset: 4px; }
+
+/* Versteckte Elemente bleiben versteckt – auch wenn sie Knopf-Stile haben */
+[hidden] { display: none !important; }
+/* Kopfzeile: etwas kompakter, damit alle Menüpunkte in eine Zeile passen */
+html[data-theme="wir"] .logo { letter-spacing: .16em; font-size: .85rem; }
+html[data-theme] .main-nav { gap: .2rem .6rem; }
+html[data-theme] .main-nav a { font-size: .85rem; }
+html[data-theme] .nav-auth { gap: .7rem; padding-left: .5rem; }

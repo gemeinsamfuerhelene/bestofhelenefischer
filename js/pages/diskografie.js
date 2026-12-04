@@ -84,7 +84,16 @@ function oeffne(id) {
   const leer = t => `<p class="meta">${t}</p>`;
 
   dialog.querySelector('.dlg-inhalt').innerHTML = `
-    <div class="dlg-cover">${coverHtml(r, true)}</div>
+    <div class="dlg-cover">${coverHtml(r, true)}
+      ${safeUrl(r.kauf_url) || safeUrl(r.stream_url) ? `<div class="dlg-kaufen">
+        ${safeUrl(r.kauf_url) ? `<a class="btn" href="${esc(safeUrl(r.kauf_url))}" target="_blank" rel="noopener" data-stat="Album kaufen">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          CD / Vinyl kaufen</a>` : ''}
+        ${safeUrl(r.stream_url) ? `<a class="btn btn-ghost" href="${esc(safeUrl(r.stream_url))}" target="_blank" rel="noopener" data-stat="Album streamen">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Jetzt streamen</a>` : ''}
+      </div>` : ''}
+    </div>
     <div class="dlg-text">
       <p class="eyebrow">${esc(r.typ)}</p>
       <h2 id="dlg-titel">${esc(r.titel)}</h2>

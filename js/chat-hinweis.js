@@ -1,0 +1,109 @@
+/**
+ * Benachrichtigungen für den Fan-Chat (nur für angemeldete Mitglieder).
+ *  - Zähler „ungelesene Nachrichten“ am Menüpunkt „Fan-Chat“ auf jeder Seite
+ *  - kleine Einblendung unten rechts, wenn jemand schreibt
+ *  - Browser-Benachrichtigung, wenn der Tab im Hintergrund ist (falls erlaubt)
+ * Gespeichert wird nur lokal im Browser (localStorage), nichts auf dem Server.
+ */
+import { supabase, esc } from './app.js';
+
+const KEY_GELESEN = 'fanwelt-chat-gelesen';
+const KEY_AN = 'fanwelt-chat-hinweise';
+const TITEL = document.title;
+let ungelesen = 0;
+let ich = null;
+let aufChat = false;
+
+const lies = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const schreib = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+export const hinweiseAn = () => lies(KEY_AN) !== 'aus';
+export const browserErlaubt = () => 'Notification' in window && Notification.permission === 'granted';
+
+/** Schaltet die Benachrichtigungen an oder aus. Gibt zurück, ob Browser-Hinweise erlaubt sind. */
+export async function hinweiseSetzen(an) {
+  schreib(KEY_AN, an ? 'an' : 'aus');
+  if (an && 'Notification' in window && Notification.permission === 'default') {
+    try { await Notification.requestPermission(); } catch {}
+  }
+  return browserErlaubt();
+}
+
+function zaehlerZeigen() {
+  document.querySelectorAll('.main-nav a[href="chat.html"], .nav-toggle').forEach(a => {
+    let b = a.querySelector('.nav-badge');
+    if (!ungelesen) { b?.remove(); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'nav-badge'; a.append(b); }
+    b.textContent = ungelesen > 99 ? '99+' : ungelesen;
+    b.setAttribute('aria-label', `${ungelesen} ungelesene Nachrichten`);
+  });
+  document.title = ungelesen ? `(${ungelesen}) ${TITEL}` : TITEL;
+}
+
+function alsGelesen() {
+  ungelesen = 0;
+  schreib(KEY_GELESEN, new Date().toISOString());
+  zaehlerZeigen();
+}
+
+function einblenden(name, text) {
+  document.querySelector('.chat-toast')?.remove();
+  const t = document.createElement('a');
+  t.className = 'chat-toast';
+  t.href = 'chat.html';
+  t.setAttribute('role', 'status');
+  t.innerHTML = `<span class="chat-toast-icon" aria-hidden="true">💬</span>
+    <span><strong>${esc(name)}</strong> hat im Fan-Chat geschrieben<br><span class="meta">${esc(text.length > 80 ? text.slice(0, 80) + ' …' : text)}</span></span>`;
+  document.body.append(t);
+  setTimeout(() => t.classList.add('weg'), 7000);
+  setTimeout(() => t.remove(), 7600);
+}
+
+function browserHinweis(name, text) {
+  if (!browserErlaubt()) return;
+  try {
+    const n = new Notification(`${name} im Fan-Chat`, {
+      body: text.length > 120 ? text.slice(0, 120) + ' …' : text,
+      tag: 'fan-chat',            // mehrere Tabs/Nachrichten → nur eine Meldung
+      renotify: true,
+      icon: 'img/intro-cover.webp.webp',
+    });
+    n.onclick = () => { window.focus(); if (!aufChat) location.href = 'chat.html'; n.close(); };
+  } catch { /* z. B. Handy-Browser ohne Unterstützung – Zähler & Einblendung reichen dann */ }
+}
+
+async function neueNachricht(neu) {
+  if (!neu || neu.user_id === ich) return;
+  if (aufChat && !document.hidden) { alsGelesen(); return; }
+  ungelesen++;
+  zaehlerZeigen();
+  if (!hinweiseAn()) return;
+  const { data } = await supabase.from('profiles').select('username').eq('id', neu.user_id).maybeSingle();
+  const name = data?.username || 'Ein Fan';
+  if (document.hidden) browserHinweis(name, neu.text || '');
+  else if (!aufChat) einblenden(name, neu.text || '');
+}
+
+export async function starten(user, seite) {
+  ich = user.id;
+  aufChat = seite === 'chat.html';
+
+  // Beim allerersten Mal: ab jetzt zählen (keine alte Flut)
+  let seit = lies(KEY_GELESEN);
+  if (!seit) { seit = new Date().toISOString(); schreib(KEY_GELESEN, seit); }
+
+  if (aufChat) {
+    alsGelesen();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) alsGelesen(); });
+  } else {
+    const { count } = await supabase.from('chat_nachrichten')
+      .select('id', { count: 'exact', head: true })
+      .gt('created_at', seit).neq('user_id', ich);
+    ungelesen = count || 0;
+    zaehlerZeigen();
+  }
+
+  supabase.channel('chat-hinweis')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_nachrichten' }, ({ new: neu }) => neueNachricht(neu))
+    .subscribe();
+}
