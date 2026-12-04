@@ -2,50 +2,139 @@ import { supabase, initLayout, configured, esc, fmtDate, safeUrl, nl2p, msgHtml 
 
 await initLayout({ requireLogin: true });
 
-let daten = [], aktiv = '';
-const STUFEN = ['Diamant', 'Platin', 'Gold'];
+const KATEGORIEN = [
+  ['Standard-Album', 'Standard-Alben'],
+  ['Live-Album', 'Live-Alben'],
+  ['Kompilation', 'Kompilationen'],
+  ['Besondere Ausgabe', 'Besondere Ausgaben'],
+  ['Single/Maxi-CD', 'Single- & Maxi-CDs'],
+];
+const LAND = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
+const RANG = { Diamant: 3, Platin: 2, Gold: 1 };
+const gruppen = document.getElementById('gruppen');
+const dialog = document.getElementById('album-dialog');
+let alben = [];
 
-function awards(liste = []) {
-  // Zusammenfassen pro Land + Stufe, z. B. "DE: 3× Platin"
-  const sum = {};
-  for (const a of liste) { const k = `${a.land}|${a.stufe}`; sum[k] = (sum[k] || 0) + a.anzahl; }
-  return Object.entries(sum)
-    .sort((a, b) => STUFEN.indexOf(a[0].split('|')[1]) - STUFEN.indexOf(b[0].split('|')[1]))
-    .map(([k, n]) => { const [land, stufe] = k.split('|'); return `<span class="award ${stufe.toLowerCase()}">${esc(land)}: ${n > 1 ? n + '× ' : ''}${stufe}</span>`; })
-    .join('');
+// ---------- Hilfen ----------
+const jahr = d => d ? d.slice(0, 4) : '';
+const zeilen = t => (t || '').split('\n').map(z => z.trim()).filter(Boolean);
+function hoechste(liste = []) {
+  return [...liste].sort((a, b) => (RANG[b.stufe] - RANG[a.stufe]) || (b.anzahl - a.anzahl))[0];
+}
+const awardText = a => `${a.anzahl > 1 ? a.anzahl + '× ' : ''}${a.stufe}`;
+
+function coverHtml(r, gross = false) {
+  const url = safeUrl(r.cover_url);
+  return `<span class="cover-bild${gross ? ' gross' : ''}">
+    ${url ? `<img src="${esc(url)}" alt="Cover: ${esc(r.titel)}" loading="lazy">`
+          : `<span class="cover-platzhalter"><span class="cp-name">Helene Fischer</span><span class="cp-titel">${esc(r.titel)}</span></span>`}
+  </span>`;
 }
 
-function card(r) {
-  const cover = safeUrl(r.cover_url);
-  const tracks = (r.trackliste || '').split('\n').map(t => t.trim()).filter(Boolean);
-  return `<article class="card release">
-    ${cover ? `<img class="cover" src="${esc(cover)}" alt="Cover: ${esc(r.titel)}" loading="lazy">` : '<div class="cover-placeholder">♪</div>'}
-    <div class="card-body">
-      <h3>${esc(r.titel)}</h3>
-      <p class="meta">${[r.typ, r.erscheinungsdatum && fmtDate(r.erscheinungsdatum), r.label].filter(Boolean).map(esc).join(' · ')}</p>
-      <div>${awards(r.auszeichnungen)}</div>
-      ${r.beschreibung || tracks.length ? `<details><summary>Details${tracks.length ? ` &amp; Trackliste (${tracks.length})` : ''}</summary>
-        ${r.beschreibung ? nl2p(r.beschreibung) : ''}
-        ${tracks.length ? `<ol>${tracks.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}
-      </details>` : ''}
-    </div></article>`;
+// ---------- Übersicht ----------
+function karte(r, i) {
+  const top = hoechste(r.auszeichnungen);
+  return `<button class="cover-karte" type="button" data-id="${r.id}" style="--i:${i}">
+    ${coverHtml(r)}
+    <span class="cover-titel">${esc(r.titel)}</span>
+    <span class="cover-jahr">${jahr(r.erscheinungsdatum)}${top ? ` <span class="award ${top.stufe.toLowerCase()}">${awardText(top)}</span>` : ''}</span>
+  </button>`;
 }
 
-function anzeigen() {
-  const rows = daten.filter(r => !aktiv || r.typ === aktiv);
-  document.getElementById('liste').innerHTML = rows.length ? rows.map(card).join('')
-    : '<p class="meta">Noch keine Veröffentlichungen eingetragen.</p>';
-  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.typ === aktiv));
+function render() {
+  gruppen.innerHTML = KATEGORIEN.map(([typ, name], gi) => {
+    const liste = alben.filter(r => r.typ === typ);
+    const offen = gi === 0;
+    return `<section class="disko-gruppe${offen ? ' offen' : ''}">
+      <h2 class="disko-h2"><button class="disko-kopf" type="button" aria-expanded="${offen}" aria-controls="gruppe-${gi}">
+        <span>${name}</span><span class="disko-anzahl">${liste.length}</span>
+        <svg class="disko-pfeil" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button></h2>
+      <div class="disko-inhalt" id="gruppe-${gi}"><div class="disko-innen">
+        ${liste.length ? `<div class="cover-raster">${liste.map(karte).join('')}</div>`
+          : '<p class="meta">Hier ist noch nichts eingetragen.</p>'}
+      </div></div>
+    </section>`;
+  }).join('');
 }
 
+gruppen.addEventListener('click', e => {
+  const kopf = e.target.closest('.disko-kopf');
+  if (kopf) {
+    const g = kopf.closest('.disko-gruppe');
+    const offen = !g.classList.contains('offen');
+    g.classList.toggle('offen', offen);
+    kopf.setAttribute('aria-expanded', offen);
+    // Cover beim Aufklappen erneut hereingleiten lassen
+    if (offen) g.querySelectorAll('.cover-karte').forEach(k => { k.style.animation = 'none'; k.offsetWidth; k.style.animation = ''; });
+    return;
+  }
+  const k = e.target.closest('.cover-karte');
+  if (k) oeffne(Number(k.dataset.id));
+});
+
+// ---------- Detailansicht ----------
+function oeffne(id) {
+  const r = alben.find(a => a.id === id);
+  if (!r) return;
+  const titel = zeilen(r.trackliste);
+  const mitwirkende = zeilen(r.mitwirkende);
+  const aw = [...(r.auszeichnungen || [])].sort((a, b) => (RANG[b.stufe] - RANG[a.stufe]) || (b.anzahl - a.anzahl));
+  const top = aw[0];
+  const leer = t => `<p class="meta">${t}</p>`;
+
+  dialog.querySelector('.dlg-inhalt').innerHTML = `
+    <div class="dlg-cover">${coverHtml(r, true)}</div>
+    <div class="dlg-text">
+      <p class="eyebrow">${esc(r.typ)}</p>
+      <h2 id="dlg-titel">${esc(r.titel)}</h2>
+
+      <dl class="dlg-fakten">
+        <div><dt>Release</dt><dd>${r.erscheinungsdatum ? fmtDate(r.erscheinungsdatum) : '–'}${r.label ? ` · ${esc(r.label)}` : ''}</dd></div>
+        <div><dt>Höchste Auszeichnung</dt><dd>${top
+          ? `<span class="award ${top.stufe.toLowerCase()}">${awardText(top)}</span> ${esc(LAND[top.land] || top.land)}`
+          : '–'}</dd></div>
+      </dl>
+      ${aw.length > 1 ? `<p class="dlg-alle-awards">${aw.map(a => `<span class="award ${a.stufe.toLowerCase()}">${esc(a.land)}: ${awardText(a)}</span>`).join('')}</p>` : ''}
+
+      ${r.beschreibung ? `<div class="dlg-block">${nl2p(r.beschreibung)}</div>` : ''}
+
+      <h3>Titelliste${titel.length ? ` <span class="meta">(${titel.length} Titel)</span>` : ''}</h3>
+      ${titel.length ? `<ol class="titelliste${titel.length > 12 ? ' zweispaltig' : ''}">${titel.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : leer('Die Titelliste folgt.')}
+
+      <h3>Mitwirkende</h3>
+      ${mitwirkende.length ? `<ul class="mitwirkende">${mitwirkende.map(m => {
+        const [name, ...rolle] = m.split(/\s+[–-]\s+/);
+        return `<li><strong>${esc(name)}</strong>${rolle.length ? ` <span class="meta">${esc(rolle.join(' – '))}</span>` : ''}</li>`;
+      }).join('')}</ul>` : leer('Noch keine Angaben.')}
+
+      <h3>© Credits</h3>
+      ${r.credits ? `<div class="credits">${nl2p(r.credits)}</div>` : leer('Noch keine Angaben.')}
+    </div>`;
+  dialog.showModal();
+  history.replaceState(null, '', '#album-' + id);
+}
+const schliessen = () => { dialog.close(); };
+dialog.querySelector('.dlg-zu').addEventListener('click', schliessen);
+dialog.addEventListener('click', e => { if (e.target === dialog) schliessen(); });   // Klick neben das Fenster
+dialog.addEventListener('close', () => history.replaceState(null, '', location.pathname));
+
+// ---------- Laden ----------
 if (configured) {
   const { data, error } = await supabase.from('releases').select('*, auszeichnungen(land,stufe,anzahl)')
     .order('erscheinungsdatum', { ascending: false, nullsFirst: false });
-  if (error) document.getElementById('liste').innerHTML = msgHtml(error.message, 'error');
-  daten = data || [];
-  const typen = [...new Set(daten.map(r => r.typ))];
-  const chips = document.getElementById('chips');
-  chips.innerHTML = `<button class="chip" data-typ="">Alle</button>` + typen.map(t => `<button class="chip" data-typ="${esc(t)}">${esc(t)}</button>`).join('');
-  chips.addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { aktiv = c.dataset.typ; anzeigen(); } });
-  anzeigen();
+  if (error) gruppen.innerHTML = msgHtml(error.message, 'error');
+  else {
+    alben = data;
+    render();
+    const m = location.hash.match(/^#album-(\d+)$/);
+    if (m) {
+      const r = alben.find(a => a.id === Number(m[1]));
+      if (r) {
+        const g = [...gruppen.querySelectorAll('.disko-gruppe')][KATEGORIEN.findIndex(k => k[0] === r.typ)];
+        g?.classList.add('offen'); g?.querySelector('.disko-kopf').setAttribute('aria-expanded', 'true');
+        oeffne(r.id);
+      }
+    }
+  }
 }

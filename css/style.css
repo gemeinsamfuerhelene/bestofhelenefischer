@@ -354,3 +354,83 @@ details ol { padding-left: 1.3rem; margin: .5rem 0 0; color: var(--muted); }
 .konzert-info-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0 0 .3rem; }
 .hinweis-erlebnisse { margin-top: 1.2rem; }
 .konzert-felder .field, .konzert-felder input { min-width: 0; }
+
+/* ---------- Diskografie: aufklappbare Bereiche, schimmernde Cover, Detailfenster ---------- */
+.disko-gruppen { display: grid; gap: .9rem; margin-top: 1.6rem; }
+.disko-gruppe { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.disko-h2 { margin: 0 !important; font-size: inherit !important; letter-spacing: normal !important; text-transform: none !important; }
+.disko-kopf { width: 100%; display: flex; align-items: center; gap: .8rem; padding: 1.1rem 1.4rem; min-height: 64px;
+  background: none; border: 0; color: var(--text); cursor: pointer; font: inherit; font-size: 1.15rem; font-weight: 600; text-align: left; letter-spacing: .04em; }
+.disko-kopf:hover { background: rgba(255, 255, 255, .03); }
+.disko-anzahl { min-width: 1.9rem; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; text-align: center; background: var(--surface-2); color: var(--muted); }
+.disko-pfeil { margin-left: auto; transition: transform .35s ease; }
+.disko-gruppe.offen .disko-pfeil { transform: rotate(180deg); }
+.disko-inhalt { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s ease; }
+.disko-gruppe.offen .disko-inhalt { grid-template-rows: 1fr; }
+.disko-innen { overflow: hidden; }
+.disko-gruppe.offen .disko-innen { padding: .4rem 1.4rem 1.6rem; }
+
+.cover-raster { display: grid; gap: 1.6rem 1.3rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.cover-karte { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; padding: 0; border: 0; background: none;
+  color: var(--text); cursor: pointer; text-align: left; font: inherit; opacity: 0; }
+.disko-gruppe.offen .cover-karte { animation: cover-gleiten .8s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 70ms + 80ms) both; }
+.cover-karte:focus-visible { outline: 2px solid var(--text); outline-offset: 6px; border-radius: 6px; }
+.cover-bild { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 14px 34px rgba(30, 0, 4, .55); transition: transform .35s ease, box-shadow .35s ease; }
+.cover-karte:hover .cover-bild { transform: translateY(-4px); box-shadow: 0 20px 44px rgba(30, 0, 4, .7); }
+.cover-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover-bild::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -70%; width: 50%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .06) 30%, rgba(255, 255, 255, .34) 50%, rgba(255, 255, 255, .06) 70%, transparent 100%);
+  transform: skewX(-18deg); animation: cover-schimmer 6.5s ease-in-out calc(var(--i, 0) * 0.35s + 1s) infinite; }
+.cover-karte:hover .cover-bild::after { animation-duration: 1.6s; }
+.cover-platzhalter { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 12%;
+  background: radial-gradient(120% 90% at 30% 20%, #e3232c 0%, #a80f18 55%, #5a050b 100%); }
+.cp-name { font-size: .62rem; letter-spacing: .3em; text-transform: uppercase; }
+.cp-titel { font-family: var(--font-script); font-size: 1.55rem; line-height: 1.15; }
+.cover-award { position: absolute; top: .5rem; right: .5rem; margin: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.cover-titel { margin-top: .6rem; font-weight: 600; line-height: 1.3; }
+.cover-jahr { display: flex; align-items: center; gap: .5rem; font-size: .875rem; color: var(--muted); }
+.cover-jahr .award { margin: 0; font-size: .72rem; }
+@keyframes cover-gleiten { from { opacity: 0; transform: translateY(26px) scale(.97); filter: brightness(.6); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes cover-schimmer { 0% { left: -70%; } 20% { left: 130%; } 100% { left: 130%; } }
+
+.album-dialog { width: min(1000px, 94vw); max-height: 90vh; padding: 0; border: 1px solid var(--border); border-radius: 16px;
+  background: var(--bg-2); color: var(--text); box-shadow: 0 40px 100px rgba(0, 0, 0, .6); overflow: auto; }
+.album-dialog::backdrop { background: rgba(10, 0, 2, .75); backdrop-filter: blur(4px); }
+.album-dialog[open] { animation: dialog-auf .45s cubic-bezier(.2, .8, .2, 1); }
+.dlg-zu { position: sticky; top: .8rem; float: right; margin: .8rem .8rem 0 0; width: 44px; height: 44px; display: grid; place-items: center; z-index: 2;
+  border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.dlg-zu:hover { border-color: var(--text); }
+.dlg-inhalt { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 2.2rem; padding: 2rem; }
+.dlg-cover .cover-bild { box-shadow: 0 24px 60px rgba(30, 0, 4, .7); animation: cover-gleiten .9s cubic-bezier(.2, .8, .2, 1) both; }
+.dlg-cover .cover-bild::after { animation-delay: .7s; }
+.cover-bild.gross .cp-titel { font-size: 2.6rem; }
+.cover-bild.gross .cp-name { font-size: .8rem; }
+.dlg-text h2 { margin: 0 0 1rem !important; }
+.album-dialog .dlg-text h3 { margin: 1.8rem 0 .7rem; font-size: 1rem; letter-spacing: .12em; text-transform: uppercase; }
+.dlg-fakten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+.dlg-fakten dt { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.dlg-fakten dd { margin: .2rem 0 0; }
+.dlg-alle-awards { margin: .9rem 0 0; }
+.album-dialog .dlg-text h2 { margin: 0 0 1.2rem !important; }
+.titelliste { margin: 0; padding-left: 1.6rem; }
+.titelliste li { padding: .2rem 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.titelliste.zweispaltig { columns: 2; column-gap: 2.2rem; }
+.titelliste.zweispaltig li { break-inside: avoid; }
+.mitwirkende { margin: 0; padding: 0; list-style: none; display: grid; gap: .3rem; }
+.credits p { margin: 0 0 .3rem; color: var(--muted); font-size: .9rem; }
+@keyframes dialog-auf { from { opacity: 0; transform: translateY(20px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .dlg-inhalt { grid-template-columns: 1fr; padding: 1.2rem; gap: 1.4rem; }
+  .dlg-cover { max-width: 280px; }
+  .titelliste.zweispaltig { columns: 1; }
+  .cover-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-karte, .disko-gruppe.offen .cover-karte { animation: none; opacity: 1; }
+  .cover-bild::after, .dlg-cover .cover-bild, .album-dialog[open] { animation: none; }
+  .disko-inhalt { transition: none; }
+}
+/* Ohne-Kacheln-Version */
+html[data-layout="flach"] .disko-gruppe { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+html[data-layout="flach"] .disko-kopf, html[data-layout="flach"] .disko-gruppe.offen .disko-innen { padding-left: 0; padding-right: 0; }
