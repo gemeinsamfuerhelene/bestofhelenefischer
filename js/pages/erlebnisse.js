@@ -86,8 +86,15 @@ if (!user) {
       <div class="rating">${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="bewertung" id="r${n}" value="${n}" required><label for="r${n}" title="${n} Sterne">★</label>`).join('')}</div></div>
     <div class="field"><label for="b_text">Dein Erlebnis &amp; Feedback *</label>
       <textarea id="b_text" name="text" rows="7" required minlength="10" maxlength="5000" placeholder="Wie war die Stimmung? Was war dein Highlight? Wie waren Sound, Show und Organisation?"></textarea></div>
-    <div class="field"><label for="b_bilder">Fotos <small>(max. ${MAX_FOTOS}, je max. 5 MB, JPG/PNG/WebP)</small></label>
-      <input id="b_bilder" name="bilder" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+    <div class="field"><span class="feld-titel">Fotos <small>(freiwillig, max. ${MAX_FOTOS}, je max. 5 MB, JPG/PNG/WebP)</small></span>
+      <div class="upload">
+        <input id="b_bilder" name="bilder" type="file" accept="image/jpeg,image/png,image/webp" multiple class="upload-input">
+        <label for="b_bilder" class="btn upload-btn">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Fotos auswählen</label>
+        <span class="upload-info" aria-live="polite">Noch keine Fotos ausgewählt</span>
+      </div>
+      <div class="upload-vorschau"></div></div>
     <label class="check"><input type="checkbox" required> <span>Ich habe die Fotos selbst gemacht und bin einverstanden, dass sie hier veröffentlicht werden. Andere erkennbare Personen haben zugestimmt.</span></label>
     <div class="actions"><button class="btn" type="submit">Veröffentlichen</button></div>
     <div class="msg" aria-live="polite"></div>
@@ -95,6 +102,22 @@ if (!user) {
 
   const form = $('bericht-form');
   const f = form.elements;
+
+  // Foto-Auswahl: Anzahl anzeigen + kleine Vorschau
+  const info = form.querySelector('.upload-info'), vorschau = form.querySelector('.upload-vorschau');
+  let vorschauUrls = [];
+  function fotosAnzeigen() {
+    vorschauUrls.forEach(URL.revokeObjectURL);
+    const files = [...f['bilder'].files];
+    vorschauUrls = files.map(file => URL.createObjectURL(file));
+    info.textContent = !files.length ? 'Noch keine Fotos ausgewählt'
+      : files.length > MAX_FOTOS ? `${files.length} Fotos ausgewählt – bitte höchstens ${MAX_FOTOS}`
+      : `${files.length} ${files.length === 1 ? 'Foto' : 'Fotos'} ausgewählt`;
+    info.classList.toggle('zu-viele', files.length > MAX_FOTOS);
+    vorschau.innerHTML = vorschauUrls.map((u, i) => `<img src="${u}" alt="Ausgewähltes Foto ${i + 1}">`).join('');
+  }
+  f['bilder'].addEventListener('change', fotosAnzeigen);
+  form.addEventListener('reset', () => setTimeout(fotosAnzeigen));
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const msg = form.querySelector('.msg');

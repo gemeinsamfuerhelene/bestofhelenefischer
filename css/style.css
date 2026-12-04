@@ -434,3 +434,20 @@ details ol { padding-left: 1.3rem; margin: .5rem 0 0; color: var(--muted); }
 /* Ohne-Kacheln-Version */
 html[data-layout="flach"] .disko-gruppe { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
 html[data-layout="flach"] .disko-kopf, html[data-layout="flach"] .disko-gruppe.offen .disko-innen { padding-left: 0; padding-right: 0; }
+
+/* ---------- Foto-Upload: gut sichtbarer Knopf + Vorschau ---------- */
+.feld-titel { font-weight: 600; font-size: .93rem; }
+.upload { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: 1rem;
+  border: 1.5px dashed var(--border); border-radius: 12px; background: rgba(255, 255, 255, .02); }
+.upload-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.upload-input:focus-visible + .upload-btn { outline: 2px solid var(--text); outline-offset: 3px; }
+.upload-btn { cursor: pointer; margin: 0; }
+.upload-info { color: var(--muted); font-size: .9rem; }
+.upload-info.zu-viele { color: var(--error); font-weight: 600; }
+.upload-vorschau { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.upload-vorschau:not(:empty) { margin-top: .7rem; }
+.upload-vorschau img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+/* Alle übrigen Datei-Felder (z. B. im Admin-Bereich) ebenfalls gut sichtbar */
+input[type="file"]::file-selector-button { margin-right: .9rem; min-height: 38px; padding: 0 1.1rem; border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 600; font-size: .9rem; color: #fff; background: var(--accent); border: 0; }
+input[type="file"]::file-selector-button:hover { filter: brightness(1.1); }

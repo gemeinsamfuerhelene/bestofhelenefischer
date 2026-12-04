@@ -81,3 +81,58 @@ html[data-layout="flach"] td:first-child, html[data-layout="flach"] th:first-chi
 html[data-layout="flach"] .termin-tab[aria-selected="true"] { background: none; border-color: transparent; box-shadow: none; border-bottom: 2px solid var(--text); }
 /* Kleine Symbole ohne Kreis-Kachel */
 html[data-layout="flach"] .trust-icon { background: none; }
+
+
+/* =====================================================================
+   EDLE KNÖPFE – einheitlich im Stil des „Wir“-Covers
+   Hauptknopf: weiß mit rubinroter Schrift · Zweitknopf: feine weiße Linie
+   ===================================================================== */
+html[data-theme] :is(.btn, .chip, .tab, .termin-tab, .social-links .social-link, .intro-links a) {
+  font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+/* Hauptknopf */
+html[data-theme] .btn {
+  position: relative; overflow: hidden; isolation: isolate;
+  border-radius: 999px; border: 1px solid #ffffff; background: #ffffff; color: #9b0f19;
+  box-shadow: 0 8px 22px rgba(20, 0, 3, .28);
+}
+html[data-theme] .btn:hover { background: #ffffff; color: #7a0a12; border-color: #ffffff; transform: translateY(-1px); box-shadow: 0 12px 30px rgba(20, 0, 3, .38); }
+html[data-theme] .btn:active { transform: translateY(0); }
+html[data-theme] .btn::after {
+  content: ""; position: absolute; z-index: -1; top: -10%; bottom: -10%; left: -70%; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(181, 18, 27, .14), transparent); transform: skewX(-20deg); transition: left .7s ease;
+}
+html[data-theme] .btn:hover::after { left: 130%; }
+html[data-theme] .btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+html[data-theme] .btn:disabled { opacity: .55; transform: none; cursor: wait; }
+/* Zweitknopf (Umriss) */
+html[data-theme] .btn.btn-ghost { background: transparent; color: #ffffff; border-color: rgba(255, 255, 255, .6); box-shadow: none; }
+html[data-theme] .btn.btn-ghost:hover { background: rgba(255, 255, 255, .1); border-color: #ffffff; color: #ffffff; }
+html[data-theme] .btn.btn-ghost::after { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent); }
+/* Löschen & Co. */
+html[data-theme] .btn.btn-danger { background: transparent; color: #ffb3b0; border-color: rgba(255, 120, 120, .55); box-shadow: none; }
+html[data-theme] .btn.btn-danger:hover { background: rgba(255, 107, 107, .14); color: #ffd6d4; border-color: #ff8a8a; }
+html[data-theme] .btn.btn-danger::after { display: none; }
+/* Kopfzeile: kleiner Registrieren-Knopf */
+html[data-theme] .nav-auth .btn { box-shadow: none; }
+
+/* Filter-Chips, Admin-Reiter, Social-Media-Links: Umriss, aktiv = weiß gefüllt */
+html[data-theme] :is(.chip, .tab, .social-links .social-link) {
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35); background: transparent; color: var(--muted);
+}
+html[data-theme] :is(.chip, .tab, .social-links .social-link):hover { border-color: #ffffff; color: #ffffff; background: rgba(255, 255, 255, .06); }
+html[data-theme] :is(.chip.active, .tab.active) { background: #ffffff; border-color: #ffffff; color: #9b0f19; }
+html[data-theme] .social-links .social-link { color: #ffffff; }
+/* Terminseite: Reiter in derselben Schrift */
+html[data-theme] .termin-tab { border-radius: 12px 12px 0 0; }
+/* Intro: Links als feine Umriss-Knöpfe */
+html[data-theme] .intro-links a { display: inline-flex; align-items: center; border-radius: 999px; }
+/* Datei-Felder im Admin-Bereich */
+html[data-theme] input[type="file"]::file-selector-button {
+  min-height: 38px; padding: 0 1.1rem; margin-right: .9rem; border-radius: 999px; border: 1px solid #ffffff;
+  background: #ffffff; color: #9b0f19; font: inherit; font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+}
+html[data-theme] input[type="file"]::file-selector-button:hover { background: #ffe9e7; }
+@media (prefers-reduced-motion: reduce) { html[data-theme] .btn::after { display: none; } html[data-theme] .btn:hover { transform: none; } }
+html[data-theme] .intro .btn:focus-visible { outline: 1px solid rgba(255, 255, 255, .5); outline-offset: 4px; }
