@@ -1,4 +1,4 @@
-import { supabase, initLayout, getProfile, esc, fmtDate, uploadImage, msgHtml, deleteBerichtBilder } from '../app.js';
+import { supabase, initLayout, getProfile, esc, fmtDate, uploadImage, msgHtml, deleteBerichtBilder, heuteISO } from '../app.js';
 
 await initLayout({ requireLogin: true });
 
@@ -11,6 +11,7 @@ const kurz = (t, n = 120) => esc(t && t.length > n ? t.slice(0, n) + '…' : t);
 //  t: text (Standard) | textarea | date | number | url | checkbox | select | ref | image
 // ---------------------------------------------------------------------
 const TABLES = {
+  statistik: { label: 'Statistik', custom: true },
   news: {
     label: 'News', order: 'created_at', desc: true,
     fields: [
@@ -167,6 +168,11 @@ function fuellen(form, cfg, r) {
 
 async function tabOeffnen(key) {
   const cfg = TABLES[key];
+  if (cfg.custom) {
+    root.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
+    history.replaceState(null, '', `?tab=${key}`);
+    return statistikZeigen(root.querySelector('.admin-body'));
+  }
   root.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
   history.replaceState(null, '', `?tab=${key}`);
 
@@ -276,5 +282,153 @@ if (!profile?.is_admin) {
     if (b) tabOeffnen(b.dataset.tab);
   });
   const start = new URLSearchParams(location.search).get('tab');
-  tabOeffnen(start in TABLES ? start : 'news');
+  tabOeffnen(start in TABLES ? start : 'statistik');
+}
+
+
+// =====================================================================
+//  STATISTIK – anonym gezählt (ohne Cookies, ohne IP, ohne Personenbezug)
+// =====================================================================
+var SEITEN = { start: 'Startseite', news: 'News', konzerte: 'Termine', erlebnisse: 'Fan-Erlebnisse', charts: 'Charts',
+  diskografie: 'Diskografie', auszeichnungen: 'Gold & Platin', gaestebuch: 'Gästebuch', login: 'Anmelden / Registrieren',
+  profil: 'Profil', impressum: 'Impressum', datenschutz: 'Datenschutz' };
+var LAENDER = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
+var zeitraum = 30, chartArt = 'besuch';
+
+var tagPlus = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+var zahl = n => Number(n || 0).toLocaleString('de-DE');
+
+function balkenListe(titel, eintraege, leer) {
+  const max = Math.max(1, ...eintraege.map(e => e[1]));
+  const summe = eintraege.reduce((a, e) => a + e[1], 0);
+  return `<section class="stat-liste">
+    <h3>${titel}</h3>
+    ${eintraege.length ? `<table class="balken-tabelle"><tbody>${eintraege.map(([name, wert]) => `
+      <tr><th scope="row">${esc(name)}</th>
+        <td class="balken-zelle"><span class="balken" style="width:${Math.max(2, wert / max * 100)}%"></span></td>
+        <td class="wert">${zahl(wert)}<span class="anteil">${summe ? Math.round(wert / summe * 100) : 0} %</span></td></tr>`).join('')}
+    </tbody></table>` : `<p class="meta">${leer}</p>`}
+  </section>`;
+}
+
+function tagesDiagramm(tage, werte, art) {
+  const W = 900, H = 220, P = { l: 44, r: 8, t: 12, b: 26 };
+  const max = Math.max(1, ...werte);
+  const schritt = Math.pow(10, Math.floor(Math.log10(max)));
+  const oben = Math.ceil(max / schritt) * schritt;
+  const bw = (W - P.l - P.r) / tage.length;
+  const y = v => P.t + (H - P.t - P.b) * (1 - v / oben);
+  const linien = [0, .5, 1].map(f => Math.round(oben * f));
+  const label = art === 'besuch' ? 'Besuche' : 'Seitenaufrufe';
+  const jedes = Math.ceil(tage.length / 8);
+  return `<div class="tages-chart" data-art="${art}">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} pro Tag">
+      ${linien.map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" class="raster"/>
+        <text x="${P.l - 8}" y="${y(v) + 4}" text-anchor="end" class="achse">${zahl(v)}</text>`).join('')}
+      ${tage.map((t, i) => {
+        const h = Math.max(0, y(0) - y(werte[i]));
+        const x = P.l + i * bw + 1, w = Math.max(1, bw - 2);
+        const r = Math.min(4, w / 2, h);
+        const pfad = h > 0 ? `M${x},${y(0)} V${y(0) - h + r} Q${x},${y(0) - h} ${x + r},${y(0) - h} H${x + w - r} Q${x + w},${y(0) - h} ${x + w},${y(0) - h + r} V${y(0)} Z` : '';
+        return `<g class="tag" data-tag="${t}" data-wert="${werte[i]}">
+          <rect x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${H - P.t - P.b}" class="treffer"/>
+          ${pfad ? `<path d="${pfad}" class="balken-svg"/>` : ''}
+          ${i % jedes === 0 ? `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle" class="achse">${t.slice(8, 10)}.${t.slice(5, 7)}.</text>` : ''}
+        </g>`;
+      }).join('')}
+    </svg>
+    <div class="chart-tooltip" hidden></div>
+  </div>
+  <details class="chart-tabelle"><summary>Als Tabelle anzeigen</summary>
+    <div class="table-wrap"><table><thead><tr><th>Tag</th><th>${label}</th></tr></thead>
+    <tbody>${tage.map((t, i) => `<tr><td>${fmtDate(t, { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}</td><td>${zahl(werte[i])}</td></tr>`).reverse().join('')}</tbody></table></div>
+  </details>`;
+}
+
+async function statistikZeigen(body) {
+  body.innerHTML = '<p class="meta">Statistik wird geladen …</p>';
+  const heute = heuteISO();
+  const von = zeitraum ? tagPlus(heute, -(zeitraum - 1)) : null;
+  let q = supabase.from('statistik').select('tag,art,name,angemeldet,anzahl');
+  if (von) q = q.gte('tag', von);
+  const neuSeit = (t, sp = 'created_at') => { let x = supabase.from(t).select(sp); if (von) x = x.gte(sp, von); return x; };
+  const [st, profile, berichte, gb, werbung] = await Promise.all([
+    q.limit(20000), supabase.from('profiles').select('created_at,land'), neuSeit('konzert_berichte'),
+    neuSeit('gaestebuch'), supabase.from('werbung').select('titel,klicks,aktiv'),
+  ]);
+  if (st.error) {
+    body.innerHTML = msgHtml('Die Statistik ist noch nicht eingerichtet. Bitte führe im Supabase SQL-Editor „update-6-statistik.sql“ aus.', 'warn');
+    return;
+  }
+  const rows = st.data || [];
+  const summe = (art, f = () => true) => rows.filter(r => r.art === art && f(r)).reduce((a, r) => a + r.anzahl, 0);
+  const gruppe = art => {
+    const m = {};
+    rows.filter(r => r.art === art).forEach(r => { m[r.name] = (m[r.name] || 0) + r.anzahl; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  };
+  const alleProfile = profile.data || [];
+  const neueMitglieder = von ? alleProfile.filter(p => p.created_at >= von).length : alleProfile.length;
+
+  // Tage für das Diagramm
+  const ersterTag = von || rows.map(r => r.tag).sort()[0] || heute;
+  const tage = []; for (let t = ersterTag; t <= heute; t = tagPlus(t, 1)) tage.push(t);
+  const proTag = art => tage.map(t => rows.filter(r => r.art === art && r.tag === t).reduce((a, r) => a + r.anzahl, 0));
+
+  const aufrufe = summe('seite'), aufrufeMitglieder = summe('seite', r => r.angemeldet);
+  const laender = Object.entries(alleProfile.reduce((m, p) => { const k = LAENDER[p.land] || 'Keine Angabe'; m[k] = (m[k] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
+
+  body.innerHTML = `
+    <div class="stat-kopf">
+      <div class="chips" role="group" aria-label="Zeitraum">
+        ${[[7, '7 Tage'], [30, '30 Tage'], [90, '90 Tage'], [0, 'Gesamt']].map(([v, l]) => `<button class="chip${v === zeitraum ? ' active' : ''}" data-zeitraum="${v}" type="button">${l}</button>`).join('')}
+      </div>
+      <p class="meta">Anonym gezählt – ohne Cookies, ohne IP-Adressen. Deine eigenen Besuche als Admin werden nicht mitgezählt.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="zahl">${zahl(summe('besuch'))}</div><div class="label">Besuche</div></div>
+      <div class="stat"><div class="zahl">${zahl(aufrufe)}</div><div class="label">Seitenaufrufe</div></div>
+      <div class="stat"><div class="zahl">${zahl(neueMitglieder)}</div><div class="label">${zeitraum ? 'neue Mitglieder' : 'Mitglieder'} <span class="meta">(gesamt ${zahl(alleProfile.length)})</span></div></div>
+      <div class="stat"><div class="zahl">${zahl((berichte.data || []).length)}</div><div class="label">neue Fan-Erlebnisse</div></div>
+      <div class="stat"><div class="zahl">${zahl((gb.data || []).length)}</div><div class="label">neue Gästebuch-Einträge</div></div>
+    </div>
+
+    <section class="stat-liste stat-chart">
+      <div class="stat-chart-kopf">
+        <h3>${chartArt === 'besuch' ? 'Besuche' : 'Seitenaufrufe'} pro Tag</h3>
+        <div class="chips" role="group" aria-label="Kennzahl">
+          <button class="chip${chartArt === 'besuch' ? ' active' : ''}" data-chart="besuch" type="button">Besuche</button>
+          <button class="chip${chartArt === 'seite' ? ' active' : ''}" data-chart="seite" type="button">Seitenaufrufe</button>
+        </div>
+      </div>
+      ${tagesDiagramm(tage, proTag(chartArt), chartArt)}
+    </section>
+
+    <div class="stat-raster">
+      ${balkenListe('Wofür sich die Besucher interessieren', gruppe('seite').map(([n, w]) => [SEITEN[n] || n, w]), 'Noch keine Seitenaufrufe gezählt.')}
+      ${balkenListe('Meistgeöffnete Alben', gruppe('album').slice(0, 10), 'Noch kein Album in der Diskografie geöffnet.')}
+      ${balkenListe('Klicks auf offizielle Links', gruppe('link'), 'Noch keine Klicks auf Spotify, Shop & Co.')}
+      ${balkenListe('Wer schaut sich um?', aufrufe ? [['Angemeldete Mitglieder', aufrufeMitglieder], ['Gäste', aufrufe - aufrufeMitglieder]] : [], 'Noch keine Daten.')}
+      ${balkenListe('Mitglieder nach Land', laender, 'Noch keine Mitglieder.')}
+      ${balkenListe('Werbebanner-Klicks <span class="meta">(gesamt)</span>', (werbung.data || []).filter(w => w.klicks > 0).sort((a, b) => b.klicks - a.klicks).map(w => [w.titel + (w.aktiv ? '' : ' (inaktiv)'), w.klicks]), 'Noch keine Klicks auf Werbebanner.')}
+    </div>`;
+
+  body.querySelectorAll('[data-zeitraum]').forEach(b => b.onclick = () => { zeitraum = Number(b.dataset.zeitraum); statistikZeigen(body); });
+  body.querySelectorAll('[data-chart]').forEach(b => b.onclick = () => { chartArt = b.dataset.chart; statistikZeigen(body); });
+
+  // Tooltip beim Darüberfahren
+  const chart = body.querySelector('.tages-chart'), tip = chart.querySelector('.chart-tooltip');
+  chart.addEventListener('mousemove', e => {
+    const g = e.target.closest('.tag');
+    chart.querySelectorAll('.tag.aktiv').forEach(x => x.classList.remove('aktiv'));
+    if (!g) { tip.hidden = true; return; }
+    g.classList.add('aktiv');
+    tip.innerHTML = `<strong>${zahl(g.dataset.wert)}</strong> ${chartArt === 'besuch' ? 'Besuche' : 'Seitenaufrufe'}<br><span>${fmtDate(g.dataset.tag, { weekday: 'long', day: 'numeric', month: 'long' })}</span>`;
+    const r = chart.getBoundingClientRect();
+    tip.hidden = false;
+    tip.style.left = Math.min(r.width - tip.offsetWidth - 4, Math.max(4, e.clientX - r.left - tip.offsetWidth / 2)) + 'px';
+    tip.style.top = Math.max(0, e.clientY - r.top - tip.offsetHeight - 14) + 'px';
+  });
+  chart.addEventListener('mouseleave', () => { tip.hidden = true; chart.querySelectorAll('.tag.aktiv').forEach(x => x.classList.remove('aktiv')); });
 }

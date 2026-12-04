@@ -1,4 +1,4 @@
-import { supabase, initLayout, configured, esc, fmtDate, safeUrl, nl2p, msgHtml } from '../app.js';
+import { supabase, initLayout, configured, esc, fmtDate, safeUrl, nl2p, msgHtml, zaehle } from '../app.js';
 
 await initLayout({ requireLogin: true });
 
@@ -112,6 +112,7 @@ function oeffne(id) {
       ${r.credits ? `<div class="credits">${nl2p(r.credits)}</div>` : leer('Noch keine Angaben.')}
     </div>`;
   dialog.showModal();
+  zaehle('album', r.titel);
   history.replaceState(null, '', '#album-' + id);
 }
 const schliessen = () => { dialog.close(); };

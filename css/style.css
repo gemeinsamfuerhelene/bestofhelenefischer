@@ -451,3 +451,35 @@ html[data-layout="flach"] .disko-kopf, html[data-layout="flach"] .disko-gruppe.o
 input[type="file"]::file-selector-button { margin-right: .9rem; min-height: 38px; padding: 0 1.1rem; border-radius: 999px; cursor: pointer;
   font: inherit; font-weight: 600; font-size: .9rem; color: #fff; background: var(--accent); border: 0; }
 input[type="file"]::file-selector-button:hover { filter: brightness(1.1); }
+
+/* ---------- Admin: Statistik ---------- */
+.stat-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; margin-bottom: .4rem; }
+.stat-kopf .chips { margin: 0; }
+.stat-kopf .meta { margin: 0; max-width: 46ch; }
+.stats .stat .label .meta { font-size: .78rem; }
+.stat-liste { margin-top: 1.4rem; padding: 1.3rem 1.4rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+.stat-liste h3 { margin: 0 0 .9rem; font-size: 1rem; letter-spacing: .1em; text-transform: uppercase; }
+.stat-raster { display: grid; gap: 0 1.4rem; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.balken-tabelle { width: 100%; border-collapse: collapse; }
+.balken-tabelle th, .balken-tabelle td { padding: .45rem 0; border: 0; background: none; white-space: normal; font-size: .92rem; text-transform: none; letter-spacing: 0; }
+.balken-tabelle th { width: 38%; padding-right: .8rem; font-weight: 500; color: var(--text); text-align: left; }
+.balken-zelle { width: 44%; }
+.balken { display: block; height: 10px; border-radius: 0 4px 4px 0; background: rgba(255, 255, 255, .85); }
+.balken-tabelle .wert { width: 18%; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; padding-left: .8rem; }
+.balken-tabelle .anteil { display: block; font-size: .75rem; font-weight: 400; color: var(--muted); }
+.stat-chart-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .6rem; }
+.stat-chart-kopf h3 { margin: 0; }
+.stat-chart-kopf .chips { margin: 0; }
+.tages-chart { position: relative; }
+.tages-chart svg { display: block; width: 100%; height: auto; }
+.tages-chart .raster { stroke: rgba(255, 255, 255, .1); stroke-width: 1; }
+.tages-chart .achse { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.tages-chart .treffer { fill: transparent; }
+.tages-chart .balken-svg { fill: rgba(255, 255, 255, .82); transition: fill .15s; }
+.tages-chart .tag.aktiv .balken-svg { fill: #ffffff; }
+.tages-chart .tag.aktiv .treffer { fill: rgba(255, 255, 255, .05); }
+.chart-tooltip { position: absolute; pointer-events: none; padding: .45rem .7rem; border-radius: 8px; background: #ffffff; color: #4a0509;
+  font-size: .85rem; line-height: 1.35; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); white-space: nowrap; }
+.chart-tooltip span { color: #7a4b4f; }
+.chart-tabelle { margin-top: .8rem; }
+html[data-layout="flach"] .stat-liste { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding-left: 0; padding-right: 0; }

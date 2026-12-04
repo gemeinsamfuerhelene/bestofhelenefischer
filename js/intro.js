@@ -36,8 +36,8 @@ export function zeigeIntro() {
         <p class="intro-sr" aria-live="polite"></p>
         ${LINKS ? `<p class="intro-links-titel"></p>
         <div class="intro-links">
-          ${LINKS.streaming.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join('')}
-          ${LINKS.shop ? `<a href="${esc(LINKS.shop.url)}" target="_blank" rel="noopener">${esc(LINKS.shop.name)}</a>` : ''}
+          ${LINKS.streaming.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" data-stat="${esc(l.name)}">${esc(l.name)}</a>`).join('')}
+          ${LINKS.shop ? `<a href="${esc(LINKS.shop.url)}" target="_blank" rel="noopener" data-stat="${esc(LINKS.shop.name)}">${esc(LINKS.shop.name)}</a>` : ''}
         </div>` : ''}
         <button class="btn intro-weiter" type="button">Weiter zur ${esc(SITE_NAME)}</button>
       </div>

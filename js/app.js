@@ -36,6 +36,17 @@ export async function fanbildUrls(pfade) {
 }
 export const msgHtml = (text, type = 'info') => `<div class="notice ${type}">${esc(text)}</div>`;
 
+// ---------- Anonyme Statistik (ohne Cookies, ohne IP, ohne Personenbezug) ----------
+let istAdmin = false;
+export function zaehle(art, name) {
+  if (!configured || istAdmin) return;           // eigene Besuche als Admin zählen nicht
+  supabase.rpc('statistik_zaehlen', { p_art: art, p_name: name }).then(() => {}, () => {});
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-stat]');
+  if (el) zaehle('link', el.dataset.stat);
+});
+
 // ---------- Fehlermeldungen auf Deutsch ----------
 const FEHLER = [
   [/invalid login credentials/i, 'E-Mail-Adresse oder Passwort ist nicht korrekt.'],
@@ -170,20 +181,20 @@ const I = {
   extern: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
 };
 const ic = (k, fill = false) => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
-const ext = (u, cls, inner, label) => `<a class="${cls}" href="${esc(safeUrl(u))}" target="_blank" rel="noopener" aria-label="${esc(label)} (öffnet in neuem Tab)">${inner}</a>`;
+const ext = (u, cls, inner, label, stat = '') => `<a class="${cls}" href="${esc(safeUrl(u))}" target="_blank" rel="noopener"${stat ? ` data-stat="${esc(stat)}"` : ''} aria-label="${esc(label)} (öffnet in neuem Tab)">${inner}</a>`;
 
 /** Buttons: Album streamen + offizieller Shop */
 export function albumButtonsHtml(cls = 'btn') {
   if (!LINKS) return '';
   return `<div class="album-buttons">
-    ${LINKS.streaming.map(l => ext(l.url, cls, `${ic('play', true)}<span>${esc(l.name)}</span>`, `${l.name}`)).join('')}
-    ${LINKS.shop ? ext(LINKS.shop.url, cls + ' btn-ghost', `${ic('bag')}<span>${esc(LINKS.shop.name)}</span>`, LINKS.shop.name) : ''}
+    ${LINKS.streaming.map(l => ext(l.url, cls, `${ic('play', true)}<span>${esc(l.name)}</span>`, `${l.name}`, l.name)).join('')}
+    ${LINKS.shop ? ext(LINKS.shop.url, cls + ' btn-ghost', `${ic('bag')}<span>${esc(LINKS.shop.name)}</span>`, LINKS.shop.name, LINKS.shop.name) : ''}
   </div>`;
 }
 /** Leiste mit den offiziellen Kanälen */
 export function socialHtml() {
   if (!LINKS?.social?.length) return '';
-  return `<div class="social-links">${LINKS.social.map(l => ext(l.url, 'social-link', `<span>${esc(l.name)}</span>${ic('extern')}`, `Helene Fischer bei ${l.name}`)).join('')}</div>`;
+  return `<div class="social-links">${LINKS.social.map(l => ext(l.url, 'social-link', `<span>${esc(l.name)}</span>${ic('extern')}`, `Helene Fischer bei ${l.name}`, l.name)).join('')}</div>`;
 }
 
 // ---------- Kopf- und Fußbereich ----------
@@ -262,5 +273,14 @@ export async function initLayout({ requireLogin = false } = {}) {
   document.body.append(footer);
 
   renderAds();
+
+  // Statistik: Seitenaufruf und – wenn von außen gekommen – ein neuer Besuch
+  istAdmin = !!profile?.is_admin;
+  const seite = page.replace('.html', '') === 'index' || page === '' ? 'start' : page.replace('.html', '');
+  zaehle('seite', seite);
+  let vonAussen = true;
+  try { vonAussen = !document.referrer || new URL(document.referrer).host !== location.host; } catch {}
+  if (vonAussen) zaehle('besuch', 'Besuch');
+
   return { user, profile };
 }
