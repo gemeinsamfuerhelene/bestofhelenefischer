@@ -59,7 +59,7 @@ const TABLES = {
     label: 'Diskografie', order: 'erscheinungsdatum', desc: true,
     fields: [
       { n: 'titel', l: 'Titel', req: 1 },
-      { n: 'typ', l: 'Kategorie', t: 'select', req: 1, opts: ['Standard-Album', 'Live-Album', 'Kompilation', 'Besondere Ausgabe', 'Single/Maxi-CD'] },
+      { n: 'typ', l: 'Kategorie', t: 'select', req: 1, opts: ['Standard-Album', 'Live-Album', 'Kompilation', 'Besondere Ausgabe', 'Single/Maxi-CD', 'DVD & Blu-ray'] },
       { n: 'erscheinungsdatum', l: 'Erscheinungsdatum', t: 'date' },
       { n: 'label', l: 'Plattenlabel' },
       { n: 'cover_url', l: 'Cover', t: 'image', hint: 'quadratisch, z. B. 1000 × 1000 Pixel' },

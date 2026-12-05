@@ -8,6 +8,7 @@ const KATEGORIEN = [
   ['Kompilation', 'Kompilationen'],
   ['Besondere Ausgabe', 'Besondere Ausgaben'],
   ['Single/Maxi-CD', 'Single- & Maxi-CDs'],
+  ['DVD & Blu-ray', 'DVD & Blu-ray'],
 ];
 const LAND = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
 const RANG = { Diamant: 3, Platin: 2, Gold: 1 };
