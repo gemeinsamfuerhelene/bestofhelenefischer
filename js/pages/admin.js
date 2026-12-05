@@ -1,4 +1,5 @@
 import { supabase, initLayout, getProfile, esc, fmtDate, uploadImage, msgHtml, deleteBerichtBilder, heuteISO } from '../app.js';
+import { ABSCHNITTE, EINVERSTAENDNIS, BILDNACHWEIS } from '../fragen.js';
 
 await initLayout({ requireLogin: true });
 
@@ -100,6 +101,22 @@ const TABLES = {
     ],
     row: r => `<strong>${r.anzahl > 1 ? r.anzahl + '× ' : ''}${esc(r.stufe)} – ${esc(r.releases?.titel || '?')}</strong> <span class="meta">${esc(r.land)} · ${esc(r.verband || '')} ${r.datum ? '· ' + fmtDate(r.datum) : ''}</span>`,
   },
+  autoren: {
+    label: 'Hinter den Zeilen', order: 'created_at', desc: true,
+    fields: [
+      { n: 'name', l: 'Name', req: 1 },
+      { n: 'rolle', l: 'Rolle', hint: 'z. B. Songwriterin, Komponist' },
+      { n: 'songs', l: 'Song(s) für Helene', hint: 'z. B. „Berühr mich“, „Warum“' },
+      { n: 'bild_url', l: 'Foto', t: 'image', hint: 'am besten Hochformat; nur mit Einverständnis & Bildnachweis' },
+      { n: 'bildnachweis', l: 'Bildnachweis', hint: 'z. B. Foto: © Max Mustermann' },
+      { n: 'einleitung', l: 'Einleitung', t: 'textarea', hint: 'ein paar Sätze von dir über die Person' },
+      { n: 'interview', l: 'Interview', t: 'textarea', hint: 'Fragen mit „## “ am Zeilenanfang, darunter die Antwort. Tipp: Im Reiter „Fragebogen-Links“ auf „Als Beitrag übernehmen“ klicken.' },
+      { n: 'links', l: 'Links', t: 'textarea', hint: 'einer pro Zeile, z. B. https://instagram.com/… (nur mit Einverständnis)' },
+      { n: 'veroeffentlicht', l: 'Veröffentlicht (für Mitglieder sichtbar)', t: 'checkbox', def: false },
+    ],
+    row: r => `<strong>${esc(r.name)}</strong> <span class="meta">${esc(r.songs || '')}</span> ${r.veroeffentlicht ? '' : '<span class="badge-off">Entwurf</span>'}`,
+  },
+  einladungen: { label: 'Fragebogen-Links', custom: true, zeigen: body => einladungenZeigen(body) },
   werbung: {
     label: 'Werbung', order: 'created_at', desc: true,
     fields: [
@@ -305,7 +322,7 @@ if (!profile?.is_admin) {
 //  STATISTIK – anonym gezählt (ohne Cookies, ohne IP, ohne Personenbezug)
 // =====================================================================
 var SEITEN = { start: 'Startseite', news: 'News', konzerte: 'Termine', erlebnisse: 'Fan-Erlebnisse', charts: 'Charts',
-  diskografie: 'Diskografie', auszeichnungen: 'Gold & Platin', gaestebuch: 'Gästebuch', login: 'Anmelden / Registrieren',
+  diskografie: 'Diskografie', 'hinter-den-zeilen': 'Hinter den Zeilen', auszeichnungen: 'Gold & Platin', gaestebuch: 'Gästebuch', chat: 'Fan-Chat', login: 'Anmelden / Registrieren',
   profil: 'Profil', impressum: 'Impressum', datenschutz: 'Datenschutz' };
 var LAENDER = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
 var zeitraum = 30, chartArt = 'besuch';
@@ -524,4 +541,127 @@ async function meldungenZeigen(body) {
     const r2 = await supabase.from('chat_nachrichten').delete().eq('id', b.dataset.mloeschen);
     r2.error ? fehler(r2.error) : meldungenZeigen(body);
   });
+}
+
+
+// =====================================================================
+//  HINTER DEN ZEILEN – geheime Fragebogen-Links für Autorinnen & Autoren
+// =====================================================================
+var fbLink = token => new URL('fragebogen.html#' + token, location.href).href;
+async function einladungenZeigen(body) {
+  body.innerHTML = `<form class="card form" id="einl-form">
+      <h2 class="form-title">Neuer Fragebogen-Link</h2>
+      <p class="meta">Jede Autorin / jeder Autor bekommt einen eigenen, geheimen Link. Nur wer den Link hat, kann den Fragebogen öffnen –
+        die Antworten siehst nur du. Der Link gilt 60 Tage und kann verlängert werden.</p>
+      <label>Name <input name="name" required maxlength="120" placeholder="z. B. Anna Beispiel"></label>
+      <label>E-Mail <span class="meta">(optional, für den Mail-Knopf)</span> <input name="email" type="email" maxlength="200"></label>
+      <label>Notiz <span class="meta">(nur für dich)</span> <input name="notiz" maxlength="1000" placeholder="z. B. hat auf Instagram kommentiert"></label>
+      <div class="actions"><button class="btn" type="submit">Link erstellen</button></div>
+      <div class="msg" aria-live="polite"></div>
+    </form>
+    <div class="einl-liste"><p class="meta">Lade …</p></div>`;
+
+  const form = body.querySelector('#einl-form');
+  const liste = body.querySelector('.einl-liste');
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const { error } = await supabase.from('autoren_einladungen').insert({
+      name: fd.get('name').trim(), email: fd.get('email').trim() || null, notiz: fd.get('notiz').trim() || null });
+    if (error) { form.querySelector('.msg').innerHTML = msgHtml(/autoren_einladungen|schema cache|does not exist/i.test(error.message)
+      ? 'Bitte führe zuerst „update-15-hinter-den-zeilen.sql“ in Supabase aus.' : error.message, 'error'); return; }
+    form.reset();
+    laden();
+  };
+
+  async function laden() {
+    const { data, error } = await supabase.from('autoren_einladungen').select('*').order('created_at', { ascending: false });
+    if (error) {
+      liste.innerHTML = msgHtml(/autoren_einladungen|schema cache|does not exist/i.test(error.message)
+        ? 'Bitte führe zuerst „update-15-hinter-den-zeilen.sql“ in Supabase aus.' : error.message, 'warn');
+      return;
+    }
+    if (!data.length) { liste.innerHTML = '<p class="meta">Noch keine Links erstellt.</p>'; return; }
+    const datum = d => d ? new Date(d).toLocaleDateString('de-DE') : '';
+    liste.innerHTML = data.map(e => {
+      const abgelaufen = new Date(e.gueltig_bis) < new Date();
+      const status = e.eingereicht_am ? `<span class="einl-status ok">Ausgefüllt am ${datum(e.eingereicht_am)}</span>`
+        : e.geoeffnet_am ? `<span class="einl-status">Geöffnet am ${datum(e.geoeffnet_am)}</span>`
+        : '<span class="einl-status">Noch nicht geöffnet</span>';
+      const link = fbLink(e.token);
+      const betreff = 'Hinter den Zeilen – dein Fragebogen für die Helene Fischer Fanwelt';
+      const text = `Hallo ${e.name},\n\nvielen Dank, dass du bei unserer neuen Rubrik „Hinter den Zeilen“ dabei sein möchtest! Hier ist dein persönlicher Link zum Fragebogen:\n\n${link}\n\nDu kannst ihn in Ruhe ausfüllen und später noch ändern. Nur du und ich können ihn sehen. Ein Foto von dir kannst du gern als Antwort auf diese Mail schicken (bitte mit Bildnachweis).\n\nAlternativ kannst du auch das PDF im Anhang ausfüllen und zurückschicken.\n\nHerzliche Grüße\nMike – Helene Fischer Fanwelt`;
+      const a = e.antworten || {};
+      return `<article class="card einl" data-id="${e.id}">
+        <header class="einl-kopf"><div><h3>${esc(e.name)}</h3>
+          <p class="meta">${e.email ? esc(e.email) + ' · ' : ''}erstellt am ${datum(e.created_at)} · ${abgelaufen ? '<strong>Link abgelaufen</strong>' : 'gültig bis ' + datum(e.gueltig_bis)}${e.notiz ? ' · ' + esc(e.notiz) : ''}</p></div>
+          ${status}</header>
+        <div class="einl-link"><input readonly value="${esc(link)}" aria-label="Geheimer Link für ${esc(e.name)}" onclick="this.select()">
+          <button class="btn btn-small" type="button" data-kopieren="${esc(link)}">Link kopieren</button></div>
+        <div class="actions">
+          ${e.email ? `<a class="btn btn-small btn-ghost" href="mailto:${esc(e.email)}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}">Per E-Mail senden</a>` : ''}
+          ${e.eingereicht_am ? `<button class="btn btn-small btn-ghost" type="button" data-antworten>Antworten ansehen</button>
+            <button class="btn btn-small" type="button" data-uebernehmen>Als Beitrag übernehmen</button>` : ''}
+          <button class="btn btn-small btn-ghost" type="button" data-verlaengern>${abgelaufen ? 'Wieder freischalten' : 'Um 60 Tage verlängern'}</button>
+          <button class="btn btn-small btn-ghost" type="button" data-loeschen>Löschen</button>
+        </div>
+        <div class="einl-antworten" hidden>${antwortenHtml(a)}</div>
+        <div class="msg" aria-live="polite"></div>
+      </article>`;
+    }).join('');
+
+    liste.querySelectorAll('.einl').forEach(k => {
+      const e = data.find(x => String(x.id) === k.dataset.id);
+      const msg = k.querySelector('.msg');
+      k.querySelector('[data-kopieren]').onclick = async ev => {
+        try { await navigator.clipboard.writeText(ev.target.dataset.kopieren); ev.target.textContent = 'Kopiert ✓'; }
+        catch { k.querySelector('.einl-link input').select(); }
+        setTimeout(() => { ev.target.textContent = 'Link kopieren'; }, 2000);
+      };
+      const ant = k.querySelector('[data-antworten]');
+      if (ant) ant.onclick = () => {
+        const box = k.querySelector('.einl-antworten');
+        box.hidden = !box.hidden;
+        ant.textContent = box.hidden ? 'Antworten ansehen' : 'Antworten ausblenden';
+      };
+      const ueb = k.querySelector('[data-uebernehmen]');
+      if (ueb) ueb.onclick = async () => {
+        const a = e.antworten || {};
+        const { error } = await supabase.from('autoren').insert({
+          name: a.name || e.name, rolle: a.rolle || null, songs: a.songs || null,
+          bildnachweis: a.ok_foto ? (a.bildnachweis || null) : null,
+          interview: interviewText(a), links: a.ok_links ? (a.links || null) : null,
+          veroeffentlicht: false, einladung_id: e.id,
+        });
+        if (error) { msg.innerHTML = msgHtml(error.message, 'error'); return; }
+        msg.innerHTML = msgHtml('Übernommen! Du findest den Beitrag als Entwurf im Reiter „Hinter den Zeilen“. Dort kannst du kürzen, ein Foto hochladen und ihn veröffentlichen.', 'success');
+      };
+      k.querySelector('[data-verlaengern]').onclick = async () => {
+        const bis = new Date(Math.max(Date.now(), new Date(e.gueltig_bis).getTime()) + 60 * 864e5).toISOString();
+        const { error } = await supabase.from('autoren_einladungen').update({ gueltig_bis: bis }).eq('id', e.id);
+        error ? (msg.innerHTML = msgHtml(error.message, 'error')) : laden();
+      };
+      k.querySelector('[data-loeschen]').onclick = async () => {
+        if (!confirm(`Link und Antworten von „${e.name}“ endgültig löschen? Der Link funktioniert danach nicht mehr.`)) return;
+        const { error } = await supabase.from('autoren_einladungen').delete().eq('id', e.id);
+        error ? (msg.innerHTML = msgHtml(error.message, 'error')) : laden();
+      };
+    });
+  }
+  laden();
+}
+
+function antwortenHtml(a) {
+  const zeilen = ABSCHNITTE.flatMap(ab => ab.fragen).concat(BILDNACHWEIS)
+    .filter(f => a[f.id]).map(f => `<dt>${esc(f.frage)}</dt><dd>${esc(a[f.id]).replace(/\n/g, '<br>')}</dd>`);
+  const ok = EINVERSTAENDNIS.map(c => `<li>${a[c.id] ? '✓' : '✗'} ${esc(c.text)}</li>`).join('');
+  return `<dl class="einl-dl">${zeilen.join('')}</dl><ul class="einl-ok">${ok}</ul>`;
+}
+
+/** Baut aus den Antworten den Interview-Text (Fragen mit „## “) */
+function interviewText(a) {
+  const ohne = new Set(['name', 'rolle', 'songs', 'links']);
+  return ABSCHNITTE.flatMap(ab => ab.fragen)
+    .filter(f => !ohne.has(f.id) && a[f.id])
+    .map(f => `## ${f.frage}\n${a[f.id]}`).join('\n\n');
 }

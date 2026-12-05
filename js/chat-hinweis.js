@@ -30,12 +30,15 @@ export async function hinweiseSetzen(an) {
 }
 
 function zaehlerZeigen() {
-  document.querySelectorAll('.main-nav a[href="chat.html"], .nav-toggle').forEach(a => {
-    let b = a.querySelector('.nav-badge');
+  const ziele = [...document.querySelectorAll('.nav-schnell a[href="chat.html"], .menue-panel a[href="chat.html"] .menue-name')];
+  const knopf = document.querySelector('.menue-knopf');   // auf dem Handy: Zahl am Menü-Knopf
+  if (knopf) ziele.push(knopf);
+  ziele.forEach(a => {
+    let b = a.querySelector(':scope > .nav-badge.chat-zahl');
     if (!ungelesen) { b?.remove(); return; }
-    if (!b) { b = document.createElement('span'); b.className = 'nav-badge'; a.append(b); }
+    if (!b) { b = document.createElement('span'); b.className = 'nav-badge chat-zahl' + (a === knopf ? ' menue-punkt nur-mobil' : ''); a.append(b); }
     b.textContent = ungelesen > 99 ? '99+' : ungelesen;
-    b.setAttribute('aria-label', `${ungelesen} ungelesene Nachrichten`);
+    b.setAttribute('aria-label', `${ungelesen} ungelesene Nachrichten im Fan-Chat`);
   });
   document.title = ungelesen ? `(${ungelesen}) ${TITEL}` : TITEL;
 }

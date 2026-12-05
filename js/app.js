@@ -146,7 +146,7 @@ function newsKopf(n, th) {
       ${d ? `<span class="news-datum"><b>${d.toLocaleDateString('de-DE', { day: '2-digit' })}</b>${d.toLocaleDateString('de-DE', { month: 'short' }).replace('.', '')}</span>` : ''}
     </div>`;
   return `<div class="news-kopf">
-    ${bild ? `<img class="news-bild" src="${esc(bild)}" alt="" loading="lazy" onerror="this.remove();this.nextElementSibling.hidden=false">` : ''}
+    ${bild ? `<img class="news-bild" src="${esc(bild)}" alt="" loading="lazy" onerror="this.nextElementSibling.hidden=false;this.remove()">` : ''}
     ${grafik}
     <span class="news-thema">${esc(th.label)}</span>
   </div>`;
@@ -259,12 +259,24 @@ export function socialHtml() {
 }
 
 // ---------- Kopf- und Fußbereich ----------
-const NAV_MITGLIEDER = [
-  ['index.html', 'Start'], ['news.html', 'News'], ['konzerte.html', 'Termine'],
-  ['erlebnisse.html', 'Fan-Erlebnisse'], ['charts.html', 'Charts'],
-  ['diskografie.html', 'Diskografie'], ['auszeichnungen.html', 'Gold & Platin'],
-  ['chat.html', 'Fan-Chat'],
-  ['gaestebuch.html', 'Gästebuch'],
+// Oben immer sichtbar (für Mitglieder) – alles andere steckt im Klapp-Menü
+const SCHNELL = [['index.html', 'Start'], ['news.html', 'News'], ['chat.html', 'Fan-Chat']];
+const MENUE = [
+  ['Helene', [
+    ['konzerte.html', 'Termine', 'Live-Konzerte & TV-Auftritte'],
+    ['diskografie.html', 'Diskografie', 'Alle Alben, Songs & Links'],
+    ['charts.html', 'Charts', 'Platzierungen in D-A-CH'],
+    ['auszeichnungen.html', 'Gold & Platin', 'Alle Auszeichnungen'],
+  ]],
+  ['Fans', [
+    ['erlebnisse.html', 'Fan-Erlebnisse', 'Konzertberichte & Fotos'],
+    ['chat.html', 'Fan-Chat', 'Live mit anderen Fans schreiben'],
+    ['gaestebuch.html', 'Gästebuch', 'Grüße an alle'],
+  ]],
+  ['Magazin', [
+    ['news.html', 'News', 'Neuigkeiten rund um Helene'],
+    ['hinter-den-zeilen.html', 'Hinter den Zeilen', 'Songwriter erzählen'],
+  ]],
 ];
 
 /**
@@ -280,28 +292,71 @@ export async function initLayout({ requireLogin = false } = {}) {
     return new Promise(() => {});   // Seite nicht weiter aufbauen
   }
 
-  const nav = user
-    ? NAV_MITGLIEDER.map(([h, l]) => `<a href="${h}"${h === page ? ' aria-current="page"' : ''}>${l}</a>`).join('')
-    : `<a href="index.html"${page === 'index.html' ? ' aria-current="page"' : ''}>Start</a>
-       <a href="index.html#mitglied">Mitglied werden</a>`;
-  const auth = user
-    ? `${profile?.is_admin ? '<a href="admin.html">Admin</a>' : ''}
-       <a href="profil.html"${page === 'profil.html' ? ' aria-current="page"' : ''}>${esc(profile?.username || 'Mein Profil')}</a>
-       <a href="#" class="logout">Abmelden</a>`
-    : `<a href="login.html"${page === 'login.html' ? ' aria-current="page"' : ''}>Anmelden</a>
-       <a class="btn btn-small" href="login.html#registrieren">Registrieren</a>`;
-
+  const aktuell = h => h === page ? ' aria-current="page"' : '';
   const header = document.createElement('header');
-  header.className = 'site-header';
-  header.innerHTML = `
-    <div class="container header-inner">
-      <a class="logo" href="index.html"><span class="logo-mark">✦</span>${esc(SITE_NAME)}</a>
-      <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
-      <nav class="main-nav">${nav}<span class="nav-auth">${auth}</span></nav>
-    </div>`;
-  document.body.prepend(header);
-  const toggle = header.querySelector('.nav-toggle');
-  toggle.onclick = () => toggle.setAttribute('aria-expanded', header.classList.toggle('open'));
+  header.className = 'site-header' + (user ? ' mitglied' : '');
+
+  if (user) {
+    const gruppen = [...MENUE, ['Mein Bereich', [
+      ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],
+      ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
+      ['#abmelden', 'Abmelden', 'Bis bald!'],
+    ]]];
+    const hier = gruppen.findIndex(([, l]) => l.some(([h]) => h === page));
+    header.innerHTML = `
+      <div class="container header-inner">
+        <a class="logo" href="index.html"><span class="logo-mark">✦</span>${esc(SITE_NAME)}</a>
+        <nav class="main-nav" aria-label="Hauptmenü">
+          <span class="nav-schnell">${SCHNELL.map(([h, l]) => `<a href="${h}"${aktuell(h)}>${l}</a>`).join('')}</span>
+          <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue-panel" aria-label="Menü öffnen">
+            <span class="menue-striche" aria-hidden="true"><i></i><i></i><i></i></span><span class="menue-wort">Menü</span></button>
+        </nav>
+      </div>
+      <div class="menue-panel" id="menue-panel" hidden>
+        <div class="container menue-raster">
+          ${gruppen.map(([titel, links], i) => `<details class="menue-gruppe"${i === hier ? ' data-hier' : ''}>
+            <summary>${esc(titel)}</summary>
+            <ul>${links.map(([h, l, t]) => `<li><a href="${h}"${aktuell(h)}${h === '#abmelden' ? ' class="logout"' : ''}>
+              <span class="menue-name">${esc(l)}</span><span class="menue-text">${esc(t)}</span></a></li>`).join('')}</ul>
+          </details>`).join('')}
+        </div>
+      </div>`;
+    document.body.prepend(header);
+
+    const knopf = header.querySelector('.menue-knopf');
+    const panel = header.querySelector('.menue-panel');
+    const gruppenEl = [...panel.querySelectorAll('.menue-gruppe')];
+    const breit = matchMedia('(min-width: 761px)');
+    const aufklappen = () => gruppenEl.forEach(g => { g.open = breit.matches || g.hasAttribute('data-hier'); });
+    aufklappen();
+    breit.addEventListener?.('change', aufklappen);
+    // Am großen Bildschirm stehen alle Gruppen offen nebeneinander
+    gruppenEl.forEach(g => g.querySelector('summary').addEventListener('click', e => { if (breit.matches) e.preventDefault(); }));
+    const setzen = auf => {
+      panel.hidden = !auf;
+      knopf.setAttribute('aria-expanded', auf);
+      knopf.querySelector('.menue-wort').textContent = auf ? 'Schließen' : 'Menü';
+      knopf.setAttribute('aria-label', auf ? 'Menü schließen' : 'Menü öffnen');
+      header.classList.toggle('menue-offen', auf);
+      if (auf) panel.querySelector('a')?.focus({ preventScroll: true });
+    };
+    knopf.onclick = () => setzen(panel.hidden);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { setzen(false); knopf.focus(); } });
+    document.addEventListener('click', e => { if (!panel.hidden && !header.contains(e.target)) setzen(false); });
+  } else {
+    header.innerHTML = `
+      <div class="container header-inner">
+        <a class="logo" href="index.html"><span class="logo-mark">✦</span>${esc(SITE_NAME)}</a>
+        <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+        <nav class="main-nav"><a href="index.html"${aktuell('index.html')}>Start</a>
+          <a href="index.html#mitglied">Mitglied werden</a>
+          <span class="nav-auth"><a href="login.html"${aktuell('login.html')}>Anmelden</a>
+          <a class="btn btn-small" href="login.html#registrieren">Registrieren</a></span></nav>
+      </div>`;
+    document.body.prepend(header);
+    const toggle = header.querySelector('.nav-toggle');
+    toggle.onclick = () => toggle.setAttribute('aria-expanded', header.classList.toggle('open'));
+  }
   header.querySelector('.logout')?.addEventListener('click', async e => {
     e.preventDefault();
     await supabase.auth.signOut();
@@ -347,8 +402,9 @@ export async function initLayout({ requireLogin = false } = {}) {
   // Admin: offene Chat-Meldungen als Zähler am Menüpunkt „Admin“
   if (profile?.is_admin && configured) {
     supabase.from('chat_meldungen').select('id', { count: 'exact', head: true }).eq('erledigt', false).then(({ count }) => {
-      const a = header.querySelector('a[href="admin.html"]');
-      if (count && a) a.insertAdjacentHTML('beforeend', `<span class="nav-badge" title="Offene Chat-Meldungen" aria-label="${count} offene Meldungen">${count}</span>`);
+      if (!count) return;
+      header.querySelector('a[href="admin.html"] .menue-name')?.insertAdjacentHTML('beforeend', `<span class="nav-badge" title="Offene Chat-Meldungen" aria-label="${count} offene Meldungen">${count}</span>`);
+      header.querySelector('.menue-knopf')?.insertAdjacentHTML('beforeend', `<span class="nav-badge menue-punkt" title="Offene Chat-Meldungen" aria-label="${count} offene Meldungen">${count}</span>`);
     }, () => {});
   }
   if (user && configured) import('./chat-hinweis.js').then(m => m.starten(user, page)).catch(() => {});
