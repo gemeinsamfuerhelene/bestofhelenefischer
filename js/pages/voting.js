@@ -74,6 +74,7 @@ else {
 
 // ---------------------------------------------------------------------
 async function abstimmungZeigen(v, status) {
+  if (!user) return gastAnsicht(v, status);
   const { data: songs } = await supabase.rpc('voting_songs', { p_voting: v.id });
   const liste = (songs || []).map(s => s.song);
   let wahl = [null, null, null];
@@ -220,4 +221,31 @@ async function ergebnisZeigen(v) {
     </table></div>
     <p class="meta">Wertung: Platz 1 = 3 Punkte, Platz 2 = 2 Punkte, Platz 3 = 1 Punkt. Bei Punktgleichheit entscheidet, wie oft ein Song auf Platz 1 (dann 2) gewählt wurde.</p>`
     : msgHtml('Für dieses Voting wurden keine Stimmen abgegeben.', 'info')}`;
+}
+
+// Gäste: Überschrift + Countdown sichtbar, die Abstimmung nur verschwommen.
+// Die echten Songtitel werden für Gäste gar nicht erst geladen.
+function gastAnsicht(v, status) {
+  const breiten = [62, 48, 71, 55, 40, 66, 52, 77, 45, 58, 69, 50, 43, 64, 56, 73, 47, 60, 51, 67];
+  inhalt.innerHTML = `${kopf(v, status)}
+    ${status === 'vor'
+      ? countdownHtml(v.start_am, `Das Voting startet am <strong>${datumZeit(v.start_am)}</strong>`)
+      : countdownHtml(v.ende_am, `Abstimmen bis <strong>${datumZeit(v.ende_am)}</strong>`)}
+    <div class="vt-gast-wrap">
+      <div class="vt-raster vt-verschwommen" aria-hidden="true" inert>
+        <section class="vt-wahl card"><h2>Deine Top 3</h2>${regeln}
+          <ol class="vt-plaetze">${[0, 1, 2].map(i => `<li class="vt-platz"><span class="vt-platz-nr">${i + 1}</span><span class="vt-platz-song">Song wählen …</span><span class="vt-platz-pkt">${PUNKTE[i]} P.</span></li>`).join('')}</ol>
+        </section>
+        <section class="vt-songs"><h2>Songs zur Auswahl</h2>
+          <ul class="vt-liste">${breiten.map((b, i) => `<li><span class="vt-song"><span class="vt-song-nr">${String(i + 1).padStart(2, '0')}</span><span class="vt-song-name"><span class="vt-platzhalter" style="width:${b}%"></span></span></span></li>`).join('')}</ul>
+        </section>
+      </div>
+      <div class="vt-gast-schloss card">
+        <p class="eyebrow">Nur für Mitglieder</p>
+        <h2>Stimm mit ab!</h2>
+        <p>Das Fan-Voting ist exklusiv für registrierte Mitglieder der Fanwelt. Melde dich an, dann siehst du alle Songs und wählst deine persönliche Top 3.</p>
+        <div class="actions"><a class="btn" href="login.html#registrieren">Kostenlos registrieren</a><a class="btn btn-ghost" href="login.html">Anmelden</a></div>
+      </div>
+    </div>`;
+  countdownStarten();
 }

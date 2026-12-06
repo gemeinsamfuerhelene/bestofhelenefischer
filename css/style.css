@@ -1002,3 +1002,12 @@ html[data-theme] .vt-admin-songs summary { color: #ffffff; }
 .vt-intro-hinweis { margin: 1rem 0 0; font-size: .9rem; opacity: .9; }
 .vt-intro-seite.ist-da .intro-oben { font-family: var(--font-script, cursive); text-transform: none; letter-spacing: 0; font-size: clamp(2.2rem, 5vw, 3.4rem); }
 @media (max-width: 760px) { .vt-intro-regeln, .vt-intro-knoepfe { justify-content: center; } .vt-intro-knoepfe .btn { width: 100%; justify-content: center; } }
+
+/* Fan-Voting: Gastansicht verschwommen */
+.vt-gast-wrap { position: relative; }
+.vt-verschwommen { filter: blur(7px); opacity: .55; pointer-events: none; user-select: none; max-height: 720px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.vt-platzhalter { display: inline-block; height: .8em; border-radius: 4px; background: currentColor; opacity: .6; vertical-align: middle; }
+.vt-gast-schloss { position: absolute; top: 3rem; left: 50%; transform: translateX(-50%); width: min(92%, 480px); text-align: center; padding: 2rem 1.8rem; box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
+.vt-gast-schloss h2 { margin: .2rem 0 .6rem; }
+.vt-gast-schloss .actions { justify-content: center; margin-top: 1.2rem; }
