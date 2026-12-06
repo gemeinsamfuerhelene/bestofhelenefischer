@@ -160,18 +160,20 @@ function newsKopf(n, th) {
 /** News-Karte. Mit { gross: true } als breite Aufmacher-Karte (Bild links, Text rechts). */
 export function newsCard(n, opt) {
   const gross = typeof opt === 'object' && opt?.gross;
+  const gast = typeof opt === 'object' && opt?.gast;      // Leseprobe für Gäste
   const max = gross ? 420 : 160;
-  const kurz = n.inhalt.length > max ? n.inhalt.slice(0, max).replace(/\s+\S*$/, '') + ' …' : n.inhalt;
+  const kurz = gast ? (n.auszug || '') : n.inhalt.length > max ? n.inhalt.slice(0, max).replace(/\s+\S*$/, '') + ' …' : n.inhalt;
+  if (gast) n = { ...n, inhalt: n.auszug || '' };
   const th = newsThema(n);
   return `<article class="card news-karte${gross ? ' news-gross' : ''}">
     <a class="news-kopf-link" href="news.html?id=${n.id}" tabindex="-1" aria-hidden="true">${newsKopf(n, th)}</a>
     <div class="card-body">
       <p class="meta">${fmtDate(n.created_at)}</p>
       <h3><a href="news.html?id=${n.id}">${esc(n.titel)}</a></h3>
-      <p class="news-text">${esc(kurz)}</p>
+      <p class="news-text${gast ? ' news-leseprobe' : ''}">${esc(kurz)}</p>
       <div class="news-fuss">
-        ${newsKnoepfe(n, true)}
-        <a class="news-weiter" href="news.html?id=${n.id}">Weiterlesen <span aria-hidden="true">→</span></a>
+        ${gast ? '' : newsKnoepfe(n, true)}
+        <a class="news-weiter" href="news.html?id=${n.id}">${gast ? '🔒 Weiterlesen als Mitglied' : 'Weiterlesen'} <span aria-hidden="true">→</span></a>
       </div>
     </div></article>`;
 }
@@ -355,6 +357,7 @@ export async function initLayout({ requireLogin = false } = {}) {
         <a class="logo" href="index.html"><span class="logo-mark">✦</span>${esc(SITE_NAME)}</a>
         <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
         <nav class="main-nav"><a href="index.html"${aktuell('index.html')}>Start</a>
+          <a href="news.html"${aktuell('news.html')}>News</a>
           <a href="voting.html"${aktuell('voting.html')}>Fan-Voting</a>
           <a href="index.html#mitglied">Mitglied werden</a>
           <span class="nav-auth"><a href="login.html"${aktuell('login.html')}>Anmelden</a>

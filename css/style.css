@@ -1023,3 +1023,15 @@ html[data-theme] .vt-admin-songs summary { color: #ffffff; }
 .chat-news-text strong { font-weight: 500; line-height: 1.3; }
 .chat-news-pfeil { flex: none; font-size: .8rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .chat-news .chat-loeschen { position: absolute; top: -.4rem; right: calc(50% - min(50%, 260px) - .4rem); background: #ffffff; color: #a3101a; border-radius: 50%; width: 1.5rem; height: 1.5rem; }
+
+/* Leseproben für Gäste */
+.news-leseprobe { position: relative; max-height: 7.2em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.news-leseprobe.gross { max-height: none; font-size: 1.15rem; line-height: 1.7; -webkit-mask-image: linear-gradient(#000 35%, transparent 95%); mask-image: linear-gradient(#000 35%, transparent 95%); }
+.leseprobe-werbung { max-width: 640px; margin: 1.6rem auto 0; text-align: center; padding: 2rem 1.6rem; }
+.leseprobe-werbung h2 { margin: .3rem 0 .6rem; }
+.leseprobe-werbung .actions { justify-content: center; margin: 1.2rem 0 .8rem; }
+.gast-leseprobe-titel { display: block; font-weight: 500; margin: .2rem 0 .3rem; text-decoration: none; color: inherit; }
+.gast-leseprobe-titel:hover { text-decoration: underline; text-underline-offset: 3px; }
+.gast-probe .news-leseprobe { display: block; font-size: .92rem; opacity: .9; max-height: 4.6em; }
+.gast-probe { align-items: start !important; }

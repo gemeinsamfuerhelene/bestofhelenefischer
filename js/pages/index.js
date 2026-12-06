@@ -38,7 +38,15 @@ async function gastVorschau() {
   // News-Überschriften verschwommen + nächste Termine
   const news = v.news || [];
   const tag = d => new Date(d).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: String(d).slice(0, 4) !== String(new Date().getFullYear()) ? 'numeric' : undefined, timeZone: 'Europe/Berlin' });
-  document.getElementById('gast-news').innerHTML = news.map(n => `<li>
+  // Leseproben (update-23): Überschrift + Anfang des Textes; ohne update-23 wie bisher verschwommen
+  const { data: proben } = await supabase.rpc('gast_leseproben');
+  document.getElementById('gast-news').innerHTML = Array.isArray(proben) && proben.length
+    ? proben.slice(0, 3).map((n, i) => `<li class="gast-probe">
+        <span class="meta">${tag(n.created_at)}</span>
+        <span><a class="gast-leseprobe-titel" href="news.html?id=${n.id}">${esc(n.titel)}</a>
+        ${i === 0 ? `<span class="news-leseprobe">${esc(n.auszug)}</span>` : ''}</span>
+        <span class="gast-schloss" aria-hidden="true">🔒</span></li>`).join('')
+    : news.map(n => `<li>
       <span class="meta">${tag(n.datum)}</span>
       <span class="gast-unscharf" aria-hidden="true">${esc(n.titel)}</span>
       <span class="sr-only">Überschrift nur für Mitglieder sichtbar</span>
