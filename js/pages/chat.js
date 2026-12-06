@@ -9,7 +9,8 @@ const feld = document.getElementById('nachricht');
 const zaehler = document.getElementById('zaehler');
 const neuBtn = document.getElementById('neu');
 const meldung = document.getElementById('chat-msg');
-const AUSWAHL = 'id,text,created_at,user_id,profiles(username,is_admin)';
+let AUSWAHL = 'id,text,created_at,user_id,news_id,news(titel),profiles(username,is_admin)';
+const AUSWAHL_ALT = 'id,text,created_at,user_id,profiles(username,is_admin)';   // falls update-21 noch fehlt
 let letzterTag = '';
 const gemeldet = new Set();   // eigene Meldungen – Fähnchen bleibt markiert
 const FAHNE = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
@@ -28,6 +29,18 @@ function tagesTrenner(iso) {
   return `<div class="chat-tag"><span>${label}</span></div>`;
 }
 function nachrichtHtml(n) {
+  if (n.news_id) {   // automatischer Hinweis auf eine neue News
+    const titel = n.news?.titel || n.text.replace(/^📰 Neue News: /, '');
+    return tagesTrenner(n.created_at) + `<article class="chat-news" data-id="${n.id}">
+      <a href="news.html?id=${encodeURIComponent(n.news_id)}">
+        <span class="chat-news-icon" aria-hidden="true">📰</span>
+        <span class="chat-news-text"><span class="chat-news-label">Neu in den News · <time datetime="${n.created_at}">${uhrzeit(n.created_at)}</time></span>
+          <strong>${esc(titel)}</strong></span>
+        <span class="chat-news-pfeil" aria-hidden="true">Lesen →</span>
+      </a>
+      ${profile?.is_admin ? `<button class="chat-aktion chat-loeschen" type="button" data-del="${n.id}" aria-label="Hinweis löschen" title="Löschen">×</button>` : ''}
+    </article>`;
+  }
   const name = n.profiles?.username || 'Fan';
   const eigen = n.user_id === user.id;
   const darfLoeschen = eigen || profile?.is_admin;
@@ -63,8 +76,9 @@ function anhaengen(n) {
 async function laden() {
   const { data: meine } = await supabase.from('chat_meldungen').select('nachricht_id').eq('gemeldet_von', user.id);
   (meine || []).forEach(m => m.nachricht_id && gemeldet.add(String(m.nachricht_id)));
-  const { data, error } = await supabase.from('chat_nachrichten').select(AUSWAHL)
-    .order('created_at', { ascending: false }).limit(100);
+  const laden = () => supabase.from('chat_nachrichten').select(AUSWAHL).order('created_at', { ascending: false }).limit(100);
+  let { data, error } = await laden();
+  if (error && /news/i.test(error.message || '')) { AUSWAHL = AUSWAHL_ALT; ({ data, error } = await laden()); }
   if (error) { verlauf.innerHTML = msgHtml(deFehler(error), 'error'); return; }
   letzterTag = '';
   const liste = (data || []).reverse();

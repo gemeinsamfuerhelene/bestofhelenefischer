@@ -75,8 +75,40 @@ function browserHinweis(name, text) {
   } catch { /* z. B. Handy-Browser ohne Unterstützung – Zähler & Einblendung reichen dann */ }
 }
 
+function newsEinblenden(id, titel) {
+  document.querySelector('.chat-toast')?.remove();
+  const t = document.createElement('a');
+  t.className = 'chat-toast chat-toast-news';
+  t.href = `news.html?id=${encodeURIComponent(id)}`;
+  t.setAttribute('role', 'status');
+  t.innerHTML = `<span class="chat-toast-icon" aria-hidden="true">📰</span>
+    <span><strong>Neue News in der Fanwelt</strong><br><span class="meta">${esc(titel.length > 80 ? titel.slice(0, 80) + ' …' : titel)}</span></span>`;
+  document.body.append(t);
+  setTimeout(() => t.classList.add('weg'), 9000);
+  setTimeout(() => t.remove(), 9600);
+}
+
+function newsBrowserHinweis(id, titel) {
+  if (!browserErlaubt()) return;
+  try {
+    const n = new Notification('Neue News in der Fanwelt 📰', { body: titel, tag: 'fanwelt-news', icon: 'img/intro-cover.webp.webp' });
+    n.onclick = () => { window.focus(); location.href = `news.html?id=${encodeURIComponent(id)}`; n.close(); };
+  } catch {}
+}
+
 async function neueNachricht(neu) {
-  if (!neu || neu.user_id === ich) return;
+  if (!neu) return;
+  if (neu.news_id) {               // News-Hinweis: für alle, auch im Chat selbst
+    const titel = (neu.text || '').replace(/^📰 Neue News: /, '');
+    if (aufChat && !document.hidden) return;
+    ungelesen++;
+    zaehlerZeigen();
+    if (!hinweiseAn()) return;
+    if (document.hidden) newsBrowserHinweis(neu.news_id, titel);
+    else newsEinblenden(neu.news_id, titel);
+    return;
+  }
+  if (neu.user_id === ich) return;
   if (aufChat && !document.hidden) { alsGelesen(); return; }
   ungelesen++;
   zaehlerZeigen();

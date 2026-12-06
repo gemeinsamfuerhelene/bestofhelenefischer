@@ -1011,3 +1011,15 @@ html[data-theme] .vt-admin-songs summary { color: #ffffff; }
 .vt-gast-schloss { position: absolute; top: 3rem; left: 50%; transform: translateX(-50%); width: min(92%, 480px); text-align: center; padding: 2rem 1.8rem; box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
 .vt-gast-schloss h2 { margin: .2rem 0 .6rem; }
 .vt-gast-schloss .actions { justify-content: center; margin-top: 1.2rem; }
+
+/* Fan-Chat: Hinweis auf neue News */
+.chat-news { position: relative; display: flex; justify-content: center; margin: .9rem 0; }
+.chat-news a { display: flex; align-items: center; gap: .9rem; width: min(100%, 520px); padding: .85rem 1.1rem; border-radius: 14px;
+  background: linear-gradient(135deg, #c8141e, #8f0d15); color: #ffffff; text-decoration: none; box-shadow: 0 10px 30px rgba(60, 0, 8, .35); }
+.chat-news a:hover { filter: brightness(1.08); }
+.chat-news-icon { font-size: 1.5rem; }
+.chat-news-text { flex: 1; display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.chat-news-label { font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .9; }
+.chat-news-text strong { font-weight: 500; line-height: 1.3; }
+.chat-news-pfeil { flex: none; font-size: .8rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.chat-news .chat-loeschen { position: absolute; top: -.4rem; right: calc(50% - min(50%, 260px) - .4rem); background: #ffffff; color: #a3101a; border-radius: 50%; width: 1.5rem; height: 1.5rem; }
