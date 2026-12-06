@@ -67,18 +67,22 @@ export async function zeigeVotingIntro(user) {
   el.querySelector('img')?.addEventListener('error', () => el.querySelector('.intro-bild')?.remove());
 
   const zahlen = el.querySelectorAll('.zahl');
-  let timer;
+  let timer, tick;
   if (zahlen.length) {
-    const tick = () => {
+    tick = () => {
       const rest = Math.max(0, ziel - Date.now());
       const s = Math.floor(rest / 1000);
       const w = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
       w.forEach((x, i) => { zahlen[i].textContent = String(x).padStart(2, '0'); });
       el.querySelector('.intro-sr').textContent = `Noch ${w[0]} Tage, ${w[1]} Stunden und ${w[2]} Minuten`;
-      if (rest === 0) clearInterval(timer);
+      if (rest === 0) {
+        clearInterval(timer);
+        if (phase === 'vor') {                       // Punkt 0 Uhr: direkt auf „Voting läuft“ umschalten
+          document.removeEventListener('keydown', taste);
+          setTimeout(() => { el.remove(); document.documentElement.classList.remove('intro-offen'); zeigeVotingIntro(user); }, 1200);
+        }
+      }
     };
-    tick();
-    timer = setInterval(tick, 1000);
   }
 
   const merken = () => { try { sessionStorage.setItem(key, '1'); } catch {} };
@@ -95,4 +99,5 @@ export async function zeigeVotingIntro(user) {
   el.querySelector('.vt-intro-spaeter').addEventListener('click', schliessen);
   document.addEventListener('keydown', taste);
   el.querySelector('.vt-intro-los').focus();
+  if (zahlen.length) { tick(); timer = setInterval(tick, 1000); }
 }
