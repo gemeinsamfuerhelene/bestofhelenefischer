@@ -50,6 +50,11 @@ document.addEventListener('click', e => {
 // ---------- Fehlermeldungen auf Deutsch ----------
 const FEHLER = [
   [/Begriffe, die bei uns nicht erlaubt|sperrwort/i, 'Dein Text enthält Begriffe, die bei uns nicht erlaubt sind – zum Beispiel rassistische, diskriminierende oder homophobe Ausdrücke. Bitte formuliere ihn respektvoll.'],
+  [/voting_eine_stimme/i, 'Du hast bereits abgestimmt – lade die Seite neu, um deine Stimme zu ändern.'],
+  [/drei verschiedene Songs/i, 'Bitte wähle drei verschiedene Songs.'],
+  [/nur Songs aus der Liste/i, 'Bitte wähle nur Songs aus der Liste.'],
+  [/noch nicht begonnen/i, 'Das Voting hat noch nicht begonnen.'],
+  [/bereits beendet/i, 'Das Voting ist bereits beendet.'],
   [/chat_meldung_einmal/i, 'Du hast diese Nachricht bereits gemeldet – danke!'],
   [/Nachricht gibt es nicht mehr/i, 'Diese Nachricht gibt es nicht mehr.'],
   [/Eigene Nachrichten kannst du nicht melden/i, 'Eigene Nachrichten kannst du nicht melden.'],
@@ -272,6 +277,7 @@ const MENUE = [
     ['erlebnisse.html', 'Fan-Erlebnisse', 'Konzertberichte & Fotos'],
     ['chat.html', 'Fan-Chat', 'Live mit anderen Fans schreiben'],
     ['gaestebuch.html', 'Gästebuch', 'Grüße an alle'],
+    ['voting.html', 'Fan-Voting', 'Deine Top 3 aus „WIR“'],
   ]],
   ['Magazin', [
     ['news.html', 'News', 'Neuigkeiten rund um Helene'],
@@ -349,6 +355,7 @@ export async function initLayout({ requireLogin = false } = {}) {
         <a class="logo" href="index.html"><span class="logo-mark">✦</span>${esc(SITE_NAME)}</a>
         <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
         <nav class="main-nav"><a href="index.html"${aktuell('index.html')}>Start</a>
+          <a href="voting.html"${aktuell('voting.html')}>Fan-Voting</a>
           <a href="index.html#mitglied">Mitglied werden</a>
           <span class="nav-auth"><a href="login.html"${aktuell('login.html')}>Anmelden</a>
           <a class="btn btn-small" href="login.html#registrieren">Registrieren</a></span></nav>

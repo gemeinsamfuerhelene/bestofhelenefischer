@@ -117,6 +117,7 @@ const TABLES = {
     row: r => `<strong>${esc(r.name)}</strong> <span class="meta">${esc(r.songs || '')}</span> ${r.veroeffentlicht ? '' : '<span class="badge-off">Entwurf</span>'}`,
   },
   einladungen: { label: 'Fragebogen-Links', custom: true, zeigen: body => einladungenZeigen(body) },
+  voting: { label: 'Voting', custom: true, zeigen: body => votingZeigen(body) },
   werbung: {
     label: 'Werbung', order: 'created_at', desc: true,
     fields: [
@@ -664,4 +665,99 @@ function interviewText(a) {
   return ABSCHNITTE.flatMap(ab => ab.fragen)
     .filter(f => !ohne.has(f.id) && a[f.id])
     .map(f => `## ${f.frage}\n${a[f.id]}`).join('\n\n');
+}
+
+
+// =====================================================================
+//  FAN-VOTING – Zeitraum einstellen, Teilnehmer, Ergebnis nach Ende
+// =====================================================================
+var lokal = iso => { const d = new Date(iso); const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+var vtBearbeiten = null;
+async function votingZeigen(body) {
+  const { data: liste, error } = await supabase.from('votings').select('*').order('start_am', { ascending: false });
+  if (error) {
+    body.innerHTML = msgHtml(/votings|schema cache|does not exist/i.test(error.message)
+      ? 'Bitte führe zuerst „update-19-voting.sql“ in Supabase aus.' : error.message, 'warn');
+    return;
+  }
+  const e = vtBearbeiten ? liste.find(v => v.id === vtBearbeiten) : null;
+  const morgen = new Date(); morgen.setHours(0, 0, 0, 0); do morgen.setDate(morgen.getDate() + 1); while (morgen.getDay() !== 1); // nächster Montag 00:00
+  const woche = new Date(morgen); woche.setDate(woche.getDate() + 7); woche.setMinutes(-1); // Sonntag 23:59
+  body.innerHTML = `<form class="card form" id="vt-form">
+      <h2 class="form-title">${e ? 'Voting bearbeiten' : 'Neues Voting'}</h2>
+      <p class="meta">Die Songs kommen automatisch aus der Titelliste des Albums in der Diskografie. Gäste sehen das Voting, abstimmen können nur Mitglieder.
+        Einen Zwischenstand gibt es nicht – das Ergebnis erscheint nach dem Ende automatisch für alle.</p>
+      <label>Titel <input name="titel" maxlength="120" required value="${esc(e?.titel || 'Deine Top 3 aus „WIR“')}"></label>
+      <label>Album (genau wie in der Diskografie) <input name="album" maxlength="200" required value="${esc(e?.album || 'WIR')}"></label>
+      <div class="vt-admin-zeit">
+        <label>Start <input name="start_am" type="datetime-local" required value="${lokal(e?.start_am || morgen)}"></label>
+        <label>Ende <input name="ende_am" type="datetime-local" required value="${lokal(e?.ende_am || woche)}"></label>
+      </div>
+      <label>Beschreibung <span class="meta">(optional)</span><textarea name="beschreibung" rows="3" maxlength="1500">${esc(e?.beschreibung || '')}</textarea></label>
+      <div class="actions"><button class="btn" type="submit">${e ? 'Speichern' : 'Voting anlegen'}</button>
+        ${e ? '<button class="btn btn-ghost" type="button" id="vt-abbrechen">Abbrechen</button>' : ''}</div>
+      <div class="msg" aria-live="polite"></div>
+    </form>
+    <div class="vt-admin-liste">${liste.length ? '' : '<p class="meta">Noch kein Voting angelegt.</p>'}</div>`;
+
+  const form = body.querySelector('#vt-form');
+  body.querySelector('#vt-abbrechen')?.addEventListener('click', () => { vtBearbeiten = null; votingZeigen(body); });
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const fd = new FormData(form);
+    const werte = { titel: fd.get('titel').trim(), album: fd.get('album').trim(), beschreibung: fd.get('beschreibung').trim() || null,
+      start_am: new Date(fd.get('start_am')).toISOString(), ende_am: new Date(fd.get('ende_am')).toISOString() };
+    if (new Date(werte.ende_am) <= new Date(werte.start_am)) { form.querySelector('.msg').innerHTML = msgHtml('Das Ende muss nach dem Start liegen.', 'warn'); return; }
+    const { error } = e ? await supabase.from('votings').update(werte).eq('id', e.id) : await supabase.from('votings').insert(werte);
+    if (error) { form.querySelector('.msg').innerHTML = msgHtml(error.message, 'error'); return; }
+    vtBearbeiten = null;
+    votingZeigen(body);
+  };
+
+  const box = body.querySelector('.vt-admin-liste');
+  const zeit = d => new Date(d).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+  for (const v of liste) {
+    const jetzt = Date.now(), s = new Date(v.start_am).getTime(), en = new Date(v.ende_am).getTime();
+    const status = jetzt < s ? 'geplant' : jetzt < en ? 'läuft' : 'beendet';
+    const [{ data: songs }, { data: anzahl }, erg] = await Promise.all([
+      supabase.rpc('voting_songs', { p_voting: v.id }),
+      supabase.rpc('voting_teilnehmer', { p_voting: v.id }),
+      status === 'beendet' ? supabase.rpc('voting_ergebnis', { p_voting: v.id }) : Promise.resolve({ data: null }),
+    ]);
+    const el = document.createElement('article');
+    el.className = 'card einl';
+    el.innerHTML = `<header class="einl-kopf"><div><h3>${esc(v.titel)}</h3>
+        <p class="meta">Album „${esc(v.album)}“ · ${zeit(v.start_am)} bis ${zeit(v.ende_am)}</p></div>
+        <span class="einl-status${status === 'läuft' ? ' ok' : ''}">${status === 'läuft' ? 'Läuft gerade' : status === 'geplant' ? 'Geplant' : 'Beendet'}</span></header>
+      <p><strong>${anzahl ?? 0}</strong> ${anzahl === 1 ? 'Mitglied hat' : 'Mitglieder haben'} abgestimmt.${status !== 'beendet' ? ' <span class="meta">(Den Zwischenstand sieht niemand – auch du nicht.)</span>' : ''}</p>
+      <details class="vt-admin-songs"><summary>${songs?.length || 0} Songs erkannt – Liste prüfen</summary>
+        ${songs?.length ? `<ol>${songs.map(x => `<li>${esc(x.song)}</li>`).join('')}</ol>`
+          : msgHtml(`Keine Songs gefunden. Gibt es in der Diskografie ein Album mit dem Titel „${v.album}“ und ist dort die Titelliste eingetragen?`, 'warn')}
+      </details>
+      ${erg?.data?.length ? `<div class="table-wrap"><table class="vt-tabelle"><thead><tr><th>Platz</th><th>Song</th><th class="vt-zahl">Punkte</th><th class="vt-zahl">1. / 2. / 3.</th></tr></thead>
+        <tbody>${erg.data.map(r => `<tr><td class="vt-rang">${r.platz}</td><td>${esc(r.song)}</td><td class="vt-zahl"><strong>${r.punkte}</strong></td><td class="vt-zahl meta">${r.erste} / ${r.zweite} / ${r.dritte}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <div class="actions">
+        ${erg?.data?.length ? '<button class="btn btn-small" type="button" data-csv>Ergebnis als Tabelle (CSV) laden</button>' : ''}
+        <a class="btn btn-small btn-ghost" href="voting.html" target="_blank" rel="noopener">Seite ansehen</a>
+        <button class="btn btn-small btn-ghost" type="button" data-bearbeiten>Bearbeiten</button>
+        <button class="btn btn-small btn-ghost" type="button" data-loeschen>Löschen</button>
+      </div><div class="msg" aria-live="polite"></div>`;
+    el.querySelector('[data-bearbeiten]').onclick = () => { vtBearbeiten = v.id; votingZeigen(body); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    el.querySelector('[data-loeschen]').onclick = async () => {
+      if (!confirm(`Voting „${v.titel}“ samt allen Stimmen endgültig löschen?`)) return;
+      const { error } = await supabase.from('votings').delete().eq('id', v.id);
+      error ? (el.querySelector('.msg').innerHTML = msgHtml(error.message, 'error')) : votingZeigen(body);
+    };
+    el.querySelector('[data-csv]')?.addEventListener('click', () => {
+      const zeilen = [['Platz', 'Song', 'Punkte', 'Platz 1', 'Platz 2', 'Platz 3'], ...erg.data.map(r => [r.platz, r.song, r.punkte, r.erste, r.zweite, r.dritte])];
+      const csv = '\ufeff' + zeilen.map(z => z.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = `Voting-Ergebnis-${v.album}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+    box.append(el);
+  }
 }

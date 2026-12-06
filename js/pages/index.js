@@ -1,8 +1,11 @@
 import { zeigeIntro } from '../intro.js';
+import { zeigeVotingIntro } from '../voting-intro.js';
 import { supabase, initLayout, configured, esc, newsCard, trustHtml, albumButtonsHtml } from '../app.js';
 
 zeigeIntro();
 const { user, profile } = await initLayout();
+
+if (configured) { zeigeVotingIntro(user); votingBanner(); }
 
 // Album-Buttons (Spotify, Apple Music, Shop) für alle
 document.querySelectorAll('.album-band-buttons').forEach(el => { el.innerHTML = albumButtonsHtml(); });
@@ -60,4 +63,33 @@ async function gastVorschau() {
     t.classList.toggle('ohne-termine', !termine.length);
     if (!news.length) t.querySelector('.gast-verpasst').remove();
   }
+}
+
+// ---------- Fan-Voting: Hinweis-Band auf der Startseite (für alle) ----------
+async function votingBanner() {
+  const { data } = await supabase.from('votings').select('id,titel,start_am,ende_am');
+  if (!data?.length) return;
+  const jetzt = Date.now(), tag = 864e5;
+  const t = v => [new Date(v.start_am).getTime(), new Date(v.ende_am).getTime()];
+  const v = data.find(x => t(x)[0] <= jetzt && jetzt < t(x)[1])
+    || data.filter(x => t(x)[0] > jetzt && t(x)[0] - jetzt < 14 * tag).sort((a, b) => t(a)[0] - t(b)[0])[0]
+    || data.filter(x => t(x)[1] <= jetzt && jetzt - t(x)[1] < 7 * tag).sort((a, b) => t(b)[1] - t(a)[1])[0];
+  if (!v) return;
+  const [s, e] = t(v);
+  const rest = ms => { const d = Math.floor(ms / tag), h = Math.floor(ms % tag / 36e5);
+    return d >= 1 ? `noch ${d} ${d === 1 ? 'Tag' : 'Tage'}` : h >= 1 ? `noch ${h} ${h === 1 ? 'Stunde' : 'Stunden'}` : 'nur noch kurz'; };
+  const datum = ms => new Date(ms).toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long', timeZone: 'Europe/Berlin' });
+  const [eyebrow, zeile, knopf] = jetzt < s
+    ? ['Fan-Voting · Demnächst', `Startet am ${datum(s)} – wähle deine Top 3!`, 'Mehr erfahren']
+    : jetzt < e
+      ? ['Fan-Voting läuft', `Wähle deine Top 3 – ${rest(e - jetzt)}!`, user ? 'Jetzt abstimmen' : 'Zum Voting']
+      : ['Fan-Voting · Ergebnis', 'Die Top 20 der Fans steht fest!', 'Ergebnis ansehen'];
+  const a = document.createElement('a');
+  a.className = 'vt-banner';
+  a.href = 'voting.html';
+  a.innerHTML = `<span class="vt-banner-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span>
+    <span class="vt-banner-text"><span class="eyebrow">${esc(eyebrow)}</span><strong>${esc(v.titel)}</strong><span>${esc(zeile)}</span></span>
+    <span class="btn btn-small vt-banner-knopf">${esc(knopf)}</span>`;
+  const ziel = document.querySelector('#mitglieder:not([hidden]) .hero, #gast:not([hidden]) .hero, .hero');
+  (ziel || document.querySelector('main')).insertAdjacentElement(ziel ? 'afterend' : 'afterbegin', a);
 }

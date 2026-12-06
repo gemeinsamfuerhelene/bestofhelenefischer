@@ -1,0 +1,223 @@
+/**
+ * Fan-Voting „Deine Top 3“ – öffentlich sichtbar, abstimmen nur für Mitglieder.
+ * Platz 1 = 3 Punkte, Platz 2 = 2, Platz 3 = 1. Kein Zwischenstand:
+ * Das Ergebnis liefert die Datenbank erst nach dem Ende.
+ */
+import { supabase, initLayout, configured, esc, msgHtml, deFehler } from '../app.js';
+
+const { user } = await initLayout({ requireLogin: false });
+const inhalt = document.getElementById('inhalt');
+const PUNKTE = [3, 2, 1];
+
+const datumZeit = d => new Date(d).toLocaleString('de-DE', { weekday: 'long', day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }) + ' Uhr';
+
+/** Welches Voting zeigen? Laufendes > nächstes > zuletzt beendetes */
+function waehle(liste) {
+  const jetzt = Date.now();
+  const t = v => [new Date(v.start_am).getTime(), new Date(v.ende_am).getTime()];
+  return liste.find(v => { const [s, e] = t(v); return s <= jetzt && jetzt < e; })
+    || liste.filter(v => t(v)[0] > jetzt).sort((a, b) => t(a)[0] - t(b)[0])[0]
+    || liste.filter(v => t(v)[1] <= jetzt).sort((a, b) => t(b)[1] - t(a)[1])[0];
+}
+
+const kopf = (v, status) => `<header class="vt-kopf">
+  <p class="eyebrow">Fan-Voting${status === 'laeuft' ? ' · Jetzt abstimmen' : status === 'vor' ? ' · Demnächst' : ' · Ergebnis'}</p>
+  <h1 class="fb-titel">${esc(v.titel)}</h1>
+  <p class="vt-intro">${v.beschreibung ? esc(v.beschreibung) : 'Welche Songs aus dem neuen Album berühren dich am meisten? Wähle deine persönliche Top 3 – am Ende küren wir gemeinsam die Top 20 der Fans.'}</p>
+</header>`;
+
+function countdownHtml(ziel, text) {
+  return `<div class="vt-countdown-box">
+    <p class="vt-countdown-text">${text}</p>
+    <div class="intro-countdown vt-countdown" data-ziel="${new Date(ziel).getTime()}" role="timer" aria-live="off">
+      <div><span class="zahl" data-t="d">0</span><span class="label">Tage</span></div>
+      <div><span class="zahl" data-t="h">00</span><span class="label">Stunden</span></div>
+      <div><span class="zahl" data-t="m">00</span><span class="label">Minuten</span></div>
+      <div><span class="zahl" data-t="s">00</span><span class="label">Sekunden</span></div>
+    </div>
+  </div>`;
+}
+function countdownStarten() {
+  const box = inhalt.querySelector('.vt-countdown');
+  if (!box) return;
+  const ziel = +box.dataset.ziel;
+  const tick = () => {
+    let r = Math.max(0, Math.floor((ziel - Date.now()) / 1000));
+    if (r === 0) { clearInterval(iv); setTimeout(() => location.reload(), 1500); }
+    const w = { d: Math.floor(r / 86400), h: Math.floor(r % 86400 / 3600), m: Math.floor(r % 3600 / 60), s: r % 60 };
+    for (const [k, n] of Object.entries(w)) box.querySelector(`[data-t="${k}"]`).textContent = k === 'd' ? n : String(n).padStart(2, '0');
+  };
+  const iv = setInterval(tick, 1000);
+  tick();
+}
+
+const regeln = `<ul class="vt-regeln">
+  <li><span class="vt-punkt">3</span> Punkte für deinen Platz 1</li>
+  <li><span class="vt-punkt">2</span> Punkte für Platz 2</li>
+  <li><span class="vt-punkt">1</span> Punkt für Platz 3</li>
+</ul>`;
+
+if (!configured) inhalt.innerHTML = msgHtml('Die Seite ist noch nicht eingerichtet.', 'warn');
+else {
+  const { data: liste, error } = await supabase.from('votings').select('*');
+  const v = error ? null : waehle(liste || []);
+  if (!v) {
+    inhalt.innerHTML = `<header class="vt-kopf"><p class="eyebrow">Fan-Voting</p><h1 class="fb-titel">Fan-<span class="schrift">Voting</span></h1>
+      <p class="vt-intro">Gerade läuft kein Voting. Schau bald wieder vorbei – das nächste kommt bestimmt!</p></header>`;
+  } else {
+    const jetzt = Date.now();
+    const status = jetzt < new Date(v.start_am) ? 'vor' : jetzt < new Date(v.ende_am) ? 'laeuft' : 'vorbei';
+    if (status === 'vorbei') await ergebnisZeigen(v);
+    else await abstimmungZeigen(v, status);
+  }
+}
+
+// ---------------------------------------------------------------------
+async function abstimmungZeigen(v, status) {
+  const { data: songs } = await supabase.rpc('voting_songs', { p_voting: v.id });
+  const liste = (songs || []).map(s => s.song);
+  let wahl = [null, null, null];
+  let gespeichert = false;
+  if (user && status === 'laeuft') {
+    const { data: meine } = await supabase.from('voting_stimmen').select('platz1,platz2,platz3').eq('voting_id', v.id).maybeSingle();
+    if (meine) { wahl = [meine.platz1, meine.platz2, meine.platz3]; gespeichert = true; }
+  }
+  const darf = !!user && status === 'laeuft';
+
+  inhalt.innerHTML = `${kopf(v, status)}
+    ${status === 'vor'
+      ? countdownHtml(v.start_am, `Das Voting startet am <strong>${datumZeit(v.start_am)}</strong>`)
+      : countdownHtml(v.ende_am, `Abstimmen bis <strong>${datumZeit(v.ende_am)}</strong>`)}
+    <div class="vt-raster">
+      <section class="vt-wahl card" aria-labelledby="vt-wahl-titel">
+        <h2 id="vt-wahl-titel">Deine Top 3</h2>
+        ${regeln}
+        <ol class="vt-plaetze">${[0, 1, 2].map(i => `<li class="vt-platz" data-platz="${i}">
+          <span class="vt-platz-nr">${i + 1}</span>
+          <span class="vt-platz-song"></span>
+          <span class="vt-platz-pkt">${PUNKTE[i]} P.</span>
+          <button class="vt-weg" type="button" aria-label="Platz ${i + 1} leeren" hidden>×</button></li>`).join('')}</ol>
+        <div class="msg" aria-live="polite"></div>
+        ${darf ? `<div class="actions vt-aktionen">
+            <button class="btn" type="button" id="vt-senden" disabled>Stimme abgeben</button>
+            <button class="btn btn-ghost btn-small" type="button" id="vt-zurueck"${gespeichert ? '' : ' hidden'}>Stimme zurückziehen</button>
+          </div>
+          <p class="meta vt-hinweis">Du kannst deine Stimme bis zum Ende jederzeit ändern. Den Zwischenstand sieht niemand – das Ergebnis gibt's erst nach dem Voting.</p>`
+          : status === 'vor'
+            ? `<p class="meta vt-hinweis">Sobald das Voting startet, kannst du hier deine drei Lieblingssongs wählen.${user ? '' : ' Abstimmen können alle registrierten Mitglieder.'}</p>`
+            : `<div class="vt-gast"><p><strong>Abstimmen können alle registrierten Mitglieder.</strong> Die Anmeldung ist kostenlos und dauert nur eine Minute.</p>
+               <div class="actions"><a class="btn" href="login.html#registrieren">Kostenlos registrieren</a><a class="btn btn-ghost" href="login.html">Anmelden</a></div></div>`}
+      </section>
+      <section class="vt-songs" aria-labelledby="vt-songs-titel">
+        <h2 id="vt-songs-titel">${liste.length} Songs zur Auswahl</h2>
+        ${liste.length ? `<p class="meta">${darf ? 'Tippe auf einen Song, um ihn auf den nächsten freien Platz zu setzen. Nochmal tippen entfernt ihn.' : 'Alle Songs aus dem Album:'}</p>
+          <ul class="vt-liste">${liste.map((s, i) => `<li><button class="vt-song" type="button" data-song="${esc(s)}"${darf ? '' : ' disabled'}>
+            <span class="vt-song-nr">${String(i + 1).padStart(2, '0')}</span><span class="vt-song-name">${esc(s)}</span><span class="vt-song-platz" aria-hidden="true"></span></button></li>`).join('')}</ul>`
+          : msgHtml('Die Songliste ist noch leer. (Admin: Bitte in der Diskografie die Titelliste des Albums eintragen.)', 'warn')}
+      </section>
+    </div>`;
+  countdownStarten();
+  if (darf) inhalt.insertAdjacentHTML('beforeend', `<div class="vt-leiste" aria-hidden="true">
+      <span class="vt-leiste-text"></span><button class="btn btn-small" type="button">Zur Auswahl ↑</button></div>`);
+
+  const msg = inhalt.querySelector('.vt-wahl .msg');
+  const zeichnen = () => {
+    inhalt.querySelectorAll('.vt-platz').forEach(li => {
+      const s = wahl[+li.dataset.platz];
+      li.classList.toggle('belegt', !!s);
+      li.querySelector('.vt-platz-song').textContent = s || (darf ? 'Song wählen …' : '—');
+      li.querySelector('.vt-weg').hidden = !(s && darf);
+    });
+    inhalt.querySelectorAll('.vt-song').forEach(b => {
+      const i = wahl.indexOf(b.dataset.song);
+      b.classList.toggle('gewaehlt', i >= 0);
+      b.setAttribute('aria-pressed', i >= 0);
+      b.querySelector('.vt-song-platz').textContent = i >= 0 ? `Platz ${i + 1}` : '';
+      b.setAttribute('aria-label', `${b.dataset.song}${i >= 0 ? `, gewählt auf Platz ${i + 1}` : ''}`);
+    });
+    const leiste = inhalt.querySelector('.vt-leiste');
+    if (leiste) {
+      const n = wahl.filter(Boolean).length;
+      leiste.querySelector('.vt-leiste-text').textContent = n === 3 ? 'Deine Top 3 ist komplett!' : `${n} von 3 Songs gewählt`;
+      leiste.querySelector('button').textContent = n === 3 ? (gespeichert ? 'Stimme ändern ↑' : 'Stimme abgeben ↑') : 'Zur Auswahl ↑';
+    }
+    const knopf = inhalt.querySelector('#vt-senden');
+    if (knopf) {
+      knopf.disabled = wahl.some(x => !x);
+      knopf.textContent = gespeichert ? 'Stimme ändern' : 'Stimme abgeben';
+    }
+  };
+  zeichnen();
+  if (!darf) return;
+
+  inhalt.querySelector('.vt-liste')?.addEventListener('click', e => {
+    const b = e.target.closest('.vt-song');
+    if (!b) return;
+    msg.innerHTML = '';
+    const s = b.dataset.song, i = wahl.indexOf(s);
+    if (i >= 0) wahl[i] = null;
+    else {
+      const frei = wahl.indexOf(null);
+      if (frei < 0) { msg.innerHTML = msgHtml('Deine Top 3 ist voll. Entferne zuerst einen Song (× oder nochmal antippen).', 'warn'); return; }
+      wahl[frei] = s;
+    }
+    zeichnen();
+  });
+  inhalt.querySelector('.vt-leiste button')?.addEventListener('click', () =>
+    inhalt.querySelector('.vt-wahl').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  inhalt.querySelector('.vt-plaetze').addEventListener('click', e => {
+    const b = e.target.closest('.vt-weg');
+    if (!b) return;
+    wahl[+b.closest('.vt-platz').dataset.platz] = null;
+    zeichnen();
+  });
+  inhalt.querySelector('#vt-senden').addEventListener('click', async ev => {
+    ev.target.disabled = true;
+    const werte = { platz1: wahl[0], platz2: wahl[1], platz3: wahl[2] };
+    const { error } = gespeichert
+      ? await supabase.from('voting_stimmen').update(werte).eq('voting_id', v.id).eq('user_id', user.id)
+      : await supabase.from('voting_stimmen').insert({ voting_id: v.id, ...werte });
+    if (error) { msg.innerHTML = msgHtml(deFehler(error), 'warn'); zeichnen(); return; }
+    const neu = !gespeichert;
+    gespeichert = true;
+    inhalt.querySelector('#vt-zurueck').hidden = false;
+    msg.innerHTML = msgHtml(neu ? 'Danke! Deine Stimme ist gespeichert. 🤍 Du kannst sie bis zum Ende noch ändern.' : 'Deine Stimme wurde geändert. 🤍', 'success');
+    zeichnen();
+  });
+  inhalt.querySelector('#vt-zurueck').addEventListener('click', async ev => {
+    if (!confirm('Möchtest du deine Stimme wirklich zurückziehen?')) return;
+    const { error } = await supabase.from('voting_stimmen').delete().eq('voting_id', v.id).eq('user_id', user.id);
+    if (error) { msg.innerHTML = msgHtml(deFehler(error), 'warn'); return; }
+    gespeichert = false; wahl = [null, null, null];
+    ev.target.hidden = true;
+    msg.innerHTML = msgHtml('Deine Stimme wurde zurückgezogen.', 'info');
+    zeichnen();
+  });
+}
+
+// ---------------------------------------------------------------------
+async function ergebnisZeigen(v) {
+  const [{ data: erg }, { data: anzahl }] = await Promise.all([
+    supabase.rpc('voting_ergebnis', { p_voting: v.id }),
+    supabase.rpc('voting_teilnehmer', { p_voting: v.id }),
+  ]);
+  const top = (erg || []).filter(r => r.platz <= 20).slice(0, 20);
+  const max = Math.max(1, ...top.map(r => r.punkte));
+  const medaille = p => p <= 3 ? ` vt-top${p}` : '';
+  inhalt.innerHTML = `${kopf(v, 'vorbei')}
+    <p class="vt-fazit">Das Voting ist beendet${anzahl ? ` – <strong>${Number(anzahl).toLocaleString('de-DE')} Fans</strong> haben abgestimmt` : ''}. Danke an alle! 🤍</p>
+    ${top.length && top.some(r => r.punkte > 0) ? `
+    <ol class="vt-podest">${top.slice(0, 3).map(r => `<li class="vt-podest-platz${medaille(r.platz)}">
+        <span class="vt-podest-nr">${r.platz}</span><span class="vt-podest-song">${esc(r.song)}</span><span class="vt-podest-pkt">${r.punkte} Punkte</span></li>`).join('')}</ol>
+    <div class="table-wrap"><table class="vt-tabelle">
+      <caption class="sr-only">Top 20 der Fans</caption>
+      <thead><tr><th>Platz</th><th>Song</th><th class="vt-zahl">Punkte</th><th class="vt-zahl" title="Wie oft auf Platz 1 / 2 / 3 gewählt">1. / 2. / 3.</th></tr></thead>
+      <tbody>${top.map(r => `<tr class="${medaille(r.platz).trim()}">
+        <td class="vt-rang">${r.platz}</td>
+        <td><span class="vt-tab-song">${esc(r.song)}</span><span class="vt-balken" style="--w:${Math.round(r.punkte / max * 100)}%" aria-hidden="true"></span></td>
+        <td class="vt-zahl"><strong>${r.punkte}</strong></td>
+        <td class="vt-zahl meta">${r.erste} / ${r.zweite} / ${r.dritte}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="meta">Wertung: Platz 1 = 3 Punkte, Platz 2 = 2 Punkte, Platz 3 = 1 Punkt. Bei Punktgleichheit entscheidet, wie oft ein Song auf Platz 1 (dann 2) gewählt wurde.</p>`
+    : msgHtml('Für dieses Voting wurden keine Stimmen abgegeben.', 'info')}`;
+}
