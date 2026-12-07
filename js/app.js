@@ -394,7 +394,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     </div>
     <div>
       <p><strong>Fragen oder Bedenken zu deinen Daten?</strong><br>Schreib uns jederzeit: ${CONTACT_EMAIL ? `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : 'siehe Impressum'}</p>
-      <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+      <p><a href="ueber-uns.html">Über uns</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
     </div>
   </div>`;
   document.body.append(footer);
