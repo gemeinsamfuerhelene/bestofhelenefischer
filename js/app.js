@@ -312,6 +312,7 @@ export async function initLayout({ requireLogin = false } = {}) {
   if (user) {
     const gruppen = [...MENUE, ['Mein Bereich', [
       ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],
+      ['fanpass.html', 'Mein Fanpass', 'Zum Ausdrucken & Teilen'],
       ['ranking.html', 'Meine Top-Listen', 'Deine Lieblingssongs puzzeln'],
       ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
       ['#abmelden', 'Abmelden', 'Bis bald!'],

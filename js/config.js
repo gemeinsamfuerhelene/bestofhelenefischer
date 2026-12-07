@@ -13,6 +13,9 @@ export const SUPABASE_ANON_KEY = 'sb_publishable_X-8x_B0Yra5wrN96-B_HJQ_UhBLz0jq
 // Leer lassen = kein Captcha.
 export const TURNSTILE_SITE_KEY = '0x4AAAAAAGkU3hbqXMqy9zVX';
 
+// Instagram-Kanal der Fanwelt (für Fanpass & Teilen)
+export const FANWELT_INSTAGRAM = '@helene_fischer_fanwelt';
+
 export const SITE_NAME = 'Helene Fischer Fanwelt';
 
 // Kontaktadresse für Fragen zu Daten & Datenschutz (erscheint im Footer,

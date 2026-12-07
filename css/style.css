@@ -1195,3 +1195,23 @@ html[data-theme] .sicherung h2 { margin-top: 0; }
 .rk-gross img { display: block; width: 1080px; max-width: none; height: auto; cursor: zoom-out; }
 .rk-gross .mg-zu { position: fixed; top: 1rem; right: 1rem; background: #ffffff; color: #8f0d15; z-index: 2; }
 @media (max-width: 1100px) { .rk-gross img { width: 94vw; } }
+
+/* Fanpass */
+.fp-kopf { margin-bottom: 1.5rem; }
+.fp-kopf h1 { margin: .2rem 0 .5rem; }
+.fp-kopf .meta { max-width: 70ch; margin: 0; }
+.fp-raster { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 2rem; align-items: start; margin-bottom: 3rem; }
+.fp-vorschau canvas { width: 100%; height: auto; display: block; border-radius: 22px; box-shadow: 0 28px 70px rgba(0, 0, 0, .5); transform: rotate(-1.2deg); }
+.fp-aktionen { display: grid; gap: 1.2rem; }
+.fp-aktionen h2 { margin-top: 0; }
+html[data-theme] .fp-aktionen h2 { margin-top: 0; }
+@media (max-width: 760px) { .fp-raster { grid-template-columns: 1fr; } .fp-vorschau { max-width: 340px; margin: 0 auto; } }
+
+.fp-datei { position: relative; overflow: hidden; cursor: pointer; }
+.fp-datei input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fp-zoom label { display: flex; align-items: center; gap: .8rem; font-weight: 600; margin-top: .8rem; }
+.fp-zoom input[type=range] { flex: 1; accent-color: #e3232c; }
+.fp-hinweis:empty { display: none; }
+.fp-tipps { margin-top: .8rem; }
+.fp-tipps summary { cursor: pointer; font-weight: 600; }
+.fp-tipps ul { margin: .6rem 0; padding-left: 1.2rem; line-height: 1.7; }
