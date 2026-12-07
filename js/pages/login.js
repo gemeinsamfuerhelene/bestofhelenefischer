@@ -84,7 +84,7 @@ if (await getUser()) {
     msg.innerHTML = '<p class="meta">Konto wird erstellt …</p>';
     const { data, error } = await supabase.auth.signUp({
       email, password: f['passwort'].value,
-      options: { data: { username, land }, emailRedirectTo: pageUrl('index.html'), captchaToken: capReg.token() },
+      options: { data: { username, land, mitgliederinfo: !!f['mitgliederinfo'].checked }, emailRedirectTo: pageUrl('index.html'), captchaToken: capReg.token() },
     });
     capReg.reset();
     btn.disabled = false;

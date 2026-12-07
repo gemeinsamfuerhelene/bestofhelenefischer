@@ -1215,3 +1215,13 @@ html[data-theme] .fp-aktionen h2 { margin-top: 0; }
 .fp-tipps { margin-top: .8rem; }
 .fp-tipps summary { cursor: pointer; font-weight: 600; }
 .fp-tipps ul { margin: .6rem 0; padding-left: 1.2rem; line-height: 1.7; }
+
+/* Mitgliederinfo-Frage */
+.mi-frage { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 900; width: min(380px, calc(100vw - 2.4rem)); padding: 1.2rem 1.3rem; border-radius: 16px;
+  background: linear-gradient(140deg, #c8141e, #7a0811); color: #ffffff; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); animation: dialog-auf .4s cubic-bezier(.2, .8, .2, 1); }
+.mi-frage p { margin: 0 0 .7rem; line-height: 1.55; }
+.mi-frage .mi-titel { font-weight: 700; letter-spacing: .04em; }
+.mi-frage .actions { margin: .2rem 0 .6rem; }
+.mi-frage .btn-ghost { color: #ffffff; border-color: rgba(255, 255, 255, .7); }
+.mi-frage .meta { color: rgba(255, 255, 255, .8); margin: 0; font-size: .82rem; }
+.mi-check { margin: .4rem 0 1rem; }

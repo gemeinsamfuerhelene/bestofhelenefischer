@@ -16,6 +16,7 @@ document.getElementById('profil').innerHTML = `
     <div class="field"><label for="p_song">Lieblingssong <small>(freiwillig)</small></label><input id="p_song" name="lieblingssong" maxlength="100" value="${esc(profile.lieblingssong)}"></div>
     <div class="field"><label for="p_bio">Über mich <small>(freiwillig)</small></label><textarea id="p_bio" name="bio" rows="4" maxlength="1000">${esc(profile.bio)}</textarea></div>
     <div class="field"><label for="p_insta">Instagram <small>(freiwillig, z. B. @deinname)</small></label><input id="p_insta" name="instagram" maxlength="31" placeholder="@deinname" autocomplete="off" value="${esc(profile.instagram)}"></div>
+    <label class="check mi-check"><input type="checkbox" name="mitgliederinfo"${profile.mitgliederinfo ? ' checked' : ''}> <span><strong>Exklusive Mitgliederinfo per E-Mail</strong> – Neuigkeiten, Votings und Aktionen, höchstens etwa einmal im Monat. Freiwillig und jederzeit abbestellbar.</span></label>
     <fieldset class="sicht">
       <legend>Was dürfen andere Mitglieder auf deinem Profil sehen?</legend>
       <p class="meta">Gäste sehen dein Profil nie. Mitglieder sehen immer nur deinen Benutzernamen – alles andere entscheidest du hier.</p>
@@ -65,8 +66,9 @@ pf.addEventListener('submit', async e => {
   }
   const neu = { ...basis, instagram: insta || null };
   for (const k of ['zeige_song', 'zeige_bio', 'zeige_instagram', 'zeige_seit', 'zeige_erlebnisse']) neu[k] = el[k].checked;
+  if ('mitgliederinfo' in profile) { neu.mitgliederinfo = el['mitgliederinfo'].checked; neu.mitgliederinfo_gefragt = true; }
   let { error } = await supabase.from('profiles').update(neu).eq('id', user.id);
-  if (error && /instagram|zeige_/.test(error.message || '')) ({ error } = await supabase.from('profiles').update(basis).eq('id', user.id));  // update-25 fehlt noch
+  if (error && /instagram|zeige_|mitgliederinfo/.test(error.message || '')) ({ error } = await supabase.from('profiles').update(basis).eq('id', user.id));  // update-25 fehlt noch
   pf.querySelector('.msg').innerHTML = error ? msgHtml(deFehler(error), 'error') : msgHtml('Deine Angaben wurden gespeichert.', 'ok');
   if (!error && vorschauNachSpeichern) zeigeMitglied(user.id);
   vorschauNachSpeichern = false;

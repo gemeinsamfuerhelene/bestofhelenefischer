@@ -407,6 +407,7 @@ export async function initLayout({ requireLogin = false } = {}) {
   document.body.append(footer);
 
   renderAds();
+  if (profile && 'mitgliederinfo_gefragt' in profile && !profile.mitgliederinfo_gefragt && page !== 'login.html') mitgliederinfoFragen(profile);
 
   // Statistik: Seitenaufruf und – wenn von außen gekommen – ein neuer Besuch
   istAdmin = !!profile?.is_admin;
@@ -427,4 +428,26 @@ export async function initLayout({ requireLogin = false } = {}) {
   if (user && configured) import('./chat-hinweis.js').then(m => m.starten(user, page)).catch(() => {});
 
   return { user, profile };
+}
+
+// ---------- Einmalige Frage: Exklusive Mitgliederinfo per E-Mail? ----------
+function mitgliederinfoFragen(profile) {
+  const box = document.createElement('aside');
+  box.className = 'mi-frage';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', 'Exklusive Mitgliederinfo');
+  box.innerHTML = `<p class="mi-titel">📬 Exklusive Mitgliederinfo</p>
+    <p>Möchtest du per E-Mail erfahren, wenn es in der Fanwelt etwas Neues gibt – Votings, Aktionen wie den Fanpass und alles Wichtige? Höchstens etwa einmal im Monat, jederzeit abbestellbar.</p>
+    <div class="actions"><button class="btn btn-small" type="button" data-mi="ja">Ja, gerne</button><button class="btn btn-ghost btn-small" type="button" data-mi="nein">Nein, danke</button></div>
+    <p class="meta">Du kannst das jederzeit in deinem Profil ändern.</p>`;
+  document.body.append(box);
+  box.addEventListener('click', async e => {
+    const b = e.target.closest('[data-mi]'); if (!b) return;
+    const ja = b.dataset.mi === 'ja';
+    box.querySelectorAll('button').forEach(x => { x.disabled = true; });
+    const { error } = await supabase.from('profiles').update({ mitgliederinfo: ja, mitgliederinfo_gefragt: true }).eq('id', profile.id);
+    box.innerHTML = error ? '<p>Das hat leider nicht geklappt – du kannst es in deinem Profil einstellen.</p>'
+      : `<p>${ja ? 'Danke! Du bekommst ab jetzt die exklusive Mitgliederinfo. ❤️' : 'Alles klar – wir fragen nicht noch einmal.'}</p>`;
+    setTimeout(() => box.remove(), 3500);
+  });
 }
