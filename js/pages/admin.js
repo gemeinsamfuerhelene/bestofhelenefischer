@@ -391,7 +391,7 @@ if (!profile?.is_admin) {
 var SEITEN = { start: 'Startseite', news: 'News', konzerte: 'Termine', erlebnisse: 'Fan-Erlebnisse', charts: 'Charts',
   diskografie: 'Diskografie', 'hinter-den-zeilen': 'Hinter den Zeilen', auszeichnungen: 'Gold & Platin', gaestebuch: 'Gästebuch', chat: 'Fan-Chat', login: 'Anmelden / Registrieren',
   profil: 'Profil', impressum: 'Impressum', datenschutz: 'Datenschutz' };
-var LAENDER = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
+var LAENDER = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz', NL: 'Niederlande', XX: 'Anderes Land' };
 var zeitraum = 30, chartArt = 'besuch';
 
 var tagPlus = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };

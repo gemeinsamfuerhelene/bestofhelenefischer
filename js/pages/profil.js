@@ -3,7 +3,7 @@ import { supabase, initLayout, esc, fmtDate, msgHtml, deFehler, deleteBerichtBil
 
 const { user, profile: p } = await initLayout({ requireLogin: true });
 const profile = p || {};
-const LAENDER = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
+const LAENDER = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz', NL: 'Niederlande', XX: 'Anderes Land' };
 
 document.getElementById('profil').innerHTML = `
   <form class="card form" id="profil-form">

@@ -72,7 +72,7 @@ if (await getUser()) {
     const fehler = [];
     if (username.length < 2 || username.length > 30) fehler.push('Der Benutzername muss 2 bis 30 Zeichen lang sein.');
     if (!EMAIL_RE.test(email)) fehler.push('Bitte gib eine gültige E-Mail-Adresse ein.');
-    if (!['DE', 'AT', 'CH'].includes(land)) fehler.push('Bitte wähle dein Land aus.');
+    if (!['DE', 'AT', 'CH', 'NL', 'XX'].includes(land)) fehler.push('Bitte wähle dein Land aus.');
     if (f['passwort'].value.length < 10) fehler.push('Das Passwort muss mindestens 10 Zeichen lang sein.');
     if (f['passwort'].value !== f['passwort2'].value) fehler.push('Die beiden Passwörter stimmen nicht überein.');
     if (!f['datenschutz'].checked) fehler.push('Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.');

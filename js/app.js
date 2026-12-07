@@ -392,7 +392,7 @@ export async function initLayout({ requireLogin = false } = {}) {
   footer.innerHTML = `<div class="container footer-grid">
     <div>
       <p><strong>Inoffizielle Fanseite.</strong> Diese Seite wird von Fans betrieben und steht in keiner Verbindung zu Helene Fischer, ihrem Management oder ihrer Plattenfirma.</p>
-      <p>Fans aus Deutschland, Österreich und der Schweiz sind herzlich willkommen.</p>
+      <p>Fans aus Deutschland, Österreich, der Schweiz, den Niederlanden und von überall sind herzlich willkommen.</p>
     </div>
     <div class="footer-offiziell">
       <p><strong>Helene Fischer offiziell</strong></p>
