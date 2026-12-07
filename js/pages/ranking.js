@@ -43,17 +43,21 @@ function songsFuer(album) {
 }
 
 // ---------- Oberfläche ----------
+// 20 leere Plätze + alle Songs als „Puzzleteile“. Teile per Ziehen (Maus/Finger)
+// auf einen Platz legen – oder antippen und dann den Platz antippen.
 const startAlbum = (() => { try { return localStorage.getItem('ranking-album'); } catch { return null; } })();
 const optionen = [...alben.map(a => a.titel), ...(alben.some(a => a.typ === 'Standard-Album') ? [ALLE] : [])];
 let album = optionen.includes(startAlbum) ? startAlbum : optionen[0];
-let reihe = [];
+let alleSongs = [];
+let plaetze = Array(TOP).fill(null);
+let gewaehlt = null;   // angetipptes Teil: { song, von: 'pool' | Platzindex }
 
 root.innerHTML = `
   <header class="rk-kopf">
     <div>
       <p class="eyebrow">Nur für dich sichtbar</p>
       <h1>Mein Ranking</h1>
-      <p class="meta">Zieh die Songs am Griff <span aria-hidden="true">≡</span> nach oben oder unten – oder nutze die Pfeile. Alles oberhalb der Linie ist deine Top ${TOP}. Gespeichert wird automatisch.</p>
+      <p class="meta">Zieh die Songs wie Puzzleteile auf deine Plätze – oder tippe einen Song an und dann den Platz. Teile auf einem Platz kannst du weiterschieben, tauschen oder mit × zurücklegen. Gespeichert wird automatisch.</p>
     </div>
     <label class="rk-wahl">Album
       <select id="rk-album">${optionen.map(o => `<option${o === album ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>
@@ -62,124 +66,161 @@ root.innerHTML = `
   <div class="rk-leiste">
     <span class="rk-status meta" id="rk-status" aria-live="polite"></span>
     <button class="btn btn-ghost btn-sm" type="button" id="rk-kopieren">Top ${TOP} kopieren</button>
-    <button class="btn btn-ghost btn-sm" type="button" id="rk-reset">Zurücksetzen</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="rk-reset">Alles leeren</button>
   </div>
-  <ol class="rk-liste" id="rk-liste"></ol>`;
+  <div class="rk-feld">
+    <ol class="rk-plaetze" id="rk-plaetze"></ol>
+    <section class="rk-pool-box" aria-label="Songs">
+      <p class="rk-pool-titel"><span>Songs</span> <span class="meta" id="rk-zahl"></span></p>
+      <div class="rk-pool" id="rk-pool"></div>
+    </section>
+  </div>`;
 
-const liste = document.getElementById('rk-liste');
+const platzListe = document.getElementById('rk-plaetze');
+const pool = document.getElementById('rk-pool');
 const status = document.getElementById('rk-status');
 
+const teil = (s, von) => `<span class="rk-teil${gewaehlt && gewaehlt.song === s ? ' gewaehlt' : ''}" role="button" tabindex="0" data-song="${esc(s)}" data-von="${von}">${esc(s)}</span>`;
+
 function zeichnen() {
-  liste.innerHTML = reihe.map((s, i) => `
-    <li class="rk-song${i < TOP ? ' rk-top' : ''}${i === TOP ? ' rk-grenze' : ''}${i < 3 ? ' rk-podest' : ''}" data-song="${esc(s)}">
-      <span class="rk-griff" aria-hidden="true" title="Ziehen">≡</span>
-      <span class="rk-platz">${i < TOP ? i + 1 : '–'}</span>
-      <span class="rk-name">${esc(s)}</span>
-      <span class="rk-pfeile">
-        <button type="button" data-hoch="${i}" aria-label="${esc(s)} einen Platz nach oben"${i === 0 ? ' disabled' : ''}>↑</button>
-        <button type="button" data-runter="${i}" aria-label="${esc(s)} einen Platz nach unten"${i === reihe.length - 1 ? ' disabled' : ''}>↓</button>
-      </span>
+  platzListe.innerHTML = plaetze.map((s, i) => `
+    <li class="rk-slot${s ? ' voll' : ''}${i < 3 ? ' rk-podest' : ''}" data-platz="${i}">
+      <span class="rk-platz">${i + 1}</span>
+      ${s ? teil(s, i) + `<button class="rk-weg" type="button" data-weg="${i}" aria-label="${esc(s)} zurücklegen">×</button>`
+          : `<span class="rk-leer">${gewaehlt ? 'Hier ablegen' : 'frei'}</span>`}
     </li>`).join('');
+  const frei = alleSongs.filter(s => !plaetze.includes(s));
+  pool.innerHTML = frei.length ? frei.map(s => teil(s, 'pool')).join('') : '<p class="meta rk-pool-leer">Alle Songs sind verteilt 🎉</p>';
+  document.getElementById('rk-zahl').textContent = `${plaetze.filter(Boolean).length} von ${Math.min(TOP, alleSongs.length)} Plätzen vergeben`;
+  document.querySelector('.rk-feld').classList.toggle('rk-wahl-aktiv', !!gewaehlt);
 }
 
 // ---------- Laden & Speichern ----------
 async function laden() {
   status.textContent = 'Lädt …';
-  const alle = songsFuer(album);
+  gewaehlt = null;
+  alleSongs = songsFuer(album);
   const { data } = await supabase.from('admin_rankings').select('songs').eq('album', album).maybeSingle();
-  const gespeichert = Array.isArray(data?.songs) ? data.songs : [];
-  const klein = new Set(alle.map(s => s.toLowerCase()));
-  // gespeicherte Reihenfolge behalten, neue Songs hinten anhängen, gelöschte weglassen
-  reihe = [...gespeichert.filter(s => klein.has(String(s).toLowerCase())),
-           ...alle.filter(s => !gespeichert.some(g => String(g).toLowerCase() === s.toLowerCase()))];
+  const gespeichert = Array.isArray(data?.songs?.plaetze) ? data.songs.plaetze : [];
+  plaetze = Array.from({ length: TOP }, (_, i) => {
+    const s = gespeichert[i];
+    const treffer = s && alleSongs.find(x => x.toLowerCase() === String(s).toLowerCase());
+    return treffer || null;
+  });
   zeichnen();
-  status.textContent = data ? 'Gespeichert ✓' : 'Noch nicht sortiert – leg los!';
+  status.textContent = plaetze.some(Boolean) ? 'Gespeichert ✓' : 'Noch leer – leg los!';
 }
 
 let speicherTimer;
 function geaendert() {
+  gewaehlt = null;
   zeichnen();
   status.textContent = 'Speichert …';
   clearTimeout(speicherTimer);
   speicherTimer = setTimeout(async () => {
     const { error } = await supabase.from('admin_rankings')
-      .upsert({ album, songs: reihe, updated_at: new Date().toISOString() });
+      .upsert({ album, songs: { plaetze }, updated_at: new Date().toISOString() });
     status.textContent = error
       ? (/admin_rankings/.test(error.message || '') ? 'Bitte zuerst update-24 in Supabase ausführen.' : 'Speichern fehlgeschlagen – bitte nochmal versuchen.')
       : 'Gespeichert ✓';
-  }, 700);
+  }, 600);
 }
 
-function verschieben(von, nach) {
-  if (nach < 0 || nach >= reihe.length || von === nach) return;
-  const [s] = reihe.splice(von, 1);
-  reihe.splice(nach, 0, s);
-  geaendert();
+// Teil ablegen: ziel = Platzindex oder 'pool'
+function ablegen(song, von, ziel) {
+  if (ziel === von) return zeichnen();
+  if (ziel === 'pool') { if (von !== 'pool') plaetze[von] = null; return geaendert(); }
+  const vorher = plaetze[ziel];
+  plaetze[ziel] = song;
+  if (von !== 'pool') plaetze[von] = vorher;          // Tauschen zwischen zwei Plätzen
+  geaendert();                                        // aus dem Pool: der verdrängte Song geht automatisch zurück
 }
 
-// ---------- Pfeile ----------
-liste.addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  const i = Number(b.dataset.hoch ?? b.dataset.runter);
-  verschieben(i, b.dataset.hoch != null ? i - 1 : i + 1);
-  liste.querySelector(`[data-${b.dataset.hoch != null ? 'hoch' : 'runter'}="${b.dataset.hoch != null ? i - 1 : i + 1}"]`)?.focus();
+// ---------- Antippen ----------
+document.querySelector('.rk-feld').addEventListener('click', e => {
+  if (gezogen) return;
+  const weg = e.target.closest('[data-weg]');
+  if (weg) { plaetze[Number(weg.dataset.weg)] = null; return geaendert(); }
+  const t = e.target.closest('.rk-teil');
+  const slot = e.target.closest('.rk-slot');
+  if (gewaehlt) {
+    if (t && t.dataset.song === gewaehlt.song) { gewaehlt = null; return zeichnen(); }
+    if (slot) return ablegen(gewaehlt.song, gewaehlt.von, Number(slot.dataset.platz));
+    if (e.target.closest('.rk-pool-box')) return ablegen(gewaehlt.song, gewaehlt.von, 'pool');
+  }
+  if (t) { gewaehlt = { song: t.dataset.song, von: t.dataset.von === 'pool' ? 'pool' : Number(t.dataset.von) }; zeichnen(); }
+});
+document.querySelector('.rk-feld').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.rk-teil, .rk-slot')) { e.preventDefault(); e.target.click(); }
+  if (e.key === 'Escape' && gewaehlt) { gewaehlt = null; zeichnen(); }
 });
 
 // ---------- Ziehen (Maus & Finger) ----------
-let zug = null;
-liste.addEventListener('pointerdown', e => {
-  const griff = e.target.closest('.rk-griff');
-  if (!griff || zug) return;
-  e.preventDefault();
-  const li = griff.closest('li');
-  const box = li.getBoundingClientRect();
-  const geist = li.cloneNode(true);
-  geist.classList.add('rk-geist');
-  Object.assign(geist.style, { width: box.width + 'px', left: box.left + 'px', top: box.top + 'px' });
-  document.body.append(geist);
-  li.classList.add('rk-loch');
-  zug = { li, geist, versatz: e.clientY - box.top, start: [...liste.children].indexOf(li), y: e.clientY, id: e.pointerId };
-  griff.setPointerCapture(e.pointerId);
-  scrollSchleife();
+let zug = null, gezogen = false;
+document.querySelector('.rk-feld').addEventListener('pointerdown', e => {
+  const t = e.target.closest('.rk-teil');
+  if (!t || zug || e.button > 0) return;
+  zug = { t, song: t.dataset.song, von: t.dataset.von === 'pool' ? 'pool' : Number(t.dataset.von),
+          x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId, geist: null };
+  gezogen = false;
 });
 
-liste.addEventListener('pointermove', e => {
+window.addEventListener('pointermove', e => {
   if (!zug || e.pointerId !== zug.id) return;
-  zug.y = e.clientY;
-  zug.geist.style.top = (e.clientY - zug.versatz) + 'px';
-  einsortieren();
-});
+  zug.x = e.clientX; zug.y = e.clientY;
+  if (!zug.geist) {
+    if (Math.hypot(zug.x - zug.x0, zug.y - zug.y0) < 6) return;   // erst ab kleiner Bewegung = Ziehen
+    const box = zug.t.getBoundingClientRect();
+    zug.dx = zug.x0 - box.left; zug.dy = zug.y0 - box.top;
+    zug.geist = zug.t.cloneNode(true);
+    zug.geist.classList.add('rk-geist');
+    zug.geist.style.width = box.width + 'px';
+    document.body.append(zug.geist);
+    zug.t.classList.add('rk-loch');
+    gezogen = true;
+    scrollSchleife();
+  }
+  e.preventDefault();
+  zug.geist.style.left = (zug.x - zug.dx) + 'px';
+  zug.geist.style.top = (zug.y - zug.dy) + 'px';
+  markieren();
+}, { passive: false });
 
-function einsortieren() {
-  const andere = [...liste.children].filter(x => x !== zug.li);
-  const ziel = andere.find(x => { const r = x.getBoundingClientRect(); return zug.y < r.top + r.height / 2; });
-  if (ziel) { if (zug.li.nextElementSibling !== ziel) liste.insertBefore(zug.li, ziel); }
-  else if (liste.lastElementChild !== zug.li) liste.append(zug.li);
+function zielUnter() {
+  const el = document.elementFromPoint(zug.x, zug.y);
+  const slot = el?.closest('.rk-slot');
+  if (slot) return { el: slot, ziel: Number(slot.dataset.platz) };
+  const p = el?.closest('.rk-pool-box');
+  return p ? { el: p, ziel: 'pool' } : null;
+}
+function markieren() {
+  document.querySelectorAll('.rk-drueber').forEach(x => x.classList.remove('rk-drueber'));
+  zielUnter()?.el.classList.add('rk-drueber');
 }
 
 function scrollSchleife() {
-  if (!zug) return;
-  const rand = 70, h = window.innerHeight;
-  if (zug.y < rand) window.scrollBy(0, -Math.ceil((rand - zug.y) / 5));
-  else if (zug.y > h - rand) window.scrollBy(0, Math.ceil((zug.y - (h - rand)) / 5));
-  einsortieren();
+  if (!zug?.geist) return;
+  const rand = 80, h = window.innerHeight;
+  if (zug.y < rand) window.scrollBy(0, -Math.ceil((rand - zug.y) / 4));
+  else if (zug.y > h - rand && !document.elementFromPoint(zug.x, zug.y)?.closest('.rk-pool-box')) window.scrollBy(0, Math.ceil((zug.y - (h - rand)) / 4));
+  markieren();
   requestAnimationFrame(scrollSchleife);
 }
 
 function loslassen(e) {
   if (!zug || e.pointerId !== zug.id) return;
-  const nach = [...liste.children].indexOf(zug.li);
-  zug.geist.remove();
-  zug.li.classList.remove('rk-loch');
-  const von = zug.start;
-  zug = null;
-  if (nach !== von) verschieben(von, nach); else zeichnen();
+  const z = zug; zug = null;
+  if (!z.geist) return;                                   // nur angetippt → Klick übernimmt
+  const ziel = (() => { zug = z; const r = zielUnter(); zug = null; return r; })();
+  z.geist.remove();
+  document.querySelectorAll('.rk-drueber').forEach(x => x.classList.remove('rk-drueber'));
+  if (ziel) ablegen(z.song, z.von, ziel.ziel); else zeichnen();
+  setTimeout(() => { gezogen = false; }, 0);
 }
-liste.addEventListener('pointerup', loslassen);
-liste.addEventListener('pointercancel', loslassen);
+window.addEventListener('pointerup', loslassen);
+window.addEventListener('pointercancel', loslassen);
 
-// ---------- Album wechseln, Kopieren, Zurücksetzen ----------
+// ---------- Album wechseln, Kopieren, Leeren ----------
 document.getElementById('rk-album').addEventListener('change', e => {
   album = e.target.value;
   try { localStorage.setItem('ranking-album', album); } catch {}
@@ -187,14 +228,14 @@ document.getElementById('rk-album').addEventListener('change', e => {
 });
 
 document.getElementById('rk-kopieren').addEventListener('click', async () => {
-  const text = `Meine Top ${Math.min(TOP, reihe.length)} – ${album}\n\n` + reihe.slice(0, TOP).map((s, i) => `${i + 1}. ${s}`).join('\n');
+  const text = `Meine Top ${TOP} – ${album}\n\n` + plaetze.map((s, i) => s ? `${i + 1}. ${s}` : null).filter(Boolean).join('\n');
   try { await navigator.clipboard.writeText(text); status.textContent = 'Kopiert – du kannst es jetzt einfügen ✓'; }
   catch { status.textContent = 'Kopieren hat nicht geklappt.'; }
 });
 
 document.getElementById('rk-reset').addEventListener('click', () => {
-  if (!confirm(`Reihenfolge für „${album}“ wirklich auf die Album-Reihenfolge zurücksetzen?`)) return;
-  reihe = songsFuer(album);
+  if (!confirm(`Alle Plätze für „${album}“ leeren?`)) return;
+  plaetze = Array(TOP).fill(null);
   geaendert();
 });
 
