@@ -83,7 +83,8 @@ async function abstimmungZeigen(v, status) {
     const { data: meine } = await supabase.from('voting_stimmen').select('platz1,platz2,platz3').eq('voting_id', v.id).maybeSingle();
     if (meine) { wahl = [meine.platz1, meine.platz2, meine.platz3]; gespeichert = true; }
   }
-  const darf = !!user && status === 'laeuft';
+  const abgegeben = !!user && status === 'laeuft' && gespeichert;   // Stimme ist endgültig
+  const darf = !!user && status === 'laeuft' && !gespeichert;
 
   inhalt.innerHTML = `${kopf(v, status)}
     ${status === 'vor'
@@ -101,9 +102,9 @@ async function abstimmungZeigen(v, status) {
         <div class="msg" aria-live="polite"></div>
         ${darf ? `<div class="actions vt-aktionen">
             <button class="btn" type="button" id="vt-senden" disabled>Stimme abgeben</button>
-            <button class="btn btn-ghost btn-small" type="button" id="vt-zurueck"${gespeichert ? '' : ' hidden'}>Stimme zurückziehen</button>
           </div>
-          <p class="meta vt-hinweis">Du kannst deine Stimme bis zum Ende jederzeit ändern. Den Zwischenstand sieht niemand – das Ergebnis gibt's erst nach dem Voting.</p>`
+          <p class="meta vt-hinweis"><strong>Wichtig:</strong> Deine Stimme ist endgültig – nach dem Abgeben kannst du sie nicht mehr ändern. Den Zwischenstand sieht niemand, das Ergebnis gibt's erst nach dem Voting.</p>`
+          : abgegeben ? `<div class="vt-abgegeben">${msgHtml('Danke! Deine Stimme ist abgegeben. 🤍 Das Ergebnis gibt es nach dem Ende des Votings.', 'success')}</div>`
           : status === 'vor'
             ? `<p class="meta vt-hinweis">Sobald das Voting startet, kannst du hier deine drei Lieblingssongs wählen.${user ? '' : ' Abstimmen können alle registrierten Mitglieder.'}</p>`
             : `<div class="vt-gast"><p><strong>Abstimmen können alle registrierten Mitglieder.</strong> Die Anmeldung ist kostenlos und dauert nur eine Minute.</p>
@@ -140,12 +141,12 @@ async function abstimmungZeigen(v, status) {
     if (leiste) {
       const n = wahl.filter(Boolean).length;
       leiste.querySelector('.vt-leiste-text').textContent = n === 3 ? 'Deine Top 3 ist komplett!' : `${n} von 3 Songs gewählt`;
-      leiste.querySelector('button').textContent = n === 3 ? (gespeichert ? 'Stimme ändern ↑' : 'Stimme abgeben ↑') : 'Zur Auswahl ↑';
+      leiste.querySelector('button').textContent = n === 3 ? 'Stimme abgeben ↑' : 'Zur Auswahl ↑';
     }
     const knopf = inhalt.querySelector('#vt-senden');
     if (knopf) {
       knopf.disabled = wahl.some(x => !x);
-      knopf.textContent = gespeichert ? 'Stimme ändern' : 'Stimme abgeben';
+      knopf.textContent = 'Stimme abgeben';
     }
   };
   zeichnen();
@@ -173,26 +174,11 @@ async function abstimmungZeigen(v, status) {
     zeichnen();
   });
   inhalt.querySelector('#vt-senden').addEventListener('click', async ev => {
+    if (!confirm(`Deine Top 3:\n1. ${wahl[0]}\n2. ${wahl[1]}\n3. ${wahl[2]}\n\nDeine Stimme ist endgültig und kann danach nicht mehr geändert werden. Jetzt abgeben?`)) return;
     ev.target.disabled = true;
-    const werte = { platz1: wahl[0], platz2: wahl[1], platz3: wahl[2] };
-    const { error } = gespeichert
-      ? await supabase.from('voting_stimmen').update(werte).eq('voting_id', v.id).eq('user_id', user.id)
-      : await supabase.from('voting_stimmen').insert({ voting_id: v.id, ...werte });
+    const { error } = await supabase.from('voting_stimmen').insert({ voting_id: v.id, platz1: wahl[0], platz2: wahl[1], platz3: wahl[2] });
     if (error) { msg.innerHTML = msgHtml(deFehler(error), 'warn'); zeichnen(); return; }
-    const neu = !gespeichert;
-    gespeichert = true;
-    inhalt.querySelector('#vt-zurueck').hidden = false;
-    msg.innerHTML = msgHtml(neu ? 'Danke! Deine Stimme ist gespeichert. 🤍 Du kannst sie bis zum Ende noch ändern.' : 'Deine Stimme wurde geändert. 🤍', 'success');
-    zeichnen();
-  });
-  inhalt.querySelector('#vt-zurueck').addEventListener('click', async ev => {
-    if (!confirm('Möchtest du deine Stimme wirklich zurückziehen?')) return;
-    const { error } = await supabase.from('voting_stimmen').delete().eq('voting_id', v.id).eq('user_id', user.id);
-    if (error) { msg.innerHTML = msgHtml(deFehler(error), 'warn'); return; }
-    gespeichert = false; wahl = [null, null, null];
-    ev.target.hidden = true;
-    msg.innerHTML = msgHtml('Deine Stimme wurde zurückgezogen.', 'info');
-    zeichnen();
+    abstimmungZeigen(v, status);   // neu laden: jetzt als abgegeben (nur noch ansehen)
   });
 }
 
