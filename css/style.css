@@ -1172,3 +1172,6 @@ button.chat-avatar { cursor: pointer; padding: 0; font-family: inherit; }
 .rk-eigene { display: grid; place-items: center; font-weight: 700; color: #ffffff; background: var(--f, transparent); border-style: dashed; overflow: hidden; }
 .rk-eigene input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 .rk-eigene.an span { display: none; }
+
+/* Captcha */
+.captcha:not(:empty) { margin: .4rem 0 .2rem; min-height: 65px; }

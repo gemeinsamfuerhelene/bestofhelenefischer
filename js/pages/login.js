@@ -1,3 +1,4 @@
+import { captcha } from '../captcha.js';
 import { supabase, initLayout, getUser, msgHtml, deFehler, trustHtml } from '../app.js';
 
 await initLayout();
@@ -14,6 +15,9 @@ if (await getUser()) {
 } else {
   const login = document.getElementById('login-form');
   const reg = document.getElementById('registrieren');
+  const capLogin = captcha(document.getElementById('captcha-login'));
+  const capReg = captcha(document.getElementById('captcha-reg'));
+  const ROBOTER = 'Bitte warte kurz, bis die Sicherheitsprüfung („Bist du ein Mensch?“) abgeschlossen ist, und versuch es dann nochmal.';
   if (location.hash === '#registrieren') reg.elements['username'].focus();
   else if (nextParam) login.querySelector('.msg').innerHTML = msgHtml('Dieser Bereich ist nur für Mitglieder. Bitte melde dich an oder registriere dich kostenlos.', 'info');
 
@@ -23,8 +27,10 @@ if (await getUser()) {
     const msg = login.querySelector('.msg'), btn = login.querySelector('button[type=submit]');
     const email = login.elements['email'].value.trim(), pw = login.elements['passwort'].value;
     if (!EMAIL_RE.test(email) || !pw) { msg.innerHTML = msgHtml('Bitte gib deine E-Mail-Adresse und dein Passwort ein.', 'error'); return; }
+    if (capLogin.aktiv && !capLogin.token()) { msg.innerHTML = msgHtml(ROBOTER, 'warn'); return; }
     btn.disabled = true;
-    const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pw, options: { captchaToken: capLogin.token() } });
+    capLogin.reset();
     btn.disabled = false;
     if (error) msg.innerHTML = msgHtml(deFehler(error), 'error');
     else location.href = next;
@@ -34,7 +40,9 @@ if (await getUser()) {
     const msg = login.querySelector('.msg');
     const email = login.elements['email'].value.trim();
     if (!EMAIL_RE.test(email)) { msg.innerHTML = msgHtml('Bitte trage oben zuerst deine E-Mail-Adresse ein.', 'warn'); return; }
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: pageUrl('profil.html#passwort') });
+    if (capLogin.aktiv && !capLogin.token()) { msg.innerHTML = msgHtml(ROBOTER, 'warn'); return; }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: pageUrl('profil.html#passwort'), captchaToken: capLogin.token() });
+    capLogin.reset();
     msg.innerHTML = error ? msgHtml(deFehler(error), 'error')
       : msgHtml('Falls ein Konto mit dieser Adresse existiert, haben wir dir eine E-Mail mit einem Link zum Zurücksetzen geschickt. Schau bitte auch im Spam-Ordner nach.', 'ok');
   });
@@ -71,12 +79,14 @@ if (await getUser()) {
     if (!f['alter'].checked) fehler.push('Bitte bestätige die Altersangabe.');
     if (fehler.length) { msg.innerHTML = `<div class="notice error">${fehler.map(t => `<div>${t}</div>`).join('')}</div>`; return; }
 
+    if (capReg.aktiv && !capReg.token()) { msg.innerHTML = msgHtml(ROBOTER, 'warn'); return; }
     btn.disabled = true;
     msg.innerHTML = '<p class="meta">Konto wird erstellt …</p>';
     const { data, error } = await supabase.auth.signUp({
       email, password: f['passwort'].value,
-      options: { data: { username, land }, emailRedirectTo: pageUrl('index.html') },
+      options: { data: { username, land }, emailRedirectTo: pageUrl('index.html'), captchaToken: capReg.token() },
     });
+    capReg.reset();
     btn.disabled = false;
     if (error) { msg.innerHTML = msgHtml(deFehler(error), 'error'); return; }
     if (data.session) { location.href = next; return; }

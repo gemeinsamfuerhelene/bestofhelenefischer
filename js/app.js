@@ -49,6 +49,7 @@ document.addEventListener('click', e => {
 
 // ---------- Fehlermeldungen auf Deutsch ----------
 const FEHLER = [
+  [/captcha/i, 'Die Sicherheitsprüfung („Bist du ein Mensch?“) ist abgelaufen oder fehlgeschlagen. Bitte warte kurz, bis sie fertig ist, und versuch es nochmal.'],
   [/Begriffe, die bei uns nicht erlaubt|sperrwort/i, 'Dein Text enthält Begriffe, die bei uns nicht erlaubt sind – zum Beispiel rassistische, diskriminierende oder homophobe Ausdrücke. Bitte formuliere ihn respektvoll.'],
   [/voting_eine_stimme/i, 'Du hast bereits abgestimmt – lade die Seite neu, um deine Stimme zu ändern.'],
   [/drei verschiedene Songs/i, 'Bitte wähle drei verschiedene Songs.'],

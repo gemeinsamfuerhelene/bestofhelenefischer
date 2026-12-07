@@ -7,6 +7,12 @@
 export const SUPABASE_URL = 'https://uinujmnwlvxhxhhnowep.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_X-8x_B0Yra5wrN96-B_HJQ_UhBLz0jq';
 
+// Cloudflare Turnstile (Schutz vor Bots bei Anmeldung & Registrierung)
+// Hier den „Site Key“ (Websiteschlüssel) eintragen – der darf öffentlich sein.
+// Den „Secret Key“ NUR in Supabase eintragen, niemals hier!
+// Leer lassen = kein Captcha.
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAGkU3hbqXMqy9zVX';
+
 export const SITE_NAME = 'Helene Fischer Fanwelt';
 
 // Kontaktadresse für Fragen zu Daten & Datenschutz (erscheint im Footer,

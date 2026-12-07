@@ -21,6 +21,7 @@
     <h2>Anmelden</h2>
     <div class="field"><label for="l_email">E-Mail-Adresse</label><input id="l_email" name="email" type="email" autocomplete="email" required></div>
     <div class="field"><label for="l_pw">Passwort</label><input id="l_pw" name="passwort" type="password" autocomplete="current-password" required></div>
+    <div class="captcha" id="captcha-login"></div>
     <div class="actions"><button class="btn" type="submit">Anmelden</button><button class="btn btn-ghost" type="button" id="reset-pw">Passwort vergessen?</button></div>
     <div class="msg" aria-live="polite"></div>
   </form>
@@ -43,6 +44,7 @@
     <div class="field"><label for="r_pw2">Passwort wiederholen</label><input id="r_pw2" name="passwort2" type="password" autocomplete="new-password" required></div>
     <label class="check"><input type="checkbox" name="datenschutz" required> <span>Ich habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen und bin mit der Speicherung meiner Angaben einverstanden.</span></label>
     <label class="check"><input type="checkbox" name="alter" required> <span>Ich bin mindestens 16 Jahre alt oder meine Eltern sind mit der Anmeldung einverstanden.</span></label>
+    <div class="captcha" id="captcha-reg"></div>
     <div class="actions"><button class="btn" type="submit">Konto erstellen</button></div>
     <div class="msg" aria-live="polite"></div>
   </form>
