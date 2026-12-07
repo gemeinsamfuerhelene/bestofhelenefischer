@@ -49,7 +49,9 @@ const startAlbum = (() => { try { return localStorage.getItem('ranking-album'); 
 const optionen = [...alben.map(a => a.titel), ...(alben.some(a => a.typ === 'Standard-Album') ? [ALLE] : [])];
 let album = optionen.includes(startAlbum) ? startAlbum : optionen[0];
 let alleSongs = [];
+let anzahl = TOP;           // Plätze = Anzahl Songs, höchstens 20
 let plaetze = Array(TOP).fill(null);
+let extra = { name: '', insta: '', text: '', sterne: 0 };
 let gewaehlt = null;   // angetipptes Teil: { song, von: 'pool' | Platzindex }
 
 root.innerHTML = `
@@ -65,7 +67,7 @@ root.innerHTML = `
   </header>
   <div class="rk-leiste">
     <span class="rk-status meta" id="rk-status" aria-live="polite"></span>
-    <button class="btn btn-ghost btn-sm" type="button" id="rk-kopieren">Top ${TOP} kopieren</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="rk-kopieren">Liste kopieren</button>
     <button class="btn btn-ghost btn-sm" type="button" id="rk-reset">Alles leeren</button>
   </div>
   <div class="rk-feld">
@@ -74,7 +76,25 @@ root.innerHTML = `
       <p class="rk-pool-titel"><span>Songs</span> <span class="meta" id="rk-zahl"></span></p>
       <div class="rk-pool" id="rk-pool"></div>
     </section>
-  </div>`;
+  </div>
+  <section class="card rk-bild" aria-labelledby="rk-bild-titel">
+    <h2 id="rk-bild-titel">Dein Ranking als Bild</h2>
+    <p class="meta">Im „WIR“-Stil zum Teilen auf Instagram oder WhatsApp. Das Bild entsteht direkt hier – es wird nichts hochgeladen.</p>
+    <div class="rk-bild-raster">
+      <form class="form rk-bild-form" id="rk-form" onsubmit="return false">
+        <label>Name <input name="name" maxlength="40" autocomplete="off"></label>
+        <label>Instagram <span class="meta">(optional)</span> <input name="insta" maxlength="31" placeholder="@deinname" autocomplete="off"></label>
+        <fieldset class="rk-sterne-feld"><legend>Wie viele Sterne gibst du dem Album insgesamt?</legend>
+          <div class="rk-sterne" id="rk-sterne">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-stern="${n}" aria-label="${n} von 5 Sternen">★</button>`).join('')}</div>
+        </fieldset>
+        <label>Ein paar Worte dazu <span class="meta">(optional, max. 220 Zeichen)</span>
+          <textarea name="text" maxlength="220" rows="3" placeholder="z. B. Mir fiel die Entscheidung echt schwer – jeder Song erzählt seine eigene Geschichte …"></textarea></label>
+        <label>Format <select name="format"><option value="story">Story (1080 × 1920)</option><option value="post">Beitrag (1080 × 1350)</option></select></label>
+        <button class="btn" type="button" id="rk-bild-los">Bild herunterladen</button>
+      </form>
+      <div class="rk-vorschau"><canvas id="rk-canvas" width="1080" height="1920" aria-label="Vorschau deines Ranking-Bildes"></canvas></div>
+    </div>
+  </section>`;
 
 const platzListe = document.getElementById('rk-plaetze');
 const pool = document.getElementById('rk-pool');
@@ -83,6 +103,7 @@ const status = document.getElementById('rk-status');
 const teil = (s, von) => `<span class="rk-teil${gewaehlt && gewaehlt.song === s ? ' gewaehlt' : ''}" role="button" tabindex="0" data-song="${esc(s)}" data-von="${von}">${esc(s)}</span>`;
 
 function zeichnen() {
+  vorschauPlanen();
   platzListe.innerHTML = plaetze.map((s, i) => `
     <li class="rk-slot${s ? ' voll' : ''}${i < 3 ? ' rk-podest' : ''}" data-platz="${i}">
       <span class="rk-platz">${i + 1}</span>
@@ -91,7 +112,7 @@ function zeichnen() {
     </li>`).join('');
   const frei = alleSongs.filter(s => !plaetze.includes(s));
   pool.innerHTML = frei.length ? frei.map(s => teil(s, 'pool')).join('') : '<p class="meta rk-pool-leer">Alle Songs sind verteilt 🎉</p>';
-  document.getElementById('rk-zahl').textContent = `${plaetze.filter(Boolean).length} von ${Math.min(TOP, alleSongs.length)} Plätzen vergeben`;
+  document.getElementById('rk-zahl').textContent = `${plaetze.filter(Boolean).length} von ${anzahl} Plätzen vergeben`;
   document.querySelector('.rk-feld').classList.toggle('rk-wahl-aktiv', !!gewaehlt);
 }
 
@@ -102,7 +123,10 @@ async function laden() {
   alleSongs = songsFuer(album);
   const { data } = await supabase.from('admin_rankings').select('songs').eq('album', album).maybeSingle();
   const gespeichert = Array.isArray(data?.songs?.plaetze) ? data.songs.plaetze : [];
-  plaetze = Array.from({ length: TOP }, (_, i) => {
+  anzahl = Math.min(TOP, alleSongs.length);
+  extra = { name: data?.songs?.name ?? profile.username ?? '', insta: data?.songs?.insta ?? '', text: data?.songs?.text ?? '', sterne: Number(data?.songs?.sterne) || 0 };
+  formFuellen();
+  plaetze = Array.from({ length: anzahl }, (_, i) => {
     const s = gespeichert[i];
     const treffer = s && alleSongs.find(x => x.toLowerCase() === String(s).toLowerCase());
     return treffer || null;
@@ -119,7 +143,7 @@ function geaendert() {
   clearTimeout(speicherTimer);
   speicherTimer = setTimeout(async () => {
     const { error } = await supabase.from('admin_rankings')
-      .upsert({ album, songs: { plaetze }, updated_at: new Date().toISOString() });
+      .upsert({ album, songs: { plaetze, ...extra }, updated_at: new Date().toISOString() });
     status.textContent = error
       ? (/admin_rankings/.test(error.message || '') ? 'Bitte zuerst update-24 in Supabase ausführen.' : 'Speichern fehlgeschlagen – bitte nochmal versuchen.')
       : 'Gespeichert ✓';
@@ -224,19 +248,239 @@ window.addEventListener('pointercancel', loslassen);
 document.getElementById('rk-album').addEventListener('change', e => {
   album = e.target.value;
   try { localStorage.setItem('ranking-album', album); } catch {}
-  laden();
-});
+  });
 
 document.getElementById('rk-kopieren').addEventListener('click', async () => {
-  const text = `Meine Top ${TOP} – ${album}\n\n` + plaetze.map((s, i) => s ? `${i + 1}. ${s}` : null).filter(Boolean).join('\n');
+  const text = `Meine Top ${anzahl} – ${album}\n\n` + plaetze.map((s, i) => s ? `${i + 1}. ${s}` : null).filter(Boolean).join('\n');
   try { await navigator.clipboard.writeText(text); status.textContent = 'Kopiert – du kannst es jetzt einfügen ✓'; }
   catch { status.textContent = 'Kopieren hat nicht geklappt.'; }
 });
 
 document.getElementById('rk-reset').addEventListener('click', () => {
   if (!confirm(`Alle Plätze für „${album}“ leeren?`)) return;
-  plaetze = Array(TOP).fill(null);
+  plaetze = Array(anzahl).fill(null);
   geaendert();
+});
+
+
+// =====================================================================
+//  Bild im „WIR“-Stil (Canvas)
+// =====================================================================
+const form = document.getElementById('rk-form');
+const canvas = document.getElementById('rk-canvas');
+const ctx = canvas.getContext('2d');
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const SCRIPT = '"Fanwelt Script", Sacramento, "Segoe Script", "Snell Roundhand", "Brush Script MT", cursive';
+const ROT = '#a3101a';
+
+function formFuellen() {
+  form.name.value = extra.name; form.insta.value = extra.insta; form.text.value = extra.text;
+  sterneZeigen();
+}
+function sterneZeigen() {
+  document.querySelectorAll('#rk-sterne button').forEach(b => b.classList.toggle('an', Number(b.dataset.stern) <= extra.sterne));
+}
+document.getElementById('rk-sterne').addEventListener('click', e => {
+  const b = e.target.closest('[data-stern]'); if (!b) return;
+  const n = Number(b.dataset.stern);
+  extra.sterne = extra.sterne === n ? 0 : n;     // nochmal tippen = keine Sterne
+  sterneZeigen(); speichernExtra();
+});
+form.addEventListener('input', e => {
+  if (e.target.name === 'format') return vorschauPlanen();
+  extra.name = form.name.value.trim(); extra.insta = form.insta.value.trim().replace(/^@?/, form.insta.value.trim() ? '@' : ''); extra.text = form.text.value.trim();
+  speichernExtra();
+});
+form.format.addEventListener('change', vorschauPlanen);
+let extraTimer;
+function speichernExtra() { clearTimeout(extraTimer); extraTimer = setTimeout(geaendertOhneNeuzeichnen, 500); vorschauPlanen(); }
+function geaendertOhneNeuzeichnen() {
+  status.textContent = 'Speichert …';
+  supabase.from('admin_rankings').upsert({ album, songs: { plaetze, ...extra }, updated_at: new Date().toISOString() })
+    .then(({ error }) => { status.textContent = error ? 'Speichern fehlgeschlagen – bitte nochmal versuchen.' : 'Gespeichert ✓'; });
+}
+
+let vorschauTimer;
+function vorschauPlanen() { clearTimeout(vorschauTimer); vorschauTimer = setTimeout(zeichneBild, 120); }
+
+function gesperrt(text, x, y, abstand) {           // Text mit Buchstabenabstand
+  let px = x;
+  for (const ch of text) { ctx.fillText(ch, px, y); px += ctx.measureText(ch).width + abstand; }
+  return px - abstand;
+}
+function breiteGesperrt(text, abstand) { let w = 0; for (const ch of text) w += ctx.measureText(ch).width + abstand; return w - abstand; }
+function kuerzen(text, max) {
+  if (ctx.measureText(text).width <= max) return text;
+  while (text.length > 1 && ctx.measureText(text + ' …').width > max) text = text.slice(0, -1);
+  return text.trimEnd() + ' …';
+}
+function umbrechen(text, max, zeilenMax) {
+  const worte = text.split(/\s+/), zeilen = [];
+  let z = '';
+  for (const w of worte) {
+    const t = z ? z + ' ' + w : w;
+    if (ctx.measureText(t).width > max && z) { zeilen.push(z); z = w; } else z = t;
+  }
+  if (z) zeilen.push(z);
+  if (zeilen.length > zeilenMax) { zeilen.length = zeilenMax; zeilen[zeilenMax - 1] = kuerzen(zeilen[zeilenMax - 1] + ' …', max); }
+  return zeilen;
+}
+function rund(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function stern(cx, cy, r, voll) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r;
+    ctx[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  if (voll) { ctx.fillStyle = '#ffffff'; ctx.fill(); }
+  else { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2.5; ctx.stroke(); }
+}
+
+async function zeichneBild() {
+  const story = form.format.value !== 'post';
+  const W = 1080, H = story ? 1920 : 1350, P = 80;
+  canvas.width = W; canvas.height = H;
+  try { await document.fonts.load(`60px ${SCRIPT}`); } catch {}
+
+  // Hintergrund
+  const g = ctx.createRadialGradient(W * .75, H * .14, 0, W * .75, H * .14, H * .75);
+  g.addColorStop(0, '#e3232c'); g.addColorStop(.5, '#b5121b'); g.addColorStop(1, '#5e050b');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  const fussH = story ? 210 : 150;
+  // Welle
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  const wy = H - fussH - 26;
+  ctx.beginPath(); ctx.moveTo(-40, wy + 6);
+  ctx.bezierCurveTo(180, wy + 24, 380, wy - 10, 560, wy); ctx.bezierCurveTo(740, wy + 10, 860, wy + 24, 1120, wy - 22); ctx.stroke();
+
+  ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'alphabetic';
+  // Kopf
+  let y = story ? 120 : 96;
+  ctx.font = `400 22px ${SANS}`;
+  const kx = gesperrt('HELENE FISCHER FANWELT', P, y, 9);
+  ctx.fillRect(kx + 24, y - 8, W - P - kx - 24, 1.5);
+
+  y += story ? 92 : 70;
+  ctx.font = `600 ${story ? 28 : 24}px ${SANS}`;
+  gesperrt(`MEINE TOP ${anzahl} AUS`, P, y, 8);
+
+  // Albumtitel in Schreibschrift
+  const titel = album === ALLE ? 'allen Studioalben' : `„${album.charAt(0) + album.slice(1).toLowerCase()}“`;
+  let gr = story ? 150 : 118;
+  ctx.font = `400 ${gr}px ${SCRIPT}`;
+  while (ctx.measureText(titel).width > W - 2 * P && gr > 50) { gr -= 4; ctx.font = `400 ${gr}px ${SCRIPT}`; }
+  y += gr * (story ? .95 : .9);
+  ctx.fillText(titel, P - 4, y);
+
+  // Name · Instagram · Sterne
+  y += story ? 70 : 52;
+  // Wer hat gerankt: Name + Instagram gut sichtbar (Werbung für den eigenen Kanal)
+  const maxW = W - 2 * P - (extra.sterne ? 300 : 0);
+  let x = P;
+  if (extra.name) {
+    ctx.font = `300 ${story ? 34 : 28}px ${SANS}`;
+    const von = 'Ranking von ';
+    ctx.fillText(von, x, y); x += ctx.measureText(von).width;
+    ctx.font = `600 ${story ? 34 : 28}px ${SANS}`;
+    const n = kuerzen(extra.name, maxW - (x - P));
+    ctx.fillText(n, x, y); x += ctx.measureText(n).width;
+  }
+  if (extra.insta) {
+    const ig = story ? 30 : 25;                       // kleines Instagram-Symbol
+    let ix = extra.name ? x + 26 : P, iy = y - ig + 4;
+    if (extra.name && ix + ig + 14 + ctx.measureText(extra.insta).width > P + maxW) { ix = P; y += story ? 50 : 40; iy = y - ig + 4; }
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6;
+    rund(ix, iy, ig, ig, ig * .3); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ix + ig / 2, iy + ig / 2, ig * .23, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ix + ig * .76, iy + ig * .24, ig * .06, 0, Math.PI * 2); ctx.fill();
+    ctx.font = `600 ${story ? 34 : 28}px ${SANS}`;
+    ctx.fillText(kuerzen(extra.insta, P + maxW - (ix + ig + 14)), ix + ig + 14, y);
+  }
+  if (extra.sterne) {
+    const r = story ? 22 : 19, sx = W - P - r;
+    for (let i = 4; i >= 0; i--) stern(sx - (4 - i) * r * 2.5, y - r * .7, r, i < extra.sterne);
+  }
+
+  // Podest 1–3
+  y += story ? 46 : 32;
+  const reihenH = story ? 100 : 76, luecke = story ? 16 : 12;
+  for (let i = 0; i < Math.min(3, anzahl); i++) {
+    ctx.fillStyle = '#ffffff'; rund(P, y, W - 2 * P, reihenH, 18); ctx.fill();
+    ctx.fillStyle = ROT;
+    ctx.font = `300 ${story ? 58 : 46}px ${SANS}`;
+    ctx.textAlign = 'center'; ctx.fillText(String(i + 1), P + 62, y + reihenH * .68); ctx.textAlign = 'left';
+    ctx.fillRect(P + 116, y + 20, 1.5, reihenH - 40);
+    ctx.font = `500 ${story ? 40 : 32}px ${SANS}`;
+    ctx.fillText(kuerzen(plaetze[i] || '—', W - 2 * P - 170), P + 146, y + reihenH * .64);
+    y += reihenH + luecke;
+  }
+
+  // Plätze 4 bis Ende, zwei Spalten
+  const rest = plaetze.slice(3);
+  if (rest.length) {
+    y += story ? 22 : 12;
+    const spalteW = (W - 2 * P - 40) / 2, zeileH = story ? 60 : 41, proSpalte = Math.ceil(rest.length / 2);
+    ctx.font = `400 ${story ? 32 : 26}px ${SANS}`;
+    rest.forEach((s, k) => {
+      const sp = Math.floor(k / proSpalte), zi = k % proSpalte;
+      const x = P + sp * (spalteW + 40), yy = y + zi * zeileH + zeileH * .7;
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.font = `300 ${story ? 32 : 26}px ${SANS}`; ctx.textAlign = 'right'; ctx.fillText(String(k + 4), x + 44, yy); ctx.textAlign = 'left';
+      ctx.font = `400 ${story ? 32 : 26}px ${SANS}`;
+      ctx.fillStyle = s ? '#ffffff' : 'rgba(255,255,255,.45)';
+      ctx.fillText(kuerzen(s || '—', spalteW - 64), x + 62, yy);
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(x, y + (zi + 1) * zeileH - 1, spalteW, 1);
+    });
+    y += proSpalte * zeileH;
+  }
+
+  // Beschreibung
+  const platz = H - fussH - 60 - y;
+  if (extra.text && platz > 90) {
+    ctx.font = `italic 300 ${story ? 32 : 26}px ${SANS}`;
+    const zh = story ? 44 : 36;
+    const zeilen = umbrechen(`„${extra.text}“`, W - 2 * P - 60, Math.max(1, Math.min(story ? 4 : 3, Math.floor((platz - 50) / zh))));
+    const boxH = zeilen.length * zh + 46;
+    const by = y + Math.max(20, (platz - boxH) / 2);
+    ctx.fillStyle = 'rgba(255,255,255,.1)'; rund(P, by, W - 2 * P, boxH, 18); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    zeilen.forEach((z, i) => ctx.fillText(z, P + 30, by + 23 + zh * .75 + i * zh));
+  }
+
+  // Fußband
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, H - fussH, W, fussH);
+  ctx.fillStyle = ROT;
+  ctx.font = `600 ${story ? 36 : 30}px ${SANS}`;
+  const urlW = ctx.measureText('helene-fanwelt.de').width;
+  let dg = story ? 74 : 58;
+  ctx.font = `400 ${dg}px ${SCRIPT}`;
+  while (ctx.measureText('Danke fürs Mitmachen!').width > W - 2 * P - urlW - 40 && dg > 30) { dg -= 2; ctx.font = `400 ${dg}px ${SCRIPT}`; }
+  ctx.fillText('Danke fürs Mitmachen!', P, H - fussH + (story ? 98 : 70));
+  ctx.font = `400 ${story ? 24 : 19}px ${SANS}`;
+  gesperrt('SCHÖN, DASS DU DABEI BIST', P, H - fussH + (story ? 150 : 112), 3);
+  ctx.textAlign = 'right';
+  ctx.font = `600 ${story ? 36 : 30}px ${SANS}`;
+  ctx.fillText('helene-fanwelt.de', W - P, H - fussH + (story ? 98 : 70));
+  ctx.textAlign = 'left';
+}
+
+document.getElementById('rk-bild-los').addEventListener('click', async () => {
+  await zeichneBild();
+  const name = `Meine Top ${anzahl} - ${album === ALLE ? 'Studioalben' : album}.png`.replace(/[^\p{L}\p{N} ._-]/gu, '');
+  canvas.toBlob(async blob => {
+    if (!blob) return;
+    const datei = new File([blob], name, { type: 'image/png' });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [datei] })) {
+      try { await navigator.share({ files: [datei], title: `Meine Top ${anzahl}` }); return; } catch { /* abgebrochen → normal herunterladen */ }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, 'image/png');
 });
 
 laden();

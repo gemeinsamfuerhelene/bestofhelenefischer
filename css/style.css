@@ -1106,3 +1106,18 @@ body:has(.rk-geist) { cursor: grabbing; }
 .ueber-punkte li { position: relative; padding-left: 1.8rem; line-height: 1.6; }
 .ueber-punkte li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 1.25rem; height: 1.25rem; margin-top: .2rem; border-radius: 50%; background: #ffffff; color: #a3101a; font-size: .75rem; font-weight: 700; display: grid; place-items: center; }
 html[data-theme] .ueber-sicherheit h2, .ueber-uns .ueber-sicherheit h2 { margin-top: 0; }
+/* Ranking als Bild */
+.rk-bild { margin: 0 0 3rem; }
+.rk-bild h2 { margin-top: 0; }
+.rk-bild-raster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 2rem; align-items: start; margin-top: 1.2rem; }
+.rk-bild-form { display: flex; flex-direction: column; gap: 1rem; }
+.rk-bild-form label { display: flex; flex-direction: column; gap: .35rem; font-weight: 600; font-size: .9rem; }
+.rk-sterne-feld { border: 0; padding: 0; margin: 0; }
+.rk-sterne-feld legend { font-weight: 600; font-size: .9rem; margin-bottom: .35rem; }
+.rk-sterne { display: flex; gap: .3rem; }
+.rk-sterne button { font-size: 2rem; line-height: 1; background: none; border: 0; color: rgba(255, 255, 255, .25); cursor: pointer; padding: .1rem; }
+.rk-sterne button.an { color: #ffffff; }
+.rk-sterne button:hover { transform: scale(1.12); }
+.rk-vorschau { position: sticky; top: 5.5rem; }
+.rk-vorschau canvas { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); display: block; }
+@media (max-width: 760px) { .rk-bild-raster { grid-template-columns: 1fr; } .rk-vorschau { position: static; max-width: 340px; margin: 0 auto; } }
