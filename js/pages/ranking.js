@@ -107,7 +107,7 @@ root.innerHTML = `
       </fieldset>
     </form>
     <div class="rk-vorschau">
-      <p class="rk-vorschau-titel">Vorschau</p>
+      <p class="rk-vorschau-titel">Vorschau <span class="meta">– zum Vergrößern antippen</span></p>
       <canvas id="rk-canvas" width="1080" height="1920" aria-label="Vorschau deines Ranking-Bildes"></canvas>
       <button class="btn" type="button" id="rk-bild-los">Bild herunterladen</button>
     </div>
@@ -522,7 +522,7 @@ async function zeichneBild() {
   const maxW = W - 2 * P - (extra.sterne ? 300 : 0);
   let x = P;
   if (extra.name) {
-    ctx.font = `300 ${story ? 34 : 28}px ${SANS}`;
+    ctx.font = `400 ${story ? 34 : 28}px ${SANS}`;
     const von = 'Ranking von ';
     ctx.fillText(von, x, y); x += ctx.measureText(von).width;
     ctx.font = `600 ${story ? 34 : 28}px ${SANS}`;
@@ -551,10 +551,10 @@ async function zeichneBild() {
   for (let i = 0; i < Math.min(3, anzahl); i++) {
     ctx.fillStyle = '#ffffff'; rund(P, y, W - 2 * P, reihenH, 18); ctx.fill();
     ctx.fillStyle = pal.text;
-    ctx.font = `300 ${story ? 58 : 46}px ${SANS}`;
+    ctx.font = `400 ${story ? 58 : 46}px ${SANS}`;
     ctx.textAlign = 'center'; ctx.fillText(String(i + 1), P + 62, y + reihenH * .68); ctx.textAlign = 'left';
     ctx.fillRect(P + 116, y + 20, 1.5, reihenH - 40);
-    ctx.font = `500 ${story ? 40 : 32}px ${SANS}`;
+    ctx.font = `600 ${story ? 40 : 32}px ${SANS}`;
     ctx.fillText(kuerzen(plaetze[i] || '—', W - 2 * P - 170), P + 146, y + reihenH * .64);
     y += reihenH + luecke;
   }
@@ -566,7 +566,7 @@ async function zeichneBild() {
     const spalten = rest.length <= 6 ? 1 : 2;      // wenige Songs: eine breite Spalte
     const spalteW = (W - 2 * P - 40 * (spalten - 1)) / spalten, proSpalte = Math.ceil(rest.length / spalten);
     // Zeilenhöhe an den freien Platz anpassen (kurze Alben wirken nicht leer, lange passen trotzdem)
-    const reserve = extra.text ? (story ? 230 : 130) : 40;
+    const reserve = extra.text ? (story ? 240 : 175) : 40;
     const frei = H - fussH - 40 - y - reserve;
     const zeileH = Math.max(story ? 46 : 34, Math.min(story ? 80 : 54, frei / proSpalte));
     // Schriftgröße so wählen, dass möglichst kein Titel gekürzt werden muss
@@ -574,17 +574,17 @@ async function zeichneBild() {
     let fs = Math.min(story ? 34 : 27, Math.round(zeileH * .55));
     const minFs = story ? 28 : 23;
     const laengster = rest.reduce((a, s) => (s && s.length > a.length ? s : a), '');
-    ctx.font = `400 ${fs}px ${SANS}`;
-    while (fs > minFs && ctx.measureText(laengster).width > spalteW - 64) { fs--; ctx.font = `400 ${fs}px ${SANS}`; }
+    ctx.font = `500 ${fs}px ${SANS}`;
+    while (fs > minFs && ctx.measureText(laengster).width > spalteW - 64) { fs--; ctx.font = `500 ${fs}px ${SANS}`; }
     rest.forEach((s, k) => {
       const sp = Math.floor(k / proSpalte), zi = k % proSpalte;
       const x = P + sp * (spalteW + 40), yy = y + zi * zeileH + zeileH * .66;
       ctx.fillStyle = 'rgba(255,255,255,.95)';
-      ctx.font = `300 ${fs}px ${SANS}`; ctx.textAlign = 'right'; ctx.fillText(String(k + 4), x + 44, yy); ctx.textAlign = 'left';
-      ctx.font = `400 ${fs}px ${SANS}`;
+      ctx.font = `500 ${fs}px ${SANS}`; ctx.textAlign = 'right'; ctx.fillText(String(k + 4), x + 44, yy); ctx.textAlign = 'left';
+      ctx.font = `500 ${fs}px ${SANS}`;
       ctx.fillStyle = s ? '#ffffff' : 'rgba(255,255,255,.45)';
       ctx.fillText(kuerzen(s || '—', spalteW - 64), x + 62, yy);
-      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(x, y + (zi + 1) * zeileH - 1, spalteW, 1);
+      ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x, y + (zi + 1) * zeileH - 1.5, spalteW, 1.5);
     });
     y += proSpalte * zeileH;
   }
@@ -592,7 +592,7 @@ async function zeichneBild() {
   // Beschreibung
   const platz = H - fussH - 60 - y;
   if (extra.text && platz > 90) {
-    ctx.font = `italic 300 ${story ? 32 : 26}px ${SANS}`;
+    ctx.font = `italic 400 ${story ? 32 : 26}px ${SANS}`;
     const zh = story ? 44 : 36;
     const zeilen = umbrechen(`„${extra.text}“`, W - 2 * P - 60, Math.max(1, Math.min(story ? 4 : 3, Math.floor((platz - 50) / zh))));
     const boxH = zeilen.length * zh + 46;
@@ -637,3 +637,12 @@ document.getElementById('rk-bild-los').addEventListener('click', async () => {
 });
 
 laden();
+
+// Vorschau in Originalgröße ansehen (die kleine Vorschau wirkt durch das Verkleinern etwas unscharf)
+canvas.addEventListener('click', () => {
+  const d = document.createElement('dialog');
+  d.className = 'rk-gross';
+  d.innerHTML = `<button type="button" class="mg-zu" aria-label="Schließen">×</button><img alt="Dein Ranking-Bild in Originalgröße" src="${canvas.toDataURL('image/png')}">`;
+  d.addEventListener('click', () => { d.close(); d.remove(); });
+  document.body.append(d); d.showModal();
+});
