@@ -1175,3 +1175,10 @@ button.chat-avatar { cursor: pointer; padding: 0; font-family: inherit; }
 
 /* Captcha */
 .captcha:not(:empty) { margin: .4rem 0 .2rem; min-height: 65px; }
+
+/* Datensicherung */
+.sicherung { max-width: 760px; }
+.sicherung h2 { margin-top: 0; }
+.sich-liste { columns: 2; column-gap: 2rem; padding-left: 1.2rem; margin: 1rem 0; line-height: 1.7; }
+@media (max-width: 600px) { .sich-liste { columns: 1; } }
+html[data-theme] .sicherung h2 { margin-top: 0; }

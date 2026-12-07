@@ -118,6 +118,7 @@ const TABLES = {
   },
   einladungen: { label: 'Fragebogen-Links', custom: true, zeigen: body => einladungenZeigen(body) },
   voting: { label: 'Voting', custom: true, zeigen: body => votingZeigen(body) },
+  sicherung: { label: 'Datensicherung', custom: true, zeigen: body => sicherungZeigen(body) },
   werbung: {
     label: 'Werbung', order: 'created_at', desc: true,
     fields: [
@@ -300,6 +301,71 @@ async function tabOeffnen(key) {
   }
 
   laden();
+}
+
+// ---------------------------------------------------------------------
+//  Datensicherung: alle Inhalte der Fanwelt als eine Datei herunterladen
+// ---------------------------------------------------------------------
+const SICHERUNG = [
+  ['news', 'News'], ['releases', 'Diskografie (mit Titellisten & Songtexten)'], ['auszeichnungen', 'Gold & Platin'],
+  ['chartplatzierungen', 'Charts'], ['konzerte', 'Konzerte'], ['tv_termine', 'TV-Termine'],
+  ['konzert_berichte', 'Fan-Erlebnisse'], ['berichte_bilder', 'Fotos zu Erlebnissen (nur Dateipfade)'],
+  ['gaestebuch', 'Gästebuch'], ['chat_nachrichten', 'Fan-Chat'], ['chat_meldungen', 'Chat-Meldungen'],
+  ['autoren', 'Hinter den Zeilen'], ['autoren_einladungen', 'Fragebogen-Links & Antworten'],
+  ['votings', 'Votings'], ['sperrwoerter', 'Wortfilter'], ['werbung', 'Werbung'],
+  ['profiles', 'Mitglieder (nur Benutzername & Beitrittsdatum, keine E-Mails)'],
+];
+
+async function alleZeilen(tabelle) {
+  const zeilen = [];
+  for (let von = 0; ; von += 1000) {
+    const { data, error } = await supabase.from(tabelle).select(tabelle === 'profiles' ? 'id,username,is_admin,created_at' : '*').range(von, von + 999);
+    if (error) throw error;
+    zeilen.push(...(data || []));
+    if (!data || data.length < 1000) return zeilen;
+  }
+}
+
+function sicherungZeigen(body) {
+  let letzte = null;
+  try { letzte = localStorage.getItem('fanwelt-letzte-sicherung'); } catch {}
+  body.innerHTML = `<div class="card pad sicherung">
+    <h2>Datensicherung</h2>
+    <p>Lädt alle Inhalte der Fanwelt als eine Datei herunter – zum Aufbewahren in deiner Cloud oder auf einem USB-Stick. Am besten einmal im Monat und nach größeren Änderungen.</p>
+    <ul class="sich-liste">${SICHERUNG.map(([, l]) => `<li>${esc(l)}</li>`).join('')}<li>Voting-Ergebnisse (beendete Votings)</li></ul>
+    <p class="meta">Nicht enthalten: Bilddateien (nur ihre Links), E-Mail-Adressen und Passwörter der Mitglieder, private Top-Listen und einzelne Voting-Stimmen – die bleiben aus Datenschutzgründen nur in Supabase.</p>
+    <div class="notice warn">Die Datei enthält Benutzernamen und Chat-Nachrichten eurer Mitglieder. Bitte nur an einem sicheren Ort speichern und nicht weitergeben.</div>
+    <div class="actions"><button class="btn" type="button" id="sich-los">Datensicherung herunterladen</button></div>
+    <p class="meta" id="sich-status" aria-live="polite">${letzte ? `Letzte Sicherung von diesem Gerät: ${fmtDate(letzte)}` : 'Von diesem Gerät wurde noch keine Sicherung gemacht.'}</p>
+  </div>`;
+  const status = body.querySelector('#sich-status'), knopf = body.querySelector('#sich-los');
+  knopf.addEventListener('click', async () => {
+    knopf.disabled = true;
+    const daten = { fanwelt: 'Helene Fischer Fanwelt – Datensicherung', erstellt_am: new Date().toISOString(), tabellen: {}, fehler: {} };
+    let gesamt = 0;
+    for (const [t, l] of SICHERUNG) {
+      status.textContent = `Sichere ${l} …`;
+      try { daten.tabellen[t] = await alleZeilen(t); gesamt += daten.tabellen[t].length; }
+      catch (e) { daten.fehler[t] = e.message || String(e); }
+    }
+    status.textContent = 'Sichere Voting-Ergebnisse …';
+    daten.tabellen.voting_ergebnisse = [];
+    for (const v of daten.tabellen.votings || []) {
+      if (new Date(v.ende_am) > new Date()) continue;
+      const { data } = await supabase.rpc('voting_ergebnis', { p_voting: v.id });
+      daten.tabellen.voting_ergebnisse.push({ voting_id: v.id, titel: v.titel, ergebnis: data || [] });
+    }
+    const tag = new Date().toISOString().slice(0, 10);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' }));
+    a.download = `Fanwelt-Sicherung ${tag}.json`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    try { localStorage.setItem('fanwelt-letzte-sicherung', new Date().toISOString()); } catch {}
+    const fehlt = Object.keys(daten.fehler);
+    status.textContent = `Fertig ✓ ${gesamt.toLocaleString('de-DE')} Einträge gesichert.` + (fehlt.length ? ` Nicht gesichert werden konnte: ${fehlt.join(', ')}.` : ' Leg die Datei jetzt in deine Cloud oder auf einen USB-Stick.');
+    knopf.disabled = false;
+  });
 }
 
 // ---------------------------------------------------------------------
