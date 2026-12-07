@@ -1163,3 +1163,12 @@ button.chat-avatar { cursor: pointer; padding: 0; font-family: inherit; }
 .rk-wahl-box { display: flex; flex-direction: column; gap: .6rem; }
 .rk-oeffentlich { color: inherit; font-weight: 600; }
 .mg-dialog[open] { animation: dialog-auf .35s cubic-bezier(.2, .8, .2, 1); }
+/* Ranking-Bild: Farbwahl */
+.rk-farbe-feld { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.rk-farbe-feld legend { font-weight: 600; font-size: .9rem; margin-bottom: .4rem; }
+.rk-farben { display: flex; flex-wrap: wrap; gap: .45rem; }
+.rk-farbe { width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); background: var(--f); cursor: pointer; padding: 0; position: relative; }
+.rk-farbe[aria-pressed="true"], .rk-eigene.an { border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .35); }
+.rk-eigene { display: grid; place-items: center; font-weight: 700; color: #ffffff; background: var(--f, transparent); border-style: dashed; overflow: hidden; }
+.rk-eigene input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.rk-eigene.an span { display: none; }

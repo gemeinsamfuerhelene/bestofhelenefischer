@@ -43,6 +43,11 @@ function songsFuer(album) {
   return raus;
 }
 
+// Farbwelten fürs Bild (pro Album wählbar und gespeichert)
+const FARBEN = [['WIR-Rot', '#b5121b'], ['Bordeaux', '#6d0f2a'], ['Rosé', '#c2456e'], ['Violett', '#5b2a86'], ['Nachtblau', '#1d2f6f'],
+  ['Himmelblau', '#2f7fc1'], ['Türkis', '#0f8b8d'], ['Smaragd', '#1e6b4f'], ['Gold', '#8c6a12'], ['Kupfer', '#b5562b'], ['Graphit', '#2b2b33']];
+const STANDARD_FARBE = '#b5121b';
+
 // ---------- Oberfläche ----------
 // 20 leere Plätze + alle Songs als „Puzzleteile“. Teile per Ziehen (Maus/Finger)
 // auf einen Platz legen – oder antippen und dann den Platz antippen.
@@ -52,7 +57,7 @@ let album = optionen.includes(startAlbum) ? startAlbum : optionen[0];
 let alleSongs = [];
 let anzahl = TOP;           // Plätze = Anzahl Songs, höchstens 20
 let plaetze = Array(TOP).fill(null);
-let extra = { name: '', insta: '', text: '', sterne: 0 };
+let extra = { name: '', insta: '', text: '', sterne: 0, farbe: '' };
 let gewaehlt = null;   // angetipptes Teil: { song, von: 'pool' | Platzindex }
 
 root.innerHTML = `
@@ -93,6 +98,13 @@ root.innerHTML = `
         </fieldset>
         <label>Ein paar Worte dazu <span class="meta">(optional, max. 220 Zeichen)</span>
           <textarea name="text" maxlength="220" rows="3" placeholder="z. B. Mir fiel die Entscheidung echt schwer – jeder Song erzählt seine eigene Geschichte …"></textarea></label>
+        <fieldset class="rk-farbe-feld"><legend>Farbe passend zum Album</legend>
+          <div class="rk-farben" id="rk-farben">
+            ${FARBEN.map(([n, f]) => `<button type="button" class="rk-farbe" data-farbe="${f}" style="--f:${f}" aria-label="${n}" title="${n}"></button>`).join('')}
+            <label class="rk-farbe rk-eigene" title="Eigene Farbe"><input type="color" id="rk-farbwahl" aria-label="Eigene Farbe wählen"><span aria-hidden="true">+</span></label>
+          </div>
+          <button class="link-knopf" type="button" id="rk-cover-farbe">Farbe aus dem Albumcover übernehmen</button>
+        </fieldset>
         <label>Format <select name="format"><option value="story">Story (1080 × 1920)</option><option value="post">Beitrag (1080 × 1350)</option></select></label>
         <button class="btn" type="button" id="rk-bild-los">Bild herunterladen</button>
       </form>
@@ -142,7 +154,7 @@ async function laden() {
   sichtZeigen();
   const gespeichert = Array.isArray(data?.songs?.plaetze) ? data.songs.plaetze : [];
   anzahl = Math.min(TOP, alleSongs.length);
-  extra = { name: data?.songs?.name ?? profile.username ?? '', insta: data?.songs?.insta ?? profile.instagram ?? '', text: data?.songs?.text ?? '', sterne: Number(data?.songs?.sterne) || 0 };
+  extra = { name: data?.songs?.name ?? profile.username ?? '', insta: data?.songs?.insta ?? profile.instagram ?? '', text: data?.songs?.text ?? '', sterne: Number(data?.songs?.sterne) || 0, farbe: data?.songs?.farbe || '' };
   formFuellen();
   plaetze = Array.from({ length: anzahl }, (_, i) => {
     const s = gespeichert[i];
@@ -160,6 +172,7 @@ function geaendert() {
   status.textContent = 'Speichert …';
   clearTimeout(speicherTimer);
   speicherTimer = setTimeout(async () => {
+    speicherTimer = null;
     const { error } = await speichern();
     status.textContent = error
       ? (/rankings/.test(error.message || '') ? 'Die Top-Listen werden gerade eingerichtet – bitte versuch es später nochmal.' : 'Speichern fehlgeschlagen – bitte nochmal versuchen.')
@@ -262,10 +275,16 @@ window.addEventListener('pointerup', loslassen);
 window.addEventListener('pointercancel', loslassen);
 
 // ---------- Album wechseln, Kopieren, Leeren ----------
-document.getElementById('rk-album').addEventListener('change', e => {
+document.getElementById('rk-album').addEventListener('change', async e => {
+  // Noch nicht gespeicherte Änderungen zuerst für das ALTE Album sichern
+  if (speicherTimer || extraTimer) {
+    clearTimeout(speicherTimer); clearTimeout(extraTimer); speicherTimer = extraTimer = null;
+    await speichern();
+  }
   album = e.target.value;
   try { localStorage.setItem('ranking-album', album); } catch {}
-  });
+  laden();
+});
 
 document.getElementById('rk-kopieren').addEventListener('click', async () => {
   const text = `Meine Top ${anzahl} – ${album}\n\n` + plaetze.map((s, i) => s ? `${i + 1}. ${s}` : null).filter(Boolean).join('\n');
@@ -293,6 +312,81 @@ const ROT = '#a3101a';
 function formFuellen() {
   form.name.value = extra.name; form.insta.value = extra.insta; form.text.value = extra.text;
   sterneZeigen();
+  farbeZeigen();
+  if (!extra.farbe) coverFarbe(false);
+}
+function farbeZeigen() {
+  const f = (extra.farbe || STANDARD_FARBE).toLowerCase();
+  document.querySelectorAll('#rk-farben .rk-farbe[data-farbe]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.farbe === f)));
+  const eigen = document.querySelector('.rk-eigene');
+  const istEigen = !FARBEN.some(([, x]) => x === f);
+  eigen.classList.toggle('an', istEigen);
+  eigen.style.setProperty('--f', istEigen ? f : 'transparent');
+  document.getElementById('rk-farbwahl').value = f;
+}
+function farbeSetzen(f, speichern = true) {
+  extra.farbe = f;
+  farbeZeigen();
+  if (speichern) speichernExtra(); else vorschauPlanen();
+}
+document.getElementById('rk-farben').addEventListener('click', e => {
+  const b = e.target.closest('[data-farbe]'); if (b) farbeSetzen(b.dataset.farbe);
+});
+document.getElementById('rk-farbwahl').addEventListener('input', e => farbeSetzen(e.target.value));
+document.getElementById('rk-cover-farbe').addEventListener('click', () => coverFarbe(true));
+
+// Durchschnittliche, kräftige Farbe aus dem Cover lesen
+async function coverFarbe(gezielt) {
+  const r = alben.find(a => a.titel === album);
+  const url = r?.cover_url;
+  if (!url) { if (gezielt) status.textContent = 'Für dieses Album ist kein Cover hinterlegt.'; return; }
+  try {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = url;
+    await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 40;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0, 40, 40);
+    const d = x.getImageData(0, 0, 40, 40).data;
+    let R = 0, G = 0, B = 0, W = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+      const w = (mx - mn) / 255 * (mx > 40 && mx < 245 ? 1 : .1) + .02;   // kräftige Töne zählen mehr
+      R += d[i] * w; G += d[i + 1] * w; B += d[i + 2] * w; W += w;
+    }
+    const hex = '#' + [R, G, B].map(v => Math.round(v / W).toString(16).padStart(2, '0')).join('');
+    if (album === r.titel) farbeSetzen(abdunkeln(hex), gezielt);
+    if (gezielt) status.textContent = 'Farbe aus dem Cover übernommen ✓';
+  } catch {
+    if (gezielt) status.textContent = 'Die Farbe konnte aus diesem Cover nicht gelesen werden – wähle einfach eine aus.';
+  }
+}
+
+// ---------- Farbrechnungen ----------
+function hexZuHsl(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  let h = 0, s = 0;
+  if (mx !== mn) {
+    const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60;
+  }
+  return [h, s * 100, l * 100];
+}
+const hsl = (h, s, l) => `hsl(${h.toFixed(0)}, ${Math.max(0, Math.min(100, s)).toFixed(0)}%, ${Math.max(0, Math.min(100, l)).toFixed(0)}%)`;
+function abdunkeln(hex) {                      // damit weiße Schrift immer gut lesbar bleibt
+  const [h, s, l] = hexZuHsl(hex);
+  const L = Math.min(l, 42), S = Math.max(s, 35);
+  const c = (1 - Math.abs(2 * L / 100 - 1)) * S / 100, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = L / 100 - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + [r, g, b].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+}
+function palette(hex) {
+  const [h, s, l] = hexZuHsl(hex || STANDARD_FARBE);
+  const gelb = h > 35 && h < 75;                 // Gelb/Gold wirkt schnell zu hell für weiße Schrift
+  const L = gelb ? Math.min(l, 30) : l;
+  return { hell: hsl(h, s + 5, Math.min(L + 13, gelb ? 40 : 60)), mitte: hsl(h, s, L), dunkel: hsl(h, s, L * .45), text: hsl(h, Math.max(s, 50), Math.min(L, 36)) };
 }
 function sterneZeigen() {
   document.querySelectorAll('#rk-sterne button').forEach(b => b.classList.toggle('an', Number(b.dataset.stern) <= extra.sterne));
@@ -312,6 +406,7 @@ form.format.addEventListener('change', vorschauPlanen);
 let extraTimer;
 function speichernExtra() { clearTimeout(extraTimer); extraTimer = setTimeout(geaendertOhneNeuzeichnen, 500); vorschauPlanen(); }
 function geaendertOhneNeuzeichnen() {
+  extraTimer = null;
   status.textContent = 'Speichert …';
   speichern().then(({ error }) => { status.textContent = error ? 'Speichern fehlgeschlagen – bitte nochmal versuchen.' : 'Gespeichert ✓'; });
 }
@@ -361,7 +456,8 @@ async function zeichneBild() {
 
   // Hintergrund
   const g = ctx.createRadialGradient(W * .75, H * .14, 0, W * .75, H * .14, H * .75);
-  g.addColorStop(0, '#e3232c'); g.addColorStop(.5, '#b5121b'); g.addColorStop(1, '#5e050b');
+  const pal = palette(extra.farbe);
+  g.addColorStop(0, pal.hell); g.addColorStop(.5, pal.mitte); g.addColorStop(1, pal.dunkel);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
   const fussH = story ? 210 : 150;
@@ -424,7 +520,7 @@ async function zeichneBild() {
   const reihenH = story ? 100 : 76, luecke = story ? 16 : 12;
   for (let i = 0; i < Math.min(3, anzahl); i++) {
     ctx.fillStyle = '#ffffff'; rund(P, y, W - 2 * P, reihenH, 18); ctx.fill();
-    ctx.fillStyle = ROT;
+    ctx.fillStyle = pal.text;
     ctx.font = `300 ${story ? 58 : 46}px ${SANS}`;
     ctx.textAlign = 'center'; ctx.fillText(String(i + 1), P + 62, y + reihenH * .68); ctx.textAlign = 'left';
     ctx.fillRect(P + 116, y + 20, 1.5, reihenH - 40);
@@ -468,7 +564,7 @@ async function zeichneBild() {
 
   // Fußband
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, H - fussH, W, fussH);
-  ctx.fillStyle = ROT;
+  ctx.fillStyle = pal.text;
   ctx.font = `600 ${story ? 36 : 30}px ${SANS}`;
   const urlW = ctx.measureText('helene-fanwelt.de').width;
   let dg = story ? 74 : 58;
