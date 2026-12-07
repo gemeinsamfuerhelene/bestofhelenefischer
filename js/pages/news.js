@@ -8,7 +8,7 @@ const inhalt = document.getElementById('inhalt');
 const werbung = `<aside class="card leseprobe-werbung">
     <p class="eyebrow">Nur für Mitglieder</p>
     <h2>Lies die ganze Geschichte</h2>
-    <p>Als Mitglied der Fanwelt liest du alle News komplett – dazu Fan-Chat, Fan-Voting, Termine, Diskografie und vieles mehr.</p>
+    <p>Als Mitglied der Fanwelt liest du alle News komplett – dazu bekommst du deinen persönlichen Fanpass, Fan-Chat, Fan-Voting, Termine, Diskografie und vieles mehr.</p>
     <div class="actions"><a class="btn" href="login.html#registrieren">Kostenlos registrieren</a><a class="btn btn-ghost" href="login.html">Anmelden</a></div>
     <p class="meta">Kostenlos · in 1 Minute · keine Werbung · deine Daten bleiben bei uns</p>
   </aside>`;
