@@ -1,3 +1,4 @@
+import { zeigeMitglied } from '../mitglied.js';
 import { supabase, initLayout, configured, esc, msgHtml, deFehler } from '../app.js';
 import { hinweiseAn, hinweiseSetzen, browserErlaubt } from '../chat-hinweis.js';
 
@@ -47,9 +48,9 @@ function nachrichtHtml(n) {
   const darfMelden = !eigen && !profile?.is_admin && !n.profiles?.is_admin;
   const schonGemeldet = gemeldet.has(String(n.id));
   return tagesTrenner(n.created_at) + `<article class="chat-nachricht${eigen ? ' eigen' : ''}" data-id="${n.id}">
-    <span class="chat-avatar" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}</span>
+    <button class="chat-avatar" type="button" data-profil="${esc(n.user_id)}" tabindex="-1" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}</button>
     <div class="chat-blase">
-      <header><strong>${esc(name)}</strong>${n.profiles?.is_admin ? '<span class="chat-team">Team</span>' : ''}
+      <header><button class="chat-name" type="button" data-profil="${esc(n.user_id)}" title="Profil von ${esc(name)} ansehen"><strong>${esc(name)}</strong></button>${n.profiles?.is_admin ? '<span class="chat-team">Team</span>' : ''}
         <time datetime="${n.created_at}">${uhrzeit(n.created_at)}</time>
         ${darfMelden ? `<button class="chat-aktion chat-melden${schonGemeldet ? ' gemeldet' : ''}" type="button" data-melden="${n.id}"
           ${schonGemeldet ? 'disabled aria-label="Bereits gemeldet" title="Bereits gemeldet – danke!"' : 'aria-label="Nachricht melden" title="Melden"'}>${FAHNE}</button>` : ''}
@@ -228,3 +229,9 @@ glocke.addEventListener('click', async () => {
 glockeZeigen();
 
 if (configured) { await laden(); liveVerbinden(); }
+
+// Klick auf Name oder Bildchen → Profil des Mitglieds
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-profil]');
+  if (k) zeigeMitglied(k.dataset.profil);
+});

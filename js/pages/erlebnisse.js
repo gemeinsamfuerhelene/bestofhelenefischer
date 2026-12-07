@@ -20,7 +20,7 @@ function konzertInfo(b) {
 
 function berichtCard(b) {
   const bilder = b.berichte_bilder || [];
-  return `<article class="card bericht">
+  return `<article class="card bericht" id="bericht-${b.id}">
     <header><h3>${esc(b.titel)}</h3><span class="stars" aria-label="${b.bewertung} von 5 Sternen">${stars(b.bewertung)}</span></header>
     ${konzertInfo(b)}
     <p class="meta">von ${esc(b.profiles?.username || 'Fan')} · geteilt am ${fmtDate(b.created_at)}</p>
@@ -42,6 +42,7 @@ function anzeigen() {
   });
   liste.innerHTML = rows.length ? rows.map(berichtCard).join('')
     : `<p class="meta">${alle.length ? 'Keine Erlebnisse für diese Suche gefunden.' : 'Noch keine Erlebnisse – sei die/der Erste!'}</p>`;
+  if (/^#bericht-\d+$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView({ block: 'start' });
 }
 
 async function laden() {

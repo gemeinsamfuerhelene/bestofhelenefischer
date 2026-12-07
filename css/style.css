@@ -1121,3 +1121,45 @@ html[data-theme] .ueber-sicherheit h2, .ueber-uns .ueber-sicherheit h2 { margin-
 .rk-vorschau { position: sticky; top: 5.5rem; }
 .rk-vorschau canvas { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); display: block; }
 @media (max-width: 760px) { .rk-bild-raster { grid-template-columns: 1fr; } .rk-vorschau { position: static; max-width: 340px; margin: 0 auto; } }
+
+/* Mitgliederprofile */
+.chat-name { all: unset; cursor: pointer; border-radius: 4px; }
+.chat-name:hover strong, .chat-name:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
+.chat-name:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+button.chat-avatar { cursor: pointer; padding: 0; font-family: inherit; }
+.mg-dialog { width: min(560px, 94vw); max-height: 88vh; padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--bg-2); color: var(--text); box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
+.mg-dialog::backdrop { background: rgba(10, 0, 2, .7); backdrop-filter: blur(3px); }
+.mg-inhalt { position: relative; padding: 1.6rem 1.6rem 1.8rem; }
+.mg-zu { position: absolute; top: .8rem; right: .8rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: inherit; font-size: 1.3rem; cursor: pointer; }
+.mg-kopf { display: flex; gap: 1rem; align-items: center; margin: 0 2.4rem 1.2rem 0; }
+.mg-kopf h2 { margin: 0; font-size: 1.5rem; }
+.mg-kopf .meta { margin: .15rem 0 0; }
+.mg-avatar { flex: none; width: 3.6rem; height: 3.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; font-weight: 700; background: linear-gradient(135deg, #c8141e, #8f0d15); color: #ffffff; }
+.mg-insta { display: inline-flex; align-items: center; gap: .35rem; margin-top: .3rem; font-weight: 600; }
+.mg-hinweis { font-size: .88rem; padding: .7rem .9rem; border-radius: 10px; background: rgba(255, 255, 255, .06); }
+.mg-song { margin: 0 0 1rem; font-size: 1.05rem; }
+.mg-song .eyebrow { display: block; font-size: .7rem; margin-bottom: .2rem; }
+.mg-bio { line-height: 1.65; margin: 0 0 1.2rem; }
+.mg-block { margin-top: 1.4rem; }
+.mg-block h3 { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 .7rem; font-family: inherit; }
+.mg-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+.mg-tabs button { border: 1px solid var(--border); background: transparent; color: inherit; border-radius: 999px; padding: .35rem .8rem; cursor: pointer; font-size: .85rem; }
+.mg-tabs button[aria-selected="true"] { background: #ffffff; color: #8f0d15; border-color: #ffffff; }
+.mg-album { font-weight: 600; margin: 0 0 .6rem; }
+.mg-sterne { display: block; color: #ffffff; letter-spacing: .15em; margin-bottom: .6rem; }
+.mg-sterne span { opacity: .25; }
+.mg-top { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; }
+.mg-top li { display: flex; gap: .7rem; align-items: center; padding: .35rem .6rem; border-radius: 8px; background: rgba(255, 255, 255, .04); }
+.mg-top li span { width: 1.6rem; text-align: right; font-weight: 300; font-variant-numeric: tabular-nums; }
+.mg-top li.mg-podest { background: linear-gradient(135deg, #c8141e, #8f0d15); color: #ffffff; font-weight: 500; padding: .55rem .6rem; }
+.mg-zitat { margin: .9rem 0 0; padding: .8rem 1rem; border-left: 3px solid #e3232c; font-style: italic; background: rgba(255, 255, 255, .04); border-radius: 0 10px 10px 0; }
+.mg-erlebnisse { padding-left: 1.1rem; margin: 0; display: grid; gap: .35rem; }
+.mg-leer { margin-top: 1rem; }
+/* Profil-Einstellungen */
+.sicht { border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; margin: .4rem 0 1rem; display: grid; gap: .45rem; }
+.sicht legend { font-weight: 600; padding: 0 .3rem; }
+.sicht .meta { margin: 0 0 .3rem; }
+.link-knopf { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.rk-wahl-box { display: flex; flex-direction: column; gap: .6rem; }
+.rk-oeffentlich { color: inherit; font-weight: 600; }
+.mg-dialog[open] { animation: dialog-auf .35s cubic-bezier(.2, .8, .2, 1); }

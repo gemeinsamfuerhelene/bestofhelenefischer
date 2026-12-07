@@ -386,7 +386,7 @@ async function statistikZeigen(body) {
   if (von) q = q.gte('tag', von);
   const neuSeit = (t, sp = 'created_at') => { let x = supabase.from(t).select(sp); if (von) x = x.gte(sp, von); return x; };
   const [st, profile, berichte, gb, werbung] = await Promise.all([
-    q.limit(20000), supabase.from('profiles').select('created_at,land'), neuSeit('konzert_berichte'),
+    q.limit(20000), supabase.rpc('admin_profil_statistik').then(r => r.error ? supabase.from('profiles').select('created_at,land') : r), neuSeit('konzert_berichte'),
     neuSeit('gaestebuch'), supabase.from('werbung').select('titel,klicks,aktiv'),
   ]);
   if (st.error) {

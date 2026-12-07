@@ -1,3 +1,4 @@
+import { zeigeMitglied } from '../mitglied.js';
 import { supabase, initLayout, esc, fmtDate, msgHtml, deFehler, deleteBerichtBilder, CONTACT_EMAIL } from '../app.js';
 
 const { user, profile: p } = await initLayout({ requireLogin: true });
@@ -14,6 +15,14 @@ document.getElementById('profil').innerHTML = `
     </select></div>
     <div class="field"><label for="p_song">Lieblingssong <small>(freiwillig)</small></label><input id="p_song" name="lieblingssong" maxlength="100" value="${esc(profile.lieblingssong)}"></div>
     <div class="field"><label for="p_bio">Über mich <small>(freiwillig)</small></label><textarea id="p_bio" name="bio" rows="4" maxlength="1000">${esc(profile.bio)}</textarea></div>
+    <div class="field"><label for="p_insta">Instagram <small>(freiwillig, z. B. @deinname)</small></label><input id="p_insta" name="instagram" maxlength="31" placeholder="@deinname" autocomplete="off" value="${esc(profile.instagram)}"></div>
+    <fieldset class="sicht">
+      <legend>Was dürfen andere Mitglieder auf deinem Profil sehen?</legend>
+      <p class="meta">Gäste sehen dein Profil nie. Mitglieder sehen immer nur deinen Benutzernamen – alles andere entscheidest du hier.</p>
+      ${[['zeige_song', 'Lieblingssong'], ['zeige_bio', 'Über mich'], ['zeige_instagram', 'Instagram'], ['zeige_seit', 'Mitglied seit'], ['zeige_erlebnisse', 'Meine Fan-Erlebnisse']]
+        .map(([k, l]) => `<label class="check"><input type="checkbox" name="${k}"${profile[k] ? ' checked' : ''}> ${l}</label>`).join('')}
+      <p class="meta">Deine Top-Listen gibst du einzeln unter <a href="ranking.html">Meine Top-Listen</a> frei. <button class="link-knopf" type="button" id="vorschau-profil">So sehen dich andere →</button></p>
+    </fieldset>
     <p class="meta">Angemeldet als ${esc(user.email)} · Mitglied seit ${fmtDate(profile.created_at || user.created_at)}</p>
     <div class="actions"><button class="btn" type="submit">Speichern</button></div>
     <div class="msg" aria-live="polite"></div>
@@ -39,16 +48,28 @@ document.getElementById('profil').innerHTML = `
 
 // ---------- Profil speichern ----------
 const pf = document.getElementById('profil-form');
+var vorschauNachSpeichern;
 pf.addEventListener('submit', async e => {
   e.preventDefault();
   const el = pf.elements;
-  const { error } = await supabase.from('profiles').update({
+  const basis = {
     username: el['username'].value.trim(),
     land: el['land'].value || null,
     lieblingssong: el['lieblingssong'].value.trim() || null,
     bio: el['bio'].value.trim() || null,
-  }).eq('id', user.id);
+  };
+  const insta = el['instagram'].value.trim().replace(/^@?/, '@').replace(/^@$/, '');
+  if (insta && !/^@[A-Za-z0-9._]{1,30}$/.test(insta)) {
+    pf.querySelector('.msg').innerHTML = msgHtml('Bitte gib deinen Instagram-Namen so ein: @deinname (nur Buchstaben, Zahlen, Punkt und Unterstrich).', 'error');
+    return;
+  }
+  const neu = { ...basis, instagram: insta || null };
+  for (const k of ['zeige_song', 'zeige_bio', 'zeige_instagram', 'zeige_seit', 'zeige_erlebnisse']) neu[k] = el[k].checked;
+  let { error } = await supabase.from('profiles').update(neu).eq('id', user.id);
+  if (error && /instagram|zeige_/.test(error.message || '')) ({ error } = await supabase.from('profiles').update(basis).eq('id', user.id));  // update-25 fehlt noch
   pf.querySelector('.msg').innerHTML = error ? msgHtml(deFehler(error), 'error') : msgHtml('Deine Angaben wurden gespeichert.', 'ok');
+  if (!error && vorschauNachSpeichern) zeigeMitglied(user.id);
+  vorschauNachSpeichern = false;
 });
 
 // ---------- Passwort ----------
@@ -71,7 +92,7 @@ if (location.hash === '#passwort') {
 const datenMsg = document.querySelector('#daten .msg');
 document.getElementById('export').addEventListener('click', async () => {
   const [prof, berichte, gb, chat] = await Promise.all([
-    supabase.from('profiles').select('username,land,lieblingssong,bio,created_at').eq('id', user.id).maybeSingle(),
+    supabase.rpc('mein_profil').then(r => r.error ? supabase.from('profiles').select('username,land,lieblingssong,bio,created_at').eq('id', user.id).maybeSingle() : r),
     supabase.from('konzert_berichte').select('titel,text,bewertung,konzert_datum,konzert_stadt,konzert_location,konzert_anlass,created_at,berichte_bilder(pfad)').eq('user_id', user.id),
     supabase.from('gaestebuch').select('nachricht,created_at').eq('user_id', user.id),
     supabase.from('chat_nachrichten').select('text,created_at').eq('user_id', user.id),
@@ -79,7 +100,7 @@ document.getElementById('export').addEventListener('click', async () => {
   const daten = {
     exportiert_am: new Date().toISOString(),
     konto: { email: user.email, registriert_am: user.created_at, letzte_anmeldung: user.last_sign_in_at },
-    profil: prof.data, konzerterlebnisse: berichte.data || [], gaestebuch: gb.data || [], chat_nachrichten: chat.data || [],
+    profil: prof.data, top_listen: (await supabase.from('rankings').select('album,songs,oeffentlich,updated_at')).data || [], konzerterlebnisse: berichte.data || [], gaestebuch: gb.data || [], chat_nachrichten: chat.data || [],
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' }));
@@ -127,3 +148,7 @@ meine.addEventListener('click', async e => {
   laden();
 });
 laden();
+
+// „So sehen dich andere“: erst speichern, dann Vorschau zeigen
+vorschauNachSpeichern = false;
+document.getElementById('vorschau-profil')?.addEventListener('click', () => { vorschauNachSpeichern = true; pf.requestSubmit(); });

@@ -93,6 +93,9 @@ export function getUser() {
 export function getProfile() {
   return profileP ??= getUser().then(async u => {
     if (!u) return null;
+    // update-25: eigenes Profil per mein_profil(); vorher direkt aus der Tabelle
+    const r = await supabase.rpc('mein_profil');
+    if (!r.error) return r.data;
     const { data } = await supabase.from('profiles').select('*').eq('id', u.id).maybeSingle();
     return data;
   });
@@ -308,7 +311,8 @@ export async function initLayout({ requireLogin = false } = {}) {
   if (user) {
     const gruppen = [...MENUE, ['Mein Bereich', [
       ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],
-      ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik'], ['ranking.html', 'Mein Ranking', 'Deine persönliche Top 20']] : []),
+      ['ranking.html', 'Meine Top-Listen', 'Deine Lieblingssongs puzzeln'],
+      ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
       ['#abmelden', 'Abmelden', 'Bis bald!'],
     ]]];
     const hier = gruppen.findIndex(([, l]) => l.some(([h]) => h === page));

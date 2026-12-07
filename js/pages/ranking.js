@@ -1,4 +1,5 @@
-// „Mein Ranking“ – persönliche Top 20, nur für Admins sichtbar.
+// „Meine Top-Listen“ – persönliche Rankings für alle Mitglieder.
+// Jede Liste ist privat, bis das Mitglied sie fürs eigene Profil freigibt.
 // Songs kommen aus den Titellisten der Diskografie. Ziehen am Griff (≡)
 // oder mit den Pfeilen sortieren; gespeichert wird automatisch.
 import { supabase, initLayout, getProfile, esc, msgHtml } from '../app.js';
@@ -8,8 +9,8 @@ const ALLE = 'Alle Studioalben';
 const root = document.getElementById('ranking');
 
 await initLayout({ requireLogin: true });
-const profile = await getProfile();
-if (!profile?.is_admin) { location.replace('index.html'); throw new Error('kein Admin'); }
+const profile = (await getProfile()) || {};
+let oeffentlich = false;
 
 // ---------- Songs aus der Titelliste lesen (wie beim Fan-Voting) ----------
 const KOPFZEILE = /^(cd|disc|disk|dvd|blu-?ray|bonus|bonustitel|bonustracks?|seite\s*[ab12])\s*[0-9]*\s*:?$/i;
@@ -30,7 +31,7 @@ const { data: releases, error } = await supabase.from('releases')
 const alben = (releases || []).filter(r => songsAus(r.trackliste).length);
 
 if (error || !alben.length) {
-  root.innerHTML = `<h1>Mein Ranking</h1>${msgHtml(error ? 'Die Diskografie konnte nicht geladen werden.' : 'Es gibt noch keine Alben mit Titelliste in der Diskografie.', 'warn')}`;
+  root.innerHTML = `<h1>Meine Top-Listen</h1>${msgHtml(error ? 'Die Diskografie konnte nicht geladen werden.' : 'Es gibt noch keine Alben mit Titelliste in der Diskografie.', 'warn')}`;
   throw new Error('keine Alben');
 }
 
@@ -57,13 +58,16 @@ let gewaehlt = null;   // angetipptes Teil: { song, von: 'pool' | Platzindex }
 root.innerHTML = `
   <header class="rk-kopf">
     <div>
-      <p class="eyebrow">Nur für dich sichtbar</p>
-      <h1>Mein Ranking</h1>
+      <p class="eyebrow" id="rk-sicht">Nur für dich sichtbar</p>
+      <h1>Meine Top-Listen</h1>
       <p class="meta">Zieh die Songs wie Puzzleteile auf deine Plätze – oder tippe einen Song an und dann den Platz. Teile auf einem Platz kannst du weiterschieben, tauschen oder mit × zurücklegen. Gespeichert wird automatisch.</p>
     </div>
-    <label class="rk-wahl">Album
-      <select id="rk-album">${optionen.map(o => `<option${o === album ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>
-    </label>
+    <div class="rk-wahl-box">
+      <label class="rk-wahl">Album
+        <select id="rk-album">${optionen.map(o => `<option${o === album ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>
+      </label>
+      <label class="check rk-oeffentlich"><input type="checkbox" id="rk-oeffentlich"> Auf meinem Profil zeigen</label>
+    </div>
   </header>
   <div class="rk-leiste">
     <span class="rk-status meta" id="rk-status" aria-live="polite"></span>
@@ -117,14 +121,28 @@ function zeichnen() {
 }
 
 // ---------- Laden & Speichern ----------
+const speichern = () => supabase.from('rankings')
+  .upsert({ album, songs: { plaetze, ...extra }, oeffentlich, updated_at: new Date().toISOString() }, { onConflict: 'user_id,album' });
+
+function sichtZeigen() {
+  document.getElementById('rk-oeffentlich').checked = oeffentlich;
+  document.getElementById('rk-sicht').textContent = oeffentlich ? 'Auf deinem Profil sichtbar für Mitglieder' : 'Nur für dich sichtbar';
+}
+document.getElementById('rk-oeffentlich').addEventListener('change', e => {
+  oeffentlich = e.target.checked;
+  sichtZeigen();
+  geaendertOhneNeuzeichnen();
+});
 async function laden() {
   status.textContent = 'Lädt …';
   gewaehlt = null;
   alleSongs = songsFuer(album);
-  const { data } = await supabase.from('admin_rankings').select('songs').eq('album', album).maybeSingle();
+  const { data } = await supabase.from('rankings').select('songs,oeffentlich').eq('album', album).maybeSingle();
+  oeffentlich = !!data?.oeffentlich;
+  sichtZeigen();
   const gespeichert = Array.isArray(data?.songs?.plaetze) ? data.songs.plaetze : [];
   anzahl = Math.min(TOP, alleSongs.length);
-  extra = { name: data?.songs?.name ?? profile.username ?? '', insta: data?.songs?.insta ?? '', text: data?.songs?.text ?? '', sterne: Number(data?.songs?.sterne) || 0 };
+  extra = { name: data?.songs?.name ?? profile.username ?? '', insta: data?.songs?.insta ?? profile.instagram ?? '', text: data?.songs?.text ?? '', sterne: Number(data?.songs?.sterne) || 0 };
   formFuellen();
   plaetze = Array.from({ length: anzahl }, (_, i) => {
     const s = gespeichert[i];
@@ -142,10 +160,9 @@ function geaendert() {
   status.textContent = 'Speichert …';
   clearTimeout(speicherTimer);
   speicherTimer = setTimeout(async () => {
-    const { error } = await supabase.from('admin_rankings')
-      .upsert({ album, songs: { plaetze, ...extra }, updated_at: new Date().toISOString() });
+    const { error } = await speichern();
     status.textContent = error
-      ? (/admin_rankings/.test(error.message || '') ? 'Bitte zuerst update-24 in Supabase ausführen.' : 'Speichern fehlgeschlagen – bitte nochmal versuchen.')
+      ? (/rankings/.test(error.message || '') ? 'Die Top-Listen werden gerade eingerichtet – bitte versuch es später nochmal.' : 'Speichern fehlgeschlagen – bitte nochmal versuchen.')
       : 'Gespeichert ✓';
   }, 600);
 }
@@ -296,8 +313,7 @@ let extraTimer;
 function speichernExtra() { clearTimeout(extraTimer); extraTimer = setTimeout(geaendertOhneNeuzeichnen, 500); vorschauPlanen(); }
 function geaendertOhneNeuzeichnen() {
   status.textContent = 'Speichert …';
-  supabase.from('admin_rankings').upsert({ album, songs: { plaetze, ...extra }, updated_at: new Date().toISOString() })
-    .then(({ error }) => { status.textContent = error ? 'Speichern fehlgeschlagen – bitte nochmal versuchen.' : 'Gespeichert ✓'; });
+  speichern().then(({ error }) => { status.textContent = error ? 'Speichern fehlgeschlagen – bitte nochmal versuchen.' : 'Gespeichert ✓'; });
 }
 
 let vorschauTimer;
