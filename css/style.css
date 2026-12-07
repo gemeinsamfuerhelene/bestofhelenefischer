@@ -1109,18 +1109,22 @@ html[data-theme] .ueber-sicherheit h2, .ueber-uns .ueber-sicherheit h2 { margin-
 /* Ranking als Bild */
 .rk-bild { margin: 0 0 3rem; }
 .rk-bild h2 { margin-top: 0; }
-.rk-bild-raster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 2rem; align-items: start; margin-top: 1.2rem; }
-.rk-bild-form { display: flex; flex-direction: column; gap: 1rem; }
-.rk-bild-form label { display: flex; flex-direction: column; gap: .35rem; font-weight: 600; font-size: .9rem; }
+.rk-bild-form { display: grid !important; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.6rem; margin-top: 1.2rem; }
+.rk-breit { grid-column: 1 / -1; }
+
+.rk-bild-form label { display: block; font-weight: 600; font-size: .9rem; }
+.rk-bild-form label input, .rk-bild-form label select, .rk-bild-form label textarea { display: block; width: 100%; margin-top: .4rem; }
+.rk-bild-form .rk-eigene input { margin: 0; }
 .rk-sterne-feld { border: 0; padding: 0; margin: 0; }
 .rk-sterne-feld legend { font-weight: 600; font-size: .9rem; margin-bottom: .35rem; }
 .rk-sterne { display: flex; gap: .3rem; }
 .rk-sterne button { font-size: 2rem; line-height: 1; background: none; border: 0; color: rgba(255, 255, 255, .25); cursor: pointer; padding: .1rem; }
 .rk-sterne button.an { color: #ffffff; }
 .rk-sterne button:hover { transform: scale(1.12); }
-.rk-vorschau { position: sticky; top: 5.5rem; }
-.rk-vorschau canvas { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); display: block; }
-@media (max-width: 760px) { .rk-bild-raster { grid-template-columns: 1fr; } .rk-vorschau { position: static; max-width: 340px; margin: 0 auto; } }
+.rk-vorschau { margin: 2.2rem auto 0; padding-top: 1.8rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.rk-vorschau-titel { margin: 0; font-size: .75rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+.rk-vorschau canvas { width: min(100%, 420px); height: auto; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); display: block; }
+@media (max-width: 760px) { .rk-bild-form { grid-template-columns: 1fr; } }
 
 /* Mitgliederprofile */
 .chat-name { all: unset; cursor: pointer; border-radius: 4px; }
@@ -1182,3 +1186,4 @@ button.chat-avatar { cursor: pointer; padding: 0; font-family: inherit; }
 .sich-liste { columns: 2; column-gap: 2rem; padding-left: 1.2rem; margin: 1rem 0; line-height: 1.7; }
 @media (max-width: 600px) { .sich-liste { columns: 1; } }
 html[data-theme] .sicherung h2 { margin-top: 0; }
+.rk-bild-form .rk-eigene { display: grid; gap: 0; font-size: 1rem; }

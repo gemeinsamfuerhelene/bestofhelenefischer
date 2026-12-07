@@ -89,26 +89,27 @@ root.innerHTML = `
   <section class="card rk-bild" aria-labelledby="rk-bild-titel">
     <h2 id="rk-bild-titel">Dein Ranking als Bild</h2>
     <p class="meta">Im „WIR“-Stil zum Teilen auf Instagram oder WhatsApp. Das Bild entsteht direkt hier – es wird nichts hochgeladen.</p>
-    <div class="rk-bild-raster">
-      <form class="form rk-bild-form" id="rk-form" onsubmit="return false">
-        <label>Name <input name="name" maxlength="40" autocomplete="off"></label>
-        <label>Instagram <span class="meta">(optional)</span> <input name="insta" maxlength="31" placeholder="@deinname" autocomplete="off"></label>
-        <fieldset class="rk-sterne-feld"><legend>Wie viele Sterne gibst du dem Album insgesamt?</legend>
-          <div class="rk-sterne" id="rk-sterne">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-stern="${n}" aria-label="${n} von 5 Sternen">★</button>`).join('')}</div>
-        </fieldset>
-        <label>Ein paar Worte dazu <span class="meta">(optional, max. 220 Zeichen)</span>
-          <textarea name="text" maxlength="220" rows="3" placeholder="z. B. Mir fiel die Entscheidung echt schwer – jeder Song erzählt seine eigene Geschichte …"></textarea></label>
-        <fieldset class="rk-farbe-feld"><legend>Farbe passend zum Album</legend>
-          <div class="rk-farben" id="rk-farben">
-            ${FARBEN.map(([n, f]) => `<button type="button" class="rk-farbe" data-farbe="${f}" style="--f:${f}" aria-label="${n}" title="${n}"></button>`).join('')}
-            <label class="rk-farbe rk-eigene" title="Eigene Farbe"><input type="color" id="rk-farbwahl" aria-label="Eigene Farbe wählen"><span aria-hidden="true">+</span></label>
-          </div>
-          <button class="link-knopf" type="button" id="rk-cover-farbe">Farbe aus dem Albumcover übernehmen</button>
-        </fieldset>
-        <label>Format <select name="format"><option value="story">Story (1080 × 1920)</option><option value="post">Beitrag (1080 × 1350)</option></select></label>
-        <button class="btn" type="button" id="rk-bild-los">Bild herunterladen</button>
-      </form>
-      <div class="rk-vorschau"><canvas id="rk-canvas" width="1080" height="1920" aria-label="Vorschau deines Ranking-Bildes"></canvas></div>
+    <form class="form rk-bild-form" id="rk-form" onsubmit="return false">
+      <label>Name <input name="name" maxlength="40" autocomplete="off"></label>
+      <label>Instagram <span class="meta">(optional)</span> <input name="insta" maxlength="31" placeholder="@deinname" autocomplete="off"></label>
+      <fieldset class="rk-sterne-feld"><legend>Wie viele Sterne gibst du dem Album insgesamt?</legend>
+        <div class="rk-sterne" id="rk-sterne">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-stern="${n}" aria-label="${n} von 5 Sternen">★</button>`).join('')}</div>
+      </fieldset>
+      <label>Format <select name="format"><option value="story">Story (1080 × 1920)</option><option value="post">Beitrag (1080 × 1350)</option></select></label>
+      <label class="rk-breit">Ein paar Worte dazu <span class="meta">(optional, max. 220 Zeichen)</span>
+        <textarea name="text" maxlength="220" rows="3" placeholder="z. B. Mir fiel die Entscheidung echt schwer – jeder Song erzählt seine eigene Geschichte …"></textarea></label>
+      <fieldset class="rk-farbe-feld rk-breit"><legend>Farbe passend zum Album</legend>
+        <div class="rk-farben" id="rk-farben">
+          ${FARBEN.map(([n, f]) => `<button type="button" class="rk-farbe" data-farbe="${f}" style="--f:${f}" aria-label="${n}" title="${n}"></button>`).join('')}
+          <label class="rk-farbe rk-eigene" title="Eigene Farbe"><input type="color" id="rk-farbwahl" aria-label="Eigene Farbe wählen"><span aria-hidden="true">+</span></label>
+        </div>
+        <button class="link-knopf" type="button" id="rk-cover-farbe">Farbe aus dem Albumcover übernehmen</button>
+      </fieldset>
+    </form>
+    <div class="rk-vorschau">
+      <p class="rk-vorschau-titel">Vorschau</p>
+      <canvas id="rk-canvas" width="1080" height="1920" aria-label="Vorschau deines Ranking-Bildes"></canvas>
+      <button class="btn" type="button" id="rk-bild-los">Bild herunterladen</button>
     </div>
   </section>`;
 
@@ -478,16 +479,45 @@ async function zeichneBild() {
   ctx.font = `600 ${story ? 28 : 24}px ${SANS}`;
   gesperrt(`MEINE TOP ${anzahl} AUS`, P, y, 8);
 
-  // Albumtitel in Schreibschrift
-  const titel = album === ALLE ? 'allen Studioalben' : `„${album.charAt(0) + album.slice(1).toLowerCase()}“`;
+  // Albumtitel in Schreibschrift – mit echten Schriftmaßen, damit nichts über den Rand ragt
+  const name = album === album.toUpperCase() ? album.charAt(0) + album.slice(1).toLowerCase() : album;
+  const titel = album === ALLE ? 'allen Studioalben' : `„${name}“`;
+  const breiteMax = W - 2 * P;
+  const masse = t => { const m = ctx.measureText(t); return { l: m.actualBoundingBoxLeft || 0, r: m.actualBoundingBoxRight || m.width, auf: m.actualBoundingBoxAscent || gr * .75, ab: m.actualBoundingBoxDescent || gr * .25 }; };
+  const passt = t => { const m = masse(t); return m.l + m.r <= breiteMax; };
   let gr = story ? 150 : 118;
-  ctx.font = `400 ${gr}px ${SCRIPT}`;
-  while (ctx.measureText(titel).width > W - 2 * P && gr > 50) { gr -= 4; ctx.font = `400 ${gr}px ${SCRIPT}`; }
-  y += gr * (story ? .95 : .9);
-  ctx.fillText(titel, P - 4, y);
+  const minGr = story ? 64 : 52;
+  const setze = g => { gr = g; ctx.font = `400 ${gr}px ${SCRIPT}`; };
+  setze(gr);
+  while (!passt(titel) && gr > minGr) setze(gr - 3);
+  let zeilen = [titel];
+  if (!passt(titel)) {
+    // Sehr lange Titel: auf zwei Zeilen verteilen (Umbruch beim Leerzeichen nahe der Mitte)
+    const worte = titel.split(' ');
+    let best = null;
+    for (let i = 1; i < worte.length; i++) {
+      const z = [worte.slice(0, i).join(' '), worte.slice(i).join(' ')];
+      const w = Math.max(...z.map(t => { const m = masse(t); return m.l + m.r; }));
+      if (!best || w < best.w) best = { z, w };
+    }
+    if (best) {
+      zeilen = best.z;
+      setze(story ? 120 : 96);
+      while (!zeilen.every(passt) && gr > 40) setze(gr - 3);
+      zeilen = zeilen.map(t => { while (!passt(t) && t.length > 4) t = t.slice(0, -2).trimEnd() + '…'; return t; });
+    } else {
+      while (!passt(zeilen[0]) && zeilen[0].length > 4) zeilen[0] = zeilen[0].slice(0, -2).trimEnd() + '…';
+    }
+  }
+  zeilen.forEach((t, i) => {
+    const m = masse(t);
+    y += (i ? gr * .12 : 18) + m.auf;                 // Abstand nach echter Höhe
+    ctx.fillText(t, P + m.l, y);                     // linke Schwünge nach innen schieben
+    y += m.ab;
+  });
 
   // Name · Instagram · Sterne
-  y += story ? 70 : 52;
+  y += story ? 52 : 40;
   // Wer hat gerankt: Name + Instagram gut sichtbar (Werbung für den eigenen Kanal)
   const maxW = W - 2 * P - (extra.sterne ? 300 : 0);
   let x = P;
@@ -533,14 +563,25 @@ async function zeichneBild() {
   const rest = plaetze.slice(3);
   if (rest.length) {
     y += story ? 22 : 12;
-    const spalteW = (W - 2 * P - 40) / 2, zeileH = story ? 60 : 41, proSpalte = Math.ceil(rest.length / 2);
-    ctx.font = `400 ${story ? 32 : 26}px ${SANS}`;
+    const spalten = rest.length <= 6 ? 1 : 2;      // wenige Songs: eine breite Spalte
+    const spalteW = (W - 2 * P - 40 * (spalten - 1)) / spalten, proSpalte = Math.ceil(rest.length / spalten);
+    // Zeilenhöhe an den freien Platz anpassen (kurze Alben wirken nicht leer, lange passen trotzdem)
+    const reserve = extra.text ? (story ? 230 : 130) : 40;
+    const frei = H - fussH - 40 - y - reserve;
+    const zeileH = Math.max(story ? 46 : 34, Math.min(story ? 80 : 54, frei / proSpalte));
+    // Schriftgröße so wählen, dass möglichst kein Titel gekürzt werden muss
+    if (!extra.text) y += Math.max(0, (frei - proSpalte * zeileH) / 4);   // Restplatz: Liste etwas mittiger setzen
+    let fs = Math.min(story ? 34 : 27, Math.round(zeileH * .55));
+    const minFs = story ? 28 : 23;
+    const laengster = rest.reduce((a, s) => (s && s.length > a.length ? s : a), '');
+    ctx.font = `400 ${fs}px ${SANS}`;
+    while (fs > minFs && ctx.measureText(laengster).width > spalteW - 64) { fs--; ctx.font = `400 ${fs}px ${SANS}`; }
     rest.forEach((s, k) => {
       const sp = Math.floor(k / proSpalte), zi = k % proSpalte;
-      const x = P + sp * (spalteW + 40), yy = y + zi * zeileH + zeileH * .7;
+      const x = P + sp * (spalteW + 40), yy = y + zi * zeileH + zeileH * .66;
       ctx.fillStyle = 'rgba(255,255,255,.95)';
-      ctx.font = `300 ${story ? 32 : 26}px ${SANS}`; ctx.textAlign = 'right'; ctx.fillText(String(k + 4), x + 44, yy); ctx.textAlign = 'left';
-      ctx.font = `400 ${story ? 32 : 26}px ${SANS}`;
+      ctx.font = `300 ${fs}px ${SANS}`; ctx.textAlign = 'right'; ctx.fillText(String(k + 4), x + 44, yy); ctx.textAlign = 'left';
+      ctx.font = `400 ${fs}px ${SANS}`;
       ctx.fillStyle = s ? '#ffffff' : 'rgba(255,255,255,.45)';
       ctx.fillText(kuerzen(s || '—', spalteW - 64), x + 62, yy);
       ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(x, y + (zi + 1) * zeileH - 1, spalteW, 1);
