@@ -284,6 +284,7 @@ const MENUE = [
   ['Magazin', [
     ['news.html', 'News', 'Neuigkeiten rund um Helene'],
     ['hinter-den-zeilen.html', 'Hinter den Zeilen', 'Songwriter erzählen'],
+    ['ueber-uns.html', 'Über uns', 'Wer hinter der Fanwelt steckt'],
   ]],
 ];
 
@@ -307,7 +308,7 @@ export async function initLayout({ requireLogin = false } = {}) {
   if (user) {
     const gruppen = [...MENUE, ['Mein Bereich', [
       ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],
-      ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
+      ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik'], ['ranking.html', 'Mein Ranking', 'Deine persönliche Top 20']] : []),
       ['#abmelden', 'Abmelden', 'Bis bald!'],
     ]]];
     const hier = gruppen.findIndex(([, l]) => l.some(([h]) => h === page));
@@ -359,7 +360,7 @@ export async function initLayout({ requireLogin = false } = {}) {
         <nav class="main-nav"><a href="index.html"${aktuell('index.html')}>Start</a>
           <a href="news.html"${aktuell('news.html')}>News</a>
           <a href="voting.html"${aktuell('voting.html')}>Fan-Voting</a>
-          <a href="index.html#mitglied">Mitglied werden</a>
+          <a href="ueber-uns.html"${aktuell('ueber-uns.html')}>Über uns</a>
           <span class="nav-auth"><a href="login.html"${aktuell('login.html')}>Anmelden</a>
           <a class="btn btn-small" href="login.html#registrieren">Registrieren</a></span></nav>
       </div>`;

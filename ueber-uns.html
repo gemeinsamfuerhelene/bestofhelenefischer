@@ -10,7 +10,12 @@
   <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/einheitlich.css">
   <script src="js/theme.js"></script>
-  <script type="module">import { initLayout } from "./js/app.js"; initLayout();</script>
+  <script type="module">
+    import { initLayout } from "./js/app.js";
+    const { user } = await initLayout();
+    // Gäste: Anfang lesbar, der Rest verschwommen mit Einladung zur Anmeldung
+    if (!user) document.querySelector('.ueber-uns')?.classList.add('ueber-gast');
+  </script>
 </head>
 <body>
 <main class="container">
@@ -23,6 +28,8 @@
 
   <p>Meine Geschichte mit Helenes Musik begann nicht allein. Auf Konzerten habe ich vor vielen Jahren Ruth kennengelernt. Zwischen uns lagen gut 30 Jahre, und trotzdem haben wir uns vom ersten Moment an verstanden. Aus ihr wurde meine beste Freundin, fast eine Oma für mich. Wir haben jeden Abend telefoniert, sind zusammen verreist und haben unzählige Konzerte gemeinsam erlebt.</p>
 
+  <div class="ueber-rest-wrap">
+  <div class="ueber-rest">
   <p>Vor zehn Jahren haben wir zusammen unsere erste Fanseite gegründet. Dabei haben wir aber auch gelernt, dass man im Internet gut auf sich achten muss. Manche dachten, wir hätten exklusive Infos über Helene, und das wurde irgendwann zu viel. Dabei waren wir nur zwei Fans, die die Musik lieben und anderen Fans etwas Schönes bieten wollten.</p>
 
   <p>Als Ruth gestorben ist, habe ich versucht, für uns beide weiterzumachen. Dann wurde unsere Seite gehackt, und es folgte eine schwere Zeit. Ich habe mir eine Pause genommen, und die habe ich gebraucht.</p>
@@ -42,6 +49,15 @@
 
   <p>Danke, dass ihr da seid und die Fanwelt so lebendig macht. ❤️</p>
   <p class="ueber-gruss klein">Euer Mike</p>
+  </div>
+  <aside class="card ueber-schloss">
+    <p class="eyebrow">Nur für Mitglieder</p>
+    <h2>Lies weiter</h2>
+    <p>Die ganze Geschichte – und alles rund um die Fanwelt – gibt es für registrierte Mitglieder.</p>
+    <div class="actions"><a class="btn" href="login.html#registrieren">Kostenlos registrieren</a><a class="btn btn-ghost" href="login.html">Anmelden</a></div>
+    <p class="meta">Kostenlos · in 1 Minute · keine Werbung · deine Daten bleiben bei uns</p>
+  </aside>
+  </div>
 </article>
 </main>
 </body>
