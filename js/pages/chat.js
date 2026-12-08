@@ -142,11 +142,50 @@ function hoeheAnpassen() {
   zaehler.textContent = `${feld.value.length}/500`;
 }
 feld.addEventListener('input', hoeheAnpassen);
+
+// ---------- Smileys ----------
+const SMILEYS = [
+  ['Herzen', '❤️ 🧡 💛 💚 💙 💜 🤍 🖤 💕 💖 💗 💓 💞 💘 💝 ❣️ 💌 🫶 😍 🥰 😘'],
+  ['Gesichter', '😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😌 😋 😜 🤪 😎 🤩 🥳 🤗 🤭 😏 😮 😲 🥹 🥺 😢 😭 😤 😱 😴 🤔 🙄 😬 😳'],
+  ['Musik & Party', '🎶 🎵 🎤 🎧 🎸 🎹 🥁 💃 🕺 🎉 🎊 🥂 🍾 🎆 🎇 ✨ 🌟 ⭐ 💫 🔥 🌈 🎁 🎄 ❄️ ☃️'],
+  ['Gesten', '👏 🙌 👍 👌 ✌️ 🤞 🫰 🙏 💪 👋 🤝 ✋ 👀 💯 ✅'],
+  ['Natur & mehr', '🌹 🌸 🌺 🌻 🌷 💐 🦋 🌙 ☀️ 🌊 🏟️ 🎟️ 📸 💍 👑 🍀 🇩🇪 🇦🇹 🇨🇭 🇳🇱'],
+];
+const smileyKnopf = document.getElementById('smiley');
+const smileyBox = document.getElementById('smileys');
+let zuletzt = [];
+try { zuletzt = JSON.parse(localStorage.getItem('chat-smileys') || '[]').slice(0, 12); } catch {}
+function smileysZeigen() {
+  const gruppen = (zuletzt.length ? [['Zuletzt benutzt', zuletzt.join(' ')]] : []).concat(SMILEYS);
+  smileyBox.innerHTML = gruppen.map(([t, l]) => `<p class="chat-smileys-titel">${t}</p>
+    <div class="chat-smileys-reihe">${l.split(' ').map(e => `<button type="button" data-smiley="${e}" aria-label="${e} einfügen">${e}</button>`).join('')}</div>`).join('');
+}
+function smileysAuf(auf) {
+  smileyBox.hidden = !auf;
+  smileyKnopf.setAttribute('aria-expanded', String(auf));
+  if (auf) { smileysZeigen(); smileyBox.scrollTop = 0; if (!matchMedia('(pointer: coarse)').matches) smileyBox.querySelector('button')?.focus({ preventScroll: true }); }
+}
+smileyKnopf.addEventListener('click', () => smileysAuf(smileyBox.hidden));
+smileyBox.addEventListener('click', e => {
+  const b = e.target.closest('[data-smiley]'); if (!b) return;
+  const s = b.dataset.smiley;
+  if (feld.value.length + s.length > 500) return;
+  const a = feld.selectionStart ?? feld.value.length, z = feld.selectionEnd ?? a;
+  feld.value = feld.value.slice(0, a) + s + feld.value.slice(z);
+  feld.selectionStart = feld.selectionEnd = a + s.length;
+  zuletzt = [s, ...zuletzt.filter(x => x !== s)].slice(0, 12);
+  try { localStorage.setItem('chat-smileys', JSON.stringify(zuletzt)); } catch {}
+  hoeheAnpassen();
+  if (!matchMedia('(pointer: coarse)').matches) feld.focus();   // am Handy bleibt die Tastatur zu
+});
+document.addEventListener('click', e => { if (!smileyBox.hidden && !e.target.closest('#smileys, #smiley')) smileysAuf(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !smileyBox.hidden) { smileysAuf(false); smileyKnopf.focus(); } });
 feld.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
 });
 form.addEventListener('submit', async e => {
   e.preventDefault();
+  smileysAuf(false);
   const text = feld.value.trim();
   if (!text || Date.now() < sperreBis) return;
   sendenBtn.disabled = true;

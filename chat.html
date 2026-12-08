@@ -32,12 +32,14 @@
   <div class="chat-verlauf" id="verlauf" role="log" aria-live="polite" aria-relevant="additions"></div>
   <button class="btn btn-small chat-neu" id="neu" type="button" hidden>Neue Nachrichten ↓</button>
   <form class="chat-eingabe" id="eingabe">
+    <button class="chat-smiley" id="smiley" type="button" aria-label="Smiley einfügen" aria-expanded="false" aria-controls="smileys" title="Smileys">😊</button>
+    <div class="chat-smileys" id="smileys" role="dialog" aria-label="Smileys" hidden></div>
     <label for="nachricht" class="sr">Deine Nachricht</label>
     <textarea id="nachricht" rows="1" maxlength="500" placeholder="Schreib eine Nachricht …" required></textarea>
     <span class="chat-zaehler" id="zaehler">0/500</span>
     <button class="btn" type="submit">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
-      Senden</button>
+      <span class="chat-senden-wort">Senden</span></button>
   </form>
   <p class="chat-hinweis meta"><strong>Chat-Regeln:</strong> Rassistische, diskriminierende, homophobe oder beleidigende Nachrichten werden automatisch blockiert bzw. vom Team gelöscht. Siehst du eine unpassende Nachricht, tippe auf das Fähnchen, um sie dem Team zu melden. Damit niemand spammt, kann jeder nur <strong>eine Nachricht alle 15 Sekunden</strong> schicken. · Enter = senden, Shift + Enter = neue Zeile</p>
   <div class="msg" id="chat-msg" aria-live="polite"></div>
