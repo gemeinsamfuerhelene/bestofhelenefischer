@@ -1255,3 +1255,11 @@ html[data-theme] .fp-aktionen h2 { margin-top: 0; }
 .mb-status { display: block; margin-top: .6rem; min-height: 1.2em; }
 @media (max-width: 860px) { .mb-raster { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .mb-band { font-size: .68rem; letter-spacing: .08em; padding: .35rem .8rem; } }
+
+/* Top-Listen: Hauptautor/in des Platz-1-Songs */
+.rk-autor { border: 1px solid var(--border); border-radius: 12px; padding: .8rem 1rem 1rem; }
+.rk-autor legend { font-weight: 600; padding: 0 .3rem; }
+.rk-autor .meta { margin: 0 0 .6rem; }
+.rk-autor-felder { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+@media (max-width: 560px) { .rk-autor-felder { grid-template-columns: 1fr; } }
+.rk-tipp { margin: .8rem 0 0; padding: .7rem .9rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: .92rem; }

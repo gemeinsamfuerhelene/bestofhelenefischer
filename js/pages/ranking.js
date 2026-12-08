@@ -30,6 +30,17 @@ const { data: releases, error } = await supabase.from('releases')
   .not('trackliste', 'is', null).order('erscheinungsdatum', { ascending: false });
 const alben = (releases || []).filter(r => songsAus(r.trackliste).length);
 
+// Hauptautoren der Songs (update-34) – Vorschlag für den Platz-1-Song
+const AUTOREN = new Map();
+{
+  const { data } = await supabase.from('song_autoren').select('autor,instagram,songs').order('id');
+  for (const a of data || []) for (const s of String(a.songs || '').split('\n').map(x => x.trim().toLowerCase()).filter(Boolean))
+    if (!AUTOREN.has(s)) AUTOREN.set(s, { autor: a.autor, insta: a.instagram ? '@' + a.instagram.replace(/^@/, '') : '' });
+}
+const autorVorschlag = () => (plaetze[0] && AUTOREN.get(plaetze[0].toLowerCase())) || null;
+const eigenerAutor = () => !!extra.autor && !!plaetze[0] && extra.autor_fuer === plaetze[0];
+const autorJetzt = () => eigenerAutor() ? { autor: extra.autor, insta: extra.autor_insta } : (autorVorschlag() || { autor: '', insta: '' });
+
 if (error || !alben.length) {
   root.innerHTML = `<h1>Meine Top-Listen</h1>${msgHtml(error ? 'Die Diskografie konnte nicht geladen werden.' : 'Es gibt noch keine Alben mit Titelliste in der Diskografie.', 'warn')}`;
   throw new Error('keine Alben');
@@ -57,7 +68,7 @@ let album = optionen.includes(startAlbum) ? startAlbum : optionen[0];
 let alleSongs = [];
 let anzahl = TOP;           // Plätze = Anzahl Songs, höchstens 20
 let plaetze = Array(TOP).fill(null);
-let extra = { name: '', insta: '', text: '', sterne: 0, farbe: '' };
+let extra = { name: '', insta: '', text: '', sterne: 0, farbe: '', autor: '', autor_insta: '', autor_fuer: '' };
 let gewaehlt = null;   // angetipptes Teil: { song, von: 'pool' | Platzindex }
 
 root.innerHTML = `
@@ -95,6 +106,13 @@ root.innerHTML = `
       <fieldset class="rk-sterne-feld"><legend>Wie viele Sterne gibst du dem Album insgesamt?</legend>
         <div class="rk-sterne" id="rk-sterne">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-stern="${n}" aria-label="${n} von 5 Sternen">★</button>`).join('')}</div>
       </fieldset>
+      <fieldset class="rk-autor rk-breit"><legend>✍️ Hauptautor/in deines Platz-1-Songs</legend>
+        <p class="meta" id="rk-autor-info">Leg zuerst einen Song auf Platz 1.</p>
+        <div class="rk-autor-felder">
+          <label>Name <input name="autor" maxlength="60" autocomplete="off"></label>
+          <label>Instagram <input name="autor_insta" maxlength="31" placeholder="@name" autocomplete="off"></label>
+        </div>
+      </fieldset>
       <label>Format <select name="format"><option value="story">Story (1080 × 1920)</option><option value="post">Beitrag (1080 × 1350)</option></select></label>
       <label class="rk-breit">Ein paar Worte dazu <span class="meta">(optional, max. 220 Zeichen)</span>
         <textarea name="text" maxlength="220" rows="3" placeholder="z. B. Mir fiel die Entscheidung echt schwer – jeder Song erzählt seine eigene Geschichte …"></textarea></label>
@@ -110,6 +128,8 @@ root.innerHTML = `
       <p class="rk-vorschau-titel">Vorschau <span class="meta">– zum Vergrößern antippen</span></p>
       <canvas id="rk-canvas" width="1080" height="1920" aria-label="Vorschau deines Ranking-Bildes"></canvas>
       <button class="btn" type="button" id="rk-bild-los">Bild herunterladen</button>
+      <p class="rk-tipp" id="rk-tipp" hidden></p>
+      <button class="btn btn-ghost btn-sm" type="button" id="rk-text-kopieren">Text zum Posten kopieren</button>
     </div>
   </section>`;
 
@@ -131,6 +151,7 @@ function zeichnen() {
   pool.innerHTML = frei.length ? frei.map(s => teil(s, 'pool')).join('') : '<p class="meta rk-pool-leer">Alle Songs sind verteilt 🎉</p>';
   document.getElementById('rk-zahl').textContent = `${plaetze.filter(Boolean).length} von ${anzahl} Plätzen vergeben`;
   document.querySelector('.rk-feld').classList.toggle('rk-wahl-aktiv', !!gewaehlt);
+  if (typeof autorZeigen === 'function' && document.getElementById('rk-autor-info')) autorZeigen();
 }
 
 // ---------- Laden & Speichern ----------
@@ -155,7 +176,7 @@ async function laden() {
   sichtZeigen();
   const gespeichert = Array.isArray(data?.songs?.plaetze) ? data.songs.plaetze : [];
   anzahl = Math.min(TOP, alleSongs.length);
-  extra = { name: data?.songs?.name ?? profile.username ?? '', insta: data?.songs?.insta ?? profile.instagram ?? '', text: data?.songs?.text ?? '', sterne: Number(data?.songs?.sterne) || 0, farbe: data?.songs?.farbe || '' };
+  extra = { name: data?.songs?.name ?? profile.username ?? '', insta: data?.songs?.insta ?? profile.instagram ?? '', text: data?.songs?.text ?? '', sterne: Number(data?.songs?.sterne) || 0, farbe: data?.songs?.farbe || '', autor: data?.songs?.autor ?? '', autor_insta: data?.songs?.autor_insta ?? '', autor_fuer: data?.songs?.autor_fuer ?? '' };
   formFuellen();
   plaetze = Array.from({ length: anzahl }, (_, i) => {
     const s = gespeichert[i];
@@ -312,6 +333,7 @@ const ROT = '#a3101a';
 
 function formFuellen() {
   form.name.value = extra.name; form.insta.value = extra.insta; form.text.value = extra.text;
+  autorZeigen();
   sterneZeigen();
   farbeZeigen();
   if (!extra.farbe) coverFarbe(false);
@@ -401,6 +423,13 @@ document.getElementById('rk-sterne').addEventListener('click', e => {
 form.addEventListener('input', e => {
   if (e.target.name === 'format') return vorschauPlanen();
   extra.name = form.name.value.trim(); extra.insta = form.insta.value.trim().replace(/^@?/, form.insta.value.trim() ? '@' : ''); extra.text = form.text.value.trim();
+  if (e.target.name === 'autor' || e.target.name === 'autor_insta') {
+    extra.autor = form.autor.value.trim();
+    extra.autor_insta = form.autor_insta.value.trim().replace(/^@?/, form.autor_insta.value.trim() ? '@' : '');
+    extra.autor_fuer = plaetze[0] || '';
+    if (!extra.autor) extra.autor_insta = '';
+    autorZeigen(false);
+  }
   speichernExtra();
 });
 form.format.addEventListener('change', vorschauPlanen);
@@ -411,6 +440,39 @@ function geaendertOhneNeuzeichnen() {
   status.textContent = 'Speichert …';
   speichern().then(({ error }) => { status.textContent = error ? 'Speichern fehlgeschlagen – bitte nochmal versuchen.' : 'Gespeichert ✓'; });
 }
+
+// Autor-Felder: eigener Eintrag hat Vorrang, sonst Vorschlag aus „Song-Autoren“
+function autorZeigen(felder = true) {
+  const v = autorVorschlag(), a = autorJetzt();
+  if (felder) { form.autor.value = eigenerAutor() ? extra.autor : ''; form.autor_insta.value = eigenerAutor() ? extra.autor_insta : ''; }
+  form.autor.placeholder = v ? v.autor : 'z. B. Name der Songwriterin';
+  form.autor_insta.placeholder = v?.insta || '@name';
+  const info = document.getElementById('rk-autor-info');
+  info.textContent = !plaetze[0] ? 'Leg zuerst einen Song auf Platz 1.'
+    : eigenerAutor() ? `Dein Eintrag für „${plaetze[0]}“ – erscheint auf deinem Bild.`
+    : v ? `Vorschlag für „${plaetze[0]}“: ${v.autor}${v.insta ? ' ' + v.insta : ''} – steht schon auf deinem Bild. Du kannst ihn überschreiben.`
+    : `Wer hat „${plaetze[0]}“ geschrieben? Trag den Namen und das Instagram ein – dann steht er auf deinem Bild.`;
+  const tipp = document.getElementById('rk-tipp');
+  tipp.hidden = !a.insta;
+  tipp.innerHTML = a.insta ? `💡 Markiere beim Posten auch <strong>${esc(a.insta)}</strong> – so sieht ${esc(a.autor || 'der Autor')}, wie sehr ihr den Song liebt! Am einfachsten: „Text zum Posten kopieren“ – da sind alle Markierungen schon drin. 🤍` : '';
+}
+
+// Fertiger Beitragstext mit Markierungen – einfach bei Instagram einfügen
+function postText() {
+  const a = autorJetzt(), titel = album === ALLE ? 'allen Studioalben' : `„${album}“`;
+  const zeilen = [`Meine Top ${anzahl} aus ${titel} 🎶❤️`];
+  if (plaetze[0]) zeilen.push('', `🥇 Platz 1: ${plaetze[0]}`);
+  if (plaetze[0] && a.autor) zeilen.push(`✍️ Geschrieben von ${a.autor}${a.insta ? ' ' + a.insta : ''} – danke für diesen Song!`);
+  if (extra.text) zeilen.push('', `„${extra.text}“`);
+  zeilen.push('', 'Puzzle deine eigene Top-Liste auf helene-fanwelt.de 🧩', '@helene_fischer_fanwelt', '', '#HeleneFischer #Fanwelt #TopListe');
+  return zeilen.join('\n');
+}
+document.getElementById('rk-text-kopieren').addEventListener('click', async e => {
+  const knopf = e.currentTarget, alt = 'Text zum Posten kopieren';
+  try { await navigator.clipboard.writeText(postText()); knopf.textContent = 'Kopiert ✓ – jetzt bei Instagram einfügen'; }
+  catch { prompt('Text zum Kopieren:', postText()); }
+  setTimeout(() => { knopf.textContent = alt; }, 3000);
+});
 
 let vorschauTimer;
 function vorschauPlanen() { clearTimeout(vorschauTimer); vorschauTimer = setTimeout(zeichneBild, 120); }
@@ -557,6 +619,21 @@ async function zeichneBild() {
     ctx.font = `600 ${story ? 40 : 32}px ${SANS}`;
     ctx.fillText(kuerzen(plaetze[i] || '—', W - 2 * P - 170), P + 146, y + reihenH * .64);
     y += reihenH + luecke;
+  }
+
+  // Hauptautor/in des Platz-1-Songs (zum Markieren auf Instagram)
+  const au = autorJetzt();
+  if (plaetze[0] && au.autor) {
+    y += story ? 6 : 2;
+    const fsA = story ? 28 : 23;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `400 ${fsA}px ${SANS}`;
+    const vor = '✍ Platz 1 geschrieben von ';
+    let ax = P; ctx.fillText(vor, ax, y + fsA); ax += ctx.measureText(vor).width;
+    ctx.font = `700 ${fsA}px ${SANS}`;
+    const rest2 = au.insta ? `${au.autor} · ${au.insta}` : au.autor;
+    ctx.fillText(kuerzen(rest2, W - P - ax), ax, y + fsA);
+    y += fsA + (story ? 26 : 16);
   }
 
   // Plätze 4 bis Ende, zwei Spalten

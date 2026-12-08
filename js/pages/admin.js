@@ -116,6 +116,15 @@ const TABLES = {
     ],
     row: r => `<strong>${esc(r.name)}</strong> <span class="meta">${esc(r.songs || '')}</span> ${r.veroeffentlicht ? '' : '<span class="badge-off">Entwurf</span>'}`,
   },
+  song_autoren: {
+    label: 'Song-Autoren', order: 'autor', desc: false,
+    fields: [
+      { n: 'autor', l: 'Hauptautor/in', req: 1, hint: 'z. B. Kristina Bach' },
+      { n: 'instagram', l: 'Instagram', hint: 'z. B. @name – nur öffentliche Profile' },
+      { n: 'songs', l: 'Songs', t: 'textarea', req: 1, hint: 'ein Song pro Zeile, genau wie in der Titelliste – die Top-Listen schlagen diesen Autor beim Platz-1-Song automatisch vor' },
+    ],
+    row: r => `<strong>${esc(r.autor)}</strong> ${r.instagram ? `<span class="meta">${esc(r.instagram)}</span>` : ''} <span class="meta">· ${String(r.songs || '').split('\n').filter(s => s.trim()).length} Songs</span>`,
+  },
   einladungen: { label: 'Fragebogen-Links', custom: true, zeigen: body => einladungenZeigen(body) },
   voting: { label: 'Voting', custom: true, zeigen: body => votingZeigen(body) },
   sicherung: { label: 'Datensicherung', custom: true, zeigen: body => sicherungZeigen(body) },
