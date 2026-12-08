@@ -51,7 +51,7 @@ const STANDARD_FARBE = '#b5121b';
 // ---------- Oberfläche ----------
 // 20 leere Plätze + alle Songs als „Puzzleteile“. Teile per Ziehen (Maus/Finger)
 // auf einen Platz legen – oder antippen und dann den Platz antippen.
-const startAlbum = (() => { try { return localStorage.getItem('ranking-album'); } catch { return null; } })();
+const startAlbum = new URLSearchParams(location.search).get('album') || (() => { try { return localStorage.getItem('ranking-album'); } catch { return null; } })();
 const optionen = [...alben.map(a => a.titel), ...(alben.some(a => a.typ === 'Standard-Album') ? [ALLE] : [])];
 let album = optionen.includes(startAlbum) ? startAlbum : optionen[0];
 let alleSongs = [];

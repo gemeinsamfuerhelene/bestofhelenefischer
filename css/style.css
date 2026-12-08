@@ -1225,3 +1225,33 @@ html[data-theme] .fp-aktionen h2 { margin-top: 0; }
 .mi-frage .btn-ghost { color: #ffffff; border-color: rgba(255, 255, 255, .7); }
 .mi-frage .meta { color: rgba(255, 255, 255, .8); margin: 0; font-size: .82rem; }
 .mi-check { margin: .4rem 0 1rem; }
+
+/* ===== Mein Bereich (Übersicht) ===== */
+.mb-kopf { margin-bottom: 1.6rem; }
+.mb-kopf h1 { margin: .2rem 0 .4rem; }
+.mb-kopf .meta { margin: 0; }
+.mb-band { display: inline-block; margin: .8rem 0 0; padding: .35rem 1rem; border-radius: 999px; background: #fff; color: #a3101a; font-weight: 700; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.mb-raster { display: grid; gap: 1.2rem; grid-template-columns: repeat(3, 1fr); margin-bottom: 2.5rem; }
+.mb-karte { padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: .2rem; }
+.mb-karte > .btn { align-self: flex-start; margin-top: auto; }
+.mb-karte p { margin: 0 0 .8rem; }
+.mb-breit { grid-column: 1 / -1; }
+.mb-zahl { font-size: 1.15rem; }
+.mb-zahl strong { font-size: 1.6rem; }
+.mb-listen { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.mb-liste { border: 1px solid var(--border); border-radius: 12px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .3rem; background: var(--surface-2); }
+.mb-liste-titel { font-weight: 700; color: var(--text); text-decoration: none; }
+.mb-liste-titel:hover { color: var(--highlight); }
+.mb-liste .meta { font-size: .85rem; }
+.mb-haken { display: flex; align-items: center; gap: .5rem; font-size: .9rem; cursor: pointer; margin-top: .2rem; }
+.mb-haken input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+.mb-offen-titel { font-weight: 600; margin-bottom: .4rem !important; }
+.mb-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.mb-chip, html[data-theme] .mb-chips a.mb-chip { padding: .35rem .85rem; border-radius: 10px; background: #fff; color: #a3101a !important; font-weight: 500; text-decoration: none; font-size: .9rem; }
+.mb-chip:hover { box-shadow: 0 0 0 2px var(--accent); }
+.mb-ok { font-weight: 700; color: #4ade80; }
+.mb-top3 { margin: 0 0 .6rem; padding-left: 1.3rem; }
+.mb-top3 li { margin: .15rem 0; }
+.mb-status { display: block; margin-top: .6rem; min-height: 1.2em; }
+@media (max-width: 860px) { .mb-raster { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .mb-band { font-size: .68rem; letter-spacing: .08em; padding: .35rem .8rem; } }

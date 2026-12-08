@@ -311,6 +311,7 @@ export async function initLayout({ requireLogin = false } = {}) {
 
   if (user) {
     const gruppen = [...MENUE, ['Mein Bereich', [
+      ['mein-bereich.html', 'Übersicht', 'Alles Persönliche auf einen Blick'],
       ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],
       ['fanpass.html', 'Mein Fanpass', 'Zum Ausdrucken & Teilen'],
       ['ranking.html', 'Meine Top-Listen', 'Deine Lieblingssongs puzzeln'],
