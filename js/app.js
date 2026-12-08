@@ -138,7 +138,7 @@ const NEWS_THEMEN = [
     icon: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3M8 21h8"/>' },
   { key: 'live',    label: 'Live',           re: /konzert|tour|ticket|stadion|arena|bühne|live/i,
     icon: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/>' },
-  { key: 'fanwelt', label: 'Neu in der Fanwelt', re: /fanwelt|fan-chat|chat|funktion|neu auf der seite|gästebuch|profil/i,
+  { key: 'fanwelt', label: 'Neu in der Fanwelt', re: /fanwelt|fanpass|top-liste|ranking|mein bereich|fan-chat|chat|funktion|neu auf der seite|gästebuch|profil/i,
     icon: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>' },
 ];
 const NEWS_STANDARD = { key: 'news', label: 'News', icon: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>' };
