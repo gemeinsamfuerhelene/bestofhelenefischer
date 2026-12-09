@@ -17,8 +17,9 @@ const LAENDER = {
         text: 'Gold-/Platin-Datenbank des Bundesverbands Musikindustrie', seite: 'musikindustrie.de' },
   AT: { name: 'Österreich', flagge: '<svg viewBox="0 0 3 2" width="21" height="14" aria-hidden="true"><rect width="3" height="2" fill="#ED2939"/><rect y=".667" width="3" height=".667" fill="#fff"/></svg>', kurz: 'IFPI', link: 'https://www.ifpi.at',
         text: 'Gold- & Platin-Übersicht der IFPI Austria', seite: 'ifpi.at' },
-  CH: { name: 'Schweiz', flagge: '<svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><rect width="32" height="32" fill="#D52B1E"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/></svg>', kurz: 'IFPI', link: 'https://www.ifpi.ch',
-        text: 'Edelmetall-Übersicht der IFPI Schweiz', seite: 'ifpi.ch' },
+  CH: { name: 'Schweiz', flagge: '<svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><rect width="32" height="32" fill="#D52B1E"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/></svg>', kurz: 'Hitparade', link: 'https://hitparade.ch/artist/Helene_Fischer',
+        text: 'Edelmetall-Übersicht der offiziellen Schweizer Hitparade', seite: 'hitparade.ch',
+        wo: 'in der offiziellen Schweizer Hitparade (dort veröffentlicht IFPI Schweiz die Auszeichnungen)' },
 };
 let land = (location.hash.slice(1).toUpperCase() in LAENDER) ? location.hash.slice(1).toUpperCase() : 'DE';
 
@@ -81,7 +82,7 @@ function anzeigen() {
     `<div class="stat stat-platte"><img src="img/platte-${c}.png" alt="" width="64" height="64"><div><div class="zahl">${zahl(l)}<sup>*</sup></div><div class="label">${l}-Produkte</div></div></div>`).join('')
     + `<div class="stat"><div class="zahl">${daten.length}<sup>*</sup></div><div class="label">ausgezeichnete Veröffentlichungen</div></div>`;
   const l = LAENDER[land];
-  $('stats-hinweis').innerHTML = `* Die Zahlen beziehen sich nur auf die hier gelisteten Veröffentlichungen und zeigen je Produkt die aktuellste Stufe – nicht alle Verleihungen. Sie sind daher nur ein Anhaltspunkt. Die genaue Anzahl aller Auszeichnungen erfährst du beim zuständigen Verband: <a href="${l.link}" target="_blank" rel="noopener">${l.seite}</a>.`;
+  $('stats-hinweis').innerHTML = `* Die Zahlen beziehen sich nur auf die hier gelisteten Veröffentlichungen und zeigen je Produkt die aktuellste Stufe – nicht alle Verleihungen. Sie sind daher nur ein Anhaltspunkt. Die genaue Anzahl aller Auszeichnungen erfährst du ${l.wo || 'beim zuständigen Verband'}: <a href="${l.link}" target="_blank" rel="noopener">${l.seite}</a>.`;
 
   $('tabelle').innerHTML = rows.length ? `<div class="table-wrap"><table class="gp-tabelle">
     <thead><tr><th>Titel</th><th>Jahr</th><th>Format</th><th>Auszeichnung</th><th>Firma</th><th>Label</th><th>Quelle</th></tr></thead>
