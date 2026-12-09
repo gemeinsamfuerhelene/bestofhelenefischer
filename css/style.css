@@ -1344,3 +1344,5 @@ html[data-theme] .erfolge-tabs a[aria-current="page"], .erfolge-tabs a[aria-curr
 .gp-laender button[aria-current="true"] { background: rgba(255, 255, 255, .12); border-color: #fff; }
 .gp-flagge { display: inline-flex; } .gp-flagge svg { border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
 .gp-zahl { font-size: .78rem; background: #fff; color: #a3101a; border-radius: 999px; padding: .05rem .5rem; font-weight: 700; }
+.gp-stats-hinweis { margin: -.4rem 0 1.2rem; font-size: .85rem; max-width: 900px; }
+.stat .zahl sup { font-size: .45em; opacity: .7; margin-left: .1em; vertical-align: super; }

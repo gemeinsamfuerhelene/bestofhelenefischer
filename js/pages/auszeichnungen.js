@@ -78,8 +78,10 @@ function anzeigen() {
 
   const zahl = s => daten.filter(a => a.stufe === s).length;
   $('stats').innerHTML = [['Diamant', 'diamant'], ['Platin', 'platin'], ['Gold', 'gold']].map(([l, c]) =>
-    `<div class="stat stat-platte"><img src="img/platte-${c}.png" alt="" width="64" height="64"><div><div class="zahl">${zahl(l)}</div><div class="label">${l}-Produkte</div></div></div>`).join('')
-    + `<div class="stat"><div class="zahl">${daten.length}</div><div class="label">ausgezeichnete Veröffentlichungen</div></div>`;
+    `<div class="stat stat-platte"><img src="img/platte-${c}.png" alt="" width="64" height="64"><div><div class="zahl">${zahl(l)}<sup>*</sup></div><div class="label">${l}-Produkte</div></div></div>`).join('')
+    + `<div class="stat"><div class="zahl">${daten.length}<sup>*</sup></div><div class="label">ausgezeichnete Veröffentlichungen</div></div>`;
+  const l = LAENDER[land];
+  $('stats-hinweis').innerHTML = `* Die Zahlen beziehen sich nur auf die hier gelisteten Veröffentlichungen und zeigen je Produkt die aktuellste Stufe – nicht alle Verleihungen. Sie sind daher nur ein Anhaltspunkt. Die genaue Anzahl aller Auszeichnungen erfährst du beim zuständigen Verband: <a href="${l.link}" target="_blank" rel="noopener">${l.seite}</a>.`;
 
   $('tabelle').innerHTML = rows.length ? `<div class="table-wrap"><table class="gp-tabelle">
     <thead><tr><th>Titel</th><th>Jahr</th><th>Format</th><th>Auszeichnung</th><th>Firma</th><th>Label</th><th>Quelle</th></tr></thead>
