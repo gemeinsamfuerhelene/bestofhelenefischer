@@ -1304,7 +1304,8 @@ html[data-theme] .fp-aktionen h2 { margin-top: 0; }
 .erfolge-tabs a:hover { border-color: rgba(255, 255, 255, .5); }
 html[data-theme] .erfolge-tabs a[aria-current="page"], .erfolge-tabs a[aria-current="page"] { background: #fff; color: #a3101a; border-color: #fff; }
 .erfolge-titel { margin: 0 0 .4rem; }
-.mp-raster { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
+.mp-raster { display: grid; gap: 1.2rem; grid-template-columns: repeat(var(--spalten, 3), minmax(0, 1fr)); align-items: start; }
+.mp-spalte { display: grid; gap: 1.2rem; align-content: start; }
 .mp-karte { padding: 1.2rem 1.3rem; }
 .mp-karte header { display: flex; align-items: center; gap: .7rem; margin-bottom: .7rem; }
 .mp-karte h3 { margin: 0; flex: 1; font-size: 1.15rem; }
@@ -1325,3 +1326,6 @@ html[data-theme] .erfolge-tabs a[aria-current="page"], .erfolge-tabs a[aria-curr
 .stat-platte img { width: 64px; height: 64px; flex: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35)); }
 .award-platte { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
 .award-platte img { width: 30px; height: 30px; flex: none; }
+.mp-alle { margin-top: .8rem; background: none; border: 1px solid var(--border); color: inherit; border-radius: 999px; padding: .4rem 1rem;
+  font-size: .85rem; font-weight: 600; cursor: pointer; }
+.mp-alle:hover { border-color: rgba(255, 255, 255, .5); }
