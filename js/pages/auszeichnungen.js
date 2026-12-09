@@ -9,7 +9,18 @@ await initLayout({ requireLogin: true });
 const $ = id => document.getElementById(id);
 const RANG = { Diamant: 3, Platin: 2, Gold: 1 };
 const FORMAT_AUS_TYP = { 'Single/Maxi-CD': 'Single', 'DVD & Blu-ray': 'Musik-Video (DVD/Blu-ray)' };
-let daten = [];
+let alle = [], daten = [];
+
+// Länder-Reiter: je Land eigener Verband und eigene offizielle Datenbank
+const LAENDER = {
+  DE: { name: 'Deutschland', flagge: '<svg viewBox="0 0 5 3" width="22" height="14" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>', kurz: 'BVMI', link: 'https://www.musikindustrie.de',
+        text: 'Gold-/Platin-Datenbank des Bundesverbands Musikindustrie', seite: 'musikindustrie.de' },
+  AT: { name: 'Österreich', flagge: '<svg viewBox="0 0 3 2" width="21" height="14" aria-hidden="true"><rect width="3" height="2" fill="#ED2939"/><rect y=".667" width="3" height=".667" fill="#fff"/></svg>', kurz: 'IFPI', link: 'https://www.ifpi.at',
+        text: 'Gold- & Platin-Übersicht der IFPI Austria', seite: 'ifpi.at' },
+  CH: { name: 'Schweiz', flagge: '<svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true"><rect width="32" height="32" fill="#D52B1E"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/></svg>', kurz: 'IFPI', link: 'https://www.ifpi.ch',
+        text: 'Edelmetall-Übersicht der IFPI Schweiz', seite: 'ifpi.ch' },
+};
+let land = (location.hash.slice(1).toUpperCase() in LAENDER) ? location.hash.slice(1).toUpperCase() : 'DE';
 
 const titelVon = a => a.titel || a.releases?.titel || '–';
 const formatVon = a => a.format || FORMAT_AUS_TYP[a.releases?.typ] || (a.releases ? 'Album' : '');
@@ -28,6 +39,28 @@ function aktuellste(liste) {
 
 const platte = (a, gross = false) => `<span class="award-platte"><img src="img/platte-${a.stufe.toLowerCase()}.png" alt="" width="${gross ? 34 : 30}" height="${gross ? 34 : 30}"><span class="award ${a.stufe.toLowerCase()}">${a.anzahl > 1 ? a.anzahl + '× ' : ''}${esc(a.stufe)}</span></span>`;
 
+function laenderZeigen() {
+  $('laender').innerHTML = Object.entries(LAENDER).map(([k, l]) => {
+    const n = alle.filter(a => (a.land || 'DE') === k).length;
+    return `<button type="button" data-land="${k}"${k === land ? ' aria-current="true"' : ''}><span class="gp-flagge">${l.flagge}</span> ${l.name}<span class="gp-zahl">${n}</span></button>`;
+  }).join('');
+  const l = LAENDER[land];
+  $('quelle-hinweis').innerHTML = `<a href="${l.link}" target="_blank" rel="noopener">${l.text}</a> auf ${l.seite}`;
+}
+
+function filterFuellen() {
+  const opts = (werte, alleText) => `<option value="">${alleText}</option>` + [...new Set(werte)].filter(Boolean).sort().map(v => `<option>${esc(v)}</option>`).join('');
+  $('format').innerHTML = opts(daten.map(formatVon), 'Alle Formate');
+  $('jahr').innerHTML = `<option value="">Alle Jahre</option>` + [...new Set(daten.map(jahrVon).filter(Boolean))].sort((a, b) => b - a).map(j => `<option>${j}</option>`).join('');
+}
+
+function landWaehlen(k) {
+  land = k;
+  history.replaceState(null, '', k === 'DE' ? location.pathname : '#' + k.toLowerCase());
+  daten = alle.filter(a => (a.land || 'DE') === land);
+  laenderZeigen(); filterFuellen(); anzeigen();
+}
+
 function anzeigen() {
   const suche = $('suche').value.trim().toLowerCase(), format = $('format').value, stufe = $('stufe').value, jahr = $('jahr').value;
   const rows = daten.filter(a => (!suche || titelVon(a).toLowerCase().includes(suche)) && (!format || formatVon(a) === format)
@@ -44,24 +77,22 @@ function anzeigen() {
     <tbody>${rows.map(a => {
       const q = safeUrl(a.quelle_url);
       return `<tr>
-        <td class="wrap"><strong>${esc(titelVon(a))}</strong>${a.land && a.land !== 'DE' ? ` <span class="meta">(${esc(a.land)})</span>` : ''}</td>
+        <td class="wrap"><strong>${esc(titelVon(a))}</strong></td>
         <td>${jahrVon(a) || '–'}</td>
         <td>${esc(formatVon(a) || '–')}</td>
         <td>${platte(a)}</td>
         <td>${esc(a.firma || '–')}</td>
         <td>${esc(a.label || '–')}</td>
-        <td>${q ? `<a href="${esc(q)}" target="_blank" rel="noopener" aria-label="Quelle zu ${esc(titelVon(a))} (öffnet in neuem Tab)">BVMI ↗</a>` : '–'}</td></tr>`;
+        <td>${q ? `<a href="${esc(q)}" target="_blank" rel="noopener" aria-label="Quelle zu ${esc(titelVon(a))} (öffnet in neuem Tab)">${LAENDER[land].kurz} ↗</a>` : '–'}</td></tr>`;
     }).join('')}</tbody></table></div>`
-    : '<p class="meta">Keine Auszeichnungen gefunden.</p>';
+    : `<p class="meta">${daten.length ? 'Keine Auszeichnungen gefunden.' : `Für ${LAENDER[land].name} sind noch keine Auszeichnungen eingetragen.`}</p>`;
 }
 
 if (configured) {
   const { data, error } = await supabase.from('auszeichnungen').select('*, releases(titel,typ,erscheinungsdatum)');
   if (error) $('tabelle').innerHTML = msgHtml(error.message, 'error');
-  daten = aktuellste(data || []);
-  const opts = (werte, alle) => `<option value="">${alle}</option>` + [...new Set(werte)].filter(Boolean).sort().map(v => `<option>${esc(v)}</option>`).join('');
-  $('format').innerHTML = opts(daten.map(formatVon), 'Alle Formate');
-  $('jahr').innerHTML = `<option value="">Alle Jahre</option>` + [...new Set(daten.map(jahrVon).filter(Boolean))].sort((a, b) => b - a).map(j => `<option>${j}</option>`).join('');
+  alle = aktuellste(data || []);
   ['suche', 'format', 'stufe', 'jahr'].forEach(id => $(id).addEventListener('input', anzeigen));
-  anzeigen();
+  $('laender').addEventListener('click', e => { const b = e.target.closest('[data-land]'); if (b) landWaehlen(b.dataset.land); });
+  landWaehlen(land);
 }
