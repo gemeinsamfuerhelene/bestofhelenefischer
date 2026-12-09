@@ -119,9 +119,9 @@ const TABLES = {
   song_autoren: {
     label: 'Song-Autoren', order: 'autor', desc: false,
     fields: [
-      { n: 'autor', l: 'Hauptautor/in', req: 1, hint: 'z. B. Kristina Bach' },
+      { n: 'autor', l: 'Songwriter/in', req: 1, hint: 'eine Person pro Eintrag – Co-Autoren bekommen jeweils einen eigenen Eintrag mit denselben Songs' },
       { n: 'instagram', l: 'Instagram', hint: 'z. B. @name – nur öffentliche Profile' },
-      { n: 'songs', l: 'Songs', t: 'textarea', req: 1, hint: 'ein Song pro Zeile, genau wie in der Titelliste – die Top-Listen schlagen diesen Autor beim Platz-1-Song automatisch vor' },
+      { n: 'songs', l: 'Songs', t: 'textarea', req: 1, hint: 'ein Song pro Zeile, genau wie in der Titelliste – auf den Top-Listen erscheinen beim Platz-1-Song alle eingetragenen Songwriter' },
     ],
     row: r => `<strong>${esc(r.autor)}</strong> ${r.instagram ? `<span class="meta">${esc(r.instagram)}</span>` : ''} <span class="meta">· ${String(r.songs || '').split('\n').filter(s => s.trim()).length} Songs</span>`,
   },
