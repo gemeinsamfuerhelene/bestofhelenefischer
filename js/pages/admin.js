@@ -103,6 +103,7 @@ const TABLES = {
     // Aufbau wie die Tabelle auf der Seite: Titel · Jahr · Format · Auszeichnung · Firma · Label · Quelle
     label: 'Gold & Platin', order: 'jahr', desc: true, select: '*, releases(titel)',
     fields: [
+      { n: 'land', l: 'Land', t: 'select', req: 1, def: 'Deutschland', opts: ['Deutschland', 'Österreich', 'Schweiz'], werte: ['DE', 'AT', 'CH'] },
       { n: 'release_id', l: 'Titel aus der Diskografie', t: 'ref', hint: 'oder im nächsten Feld einen freien Titel eintragen' },
       { n: 'titel', l: 'Titel (frei)', hint: 'nur, wenn das Produkt nicht in der Diskografie steht' },
       { n: 'jahr', l: 'Jahr', t: 'number', req: 1, hint: 'Jahr der Auszeichnung, z. B. 2023' },
@@ -112,7 +113,6 @@ const TABLES = {
       { n: 'firma', l: 'Firma', hint: 'z. B. Universal Music' },
       { n: 'label', l: 'Label', hint: 'z. B. Polydor' },
       { n: 'quelle_url', l: 'Quelle', t: 'url', hint: 'Link zum Eintrag in der offiziellen Datenbank (BVMI bzw. IFPI)' },
-      { n: 'land', l: 'Land', t: 'select', req: 1, def: 'DE', opts: ['DE', 'AT', 'CH'], hint: 'DE = Deutschland, AT = Österreich, CH = Schweiz' },
     ],
     row: r => `<strong>${esc(r.titel || r.releases?.titel || '?')}</strong> <span class="meta">${esc(r.land || 'DE')} · ${r.jahr || ''} · ${esc(r.format || '')} · ${r.anzahl > 1 ? r.anzahl + '× ' : ''}${esc(r.stufe)}${r.firma ? ' · ' + esc(r.firma) : ''}${r.label ? ' · ' + esc(r.label) : ''}</span>`,
   },
@@ -191,7 +191,7 @@ async function feldHtml(f) {
     case 'textarea':
       return `<div class="field">${label}<textarea id="${id}" name="${f.n}" rows="5" ${req}></textarea></div>`;
     case 'select':
-      return `<div class="field">${label}<select id="${id}" name="${f.n}" ${req}><option value="">– bitte wählen –</option>${f.opts.map(o => `<option${o === f.def ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
+      return `<div class="field">${label}<select id="${id}" name="${f.n}" ${req}><option value="">– bitte wählen –</option>${f.opts.map((o, i) => `<option${f.werte ? ` value="${esc(f.werte[i])}"` : ''}${o === f.def ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
     case 'ref': {
       const opts = await getReleaseOptions();
       return `<div class="field">${label}<select id="${id}" name="${f.n}" ${req}><option value="">– keine –</option>${opts.map(o => `<option value="${o.id}">${esc(o.titel)}${o.erscheinungsdatum ? ` (${jahr(o.erscheinungsdatum)})` : ''}</option>`).join('')}</select></div>`;

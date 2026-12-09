@@ -61,11 +61,20 @@ function landWaehlen(k) {
   laenderZeigen(); filterFuellen(); anzeigen();
 }
 
+const hoehe = a => RANG[a.stufe] * 1000 + (a.anzahl || 1);
+const nachTitel = (x, y) => titelVon(x).localeCompare(titelVon(y), 'de');
+const SORTIERUNG = {
+  stufe: (x, y) => hoehe(y) - hoehe(x) || nachTitel(x, y),
+  neu:   (x, y) => (jahrVon(y) || 0) - (jahrVon(x) || 0) || hoehe(y) - hoehe(x) || nachTitel(x, y),
+  alt:   (x, y) => (jahrVon(x) || 9999) - (jahrVon(y) || 9999) || hoehe(y) - hoehe(x) || nachTitel(x, y),
+  titel: nachTitel,
+};
+
 function anzeigen() {
   const suche = $('suche').value.trim().toLowerCase(), format = $('format').value, stufe = $('stufe').value, jahr = $('jahr').value;
   const rows = daten.filter(a => (!suche || titelVon(a).toLowerCase().includes(suche)) && (!format || formatVon(a) === format)
     && (!stufe || a.stufe === stufe) && (!jahr || String(jahrVon(a)) === jahr))
-    .sort((x, y) => (RANG[y.stufe] * 1000 + y.anzahl) - (RANG[x.stufe] * 1000 + x.anzahl) || titelVon(x).localeCompare(titelVon(y), 'de'));
+    .sort(SORTIERUNG[$('sortierung').value] || SORTIERUNG.stufe);
 
   const zahl = s => daten.filter(a => a.stufe === s).length;
   $('stats').innerHTML = [['Diamant', 'diamant'], ['Platin', 'platin'], ['Gold', 'gold']].map(([l, c]) =>
@@ -92,7 +101,7 @@ if (configured) {
   const { data, error } = await supabase.from('auszeichnungen').select('*, releases(titel,typ,erscheinungsdatum)');
   if (error) $('tabelle').innerHTML = msgHtml(error.message, 'error');
   alle = aktuellste(data || []);
-  ['suche', 'format', 'stufe', 'jahr'].forEach(id => $(id).addEventListener('input', anzeigen));
+  ['suche', 'format', 'stufe', 'jahr', 'sortierung'].forEach(id => $(id).addEventListener('input', anzeigen));
   $('laender').addEventListener('click', e => { const b = e.target.closest('[data-land]'); if (b) landWaehlen(b.dataset.land); });
   landWaehlen(land);
 }
