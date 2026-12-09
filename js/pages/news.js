@@ -1,4 +1,11 @@
-import { supabase, initLayout, configured, esc, fmtDate, nl2p, safeUrl, newsCard, newsKnoepfe, msgHtml } from '../app.js';
+import { supabase, initLayout, configured, esc, fmtDate, nl2p, safeUrl, newsCard, newsKnoepfe, msgHtml, getProfile } from '../app.js';
+
+// Admins: Instagram-Bild zur News (Modul wird nur bei Bedarf geladen)
+async function instagramFuerAdmin(n, ziel) {
+  if (!n || !(await getProfile())?.is_admin) return;
+  const { instagramKasten } = await import('../news-instagram.js');
+  instagramKasten(n, ziel);
+}
 
 const { user } = await initLayout({ requireLogin: false });
 
@@ -50,6 +57,7 @@ if (configured && !user) {
       ${nl2p(n.inhalt)}
       ${newsKnoepfe(n)}
     </article>`;
+    instagramFuerAdmin(n, inhalt);
   }
 } else if (configured) {
   const { data } = await supabase.from('news').select('*')
@@ -58,4 +66,9 @@ if (configured && !user) {
   document.getElementById('liste').innerHTML = data?.length
     ? newsCard(data[0], { gross: true }) + data.slice(1).map(n => newsCard(n)).join('')
     : '<p class="meta">Noch keine News veröffentlicht.</p>';
+  if (data?.length) {
+    const box = document.createElement('div'); box.className = 'ig-liste';
+    document.getElementById('liste').before(box);
+    instagramFuerAdmin(data[0], box);
+  }
 }

@@ -458,9 +458,16 @@ function autorZeigen(felder = true) {
   form.autor_insta.placeholder = v?.instas.length ? v.instas.join(' ') : '@name @name2';
   const info = document.getElementById('rk-autor-info');
   info.textContent = !plaetze[0] ? 'Leg zuerst einen Song auf Platz 1.'
-    : eigenerAutor() ? `Dein Eintrag für „${plaetze[0]}“ – erscheint auf deinem Bild.`
+    : eigenerAutor() ? `Dein eigener Eintrag für „${plaetze[0]}“ – erscheint auf deinem Bild.${v ? ` Bei uns hinterlegt: ${namenText(v.namen)}.` : ''}`
     : v ? `„${plaetze[0]}“ wurde geschrieben von ${namenText(v.namen)} – steht schon auf deinem Bild. Du kannst es überschreiben.`
     : `Wer hat „${plaetze[0]}“ geschrieben? Trag die Namen (mit Komma getrennt) und, wenn du magst, ihr Instagram ein – dann stehen sie auf deinem Bild.`;
+  // Eigener Eintrag vorhanden, aber wir kennen die Songwriter: Knopf zum Zurücksetzen
+  if (eigenerAutor() && v) {
+    const k = document.createElement('button');
+    k.type = 'button'; k.className = 'btn btn-ghost btn-sm rk-autor-zurueck'; k.textContent = 'Hinterlegte Songwriter verwenden';
+    k.addEventListener('click', () => { extra.autor = ''; extra.autor_insta = ''; extra.autor_fuer = ''; autorZeigen(); speichernExtra(); });
+    info.append(' ', k);
+  }
   const tipp = document.getElementById('rk-tipp');
   tipp.hidden = !a.instas.length;
   tipp.innerHTML = a.instas.length ? `💡 Markiere beim Posten auch ${a.instas.map(i => `<strong>${esc(i)}</strong>`).join(' ')} – so sehen die Songwriter, wie sehr ihr den Song liebt! Am einfachsten: „Text zum Posten kopieren“ – da sind alle Markierungen schon drin. 🤍` : '';

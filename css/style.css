@@ -1285,3 +1285,14 @@ html[data-theme] .fp-aktionen h2 { margin-top: 0; }
 
 /* Seite ist dunkel gestaltet: verhindert, dass Browser (z. B. Opera GX, Chrome) „dunkle Seiten erzwingen“ und weiße Flächen umfärben */
 :root { color-scheme: dark; }
+.rk-autor-zurueck { margin-left: .4rem; vertical-align: middle; }
+
+/* ---------- Admin: Instagram-Bild zur News ---------- */
+.ig-kasten { padding: 1.4rem 1.5rem; margin: 1.5rem 0; }
+.ig-kasten h2 { margin: .2rem 0 .3rem; }
+.ig-inhalt { display: grid; grid-template-columns: 220px 1fr; gap: 1.4rem; margin-top: 1rem; align-items: start; }
+.ig-vorschau { width: 100%; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); }
+.ig-aktionen { display: flex; flex-wrap: wrap; gap: .6rem; align-content: flex-start; }
+.ig-text { width: 100%; font-size: .88rem; }
+.ig-liste .ig-kasten { margin-top: 0; }
+@media (max-width: 640px) { .ig-inhalt { grid-template-columns: 1fr; } .ig-vorschau { max-width: 260px; } }
