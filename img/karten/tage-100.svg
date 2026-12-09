@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300">
+<defs>
+<radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#b8121c"/><stop offset=".55" stop-color="#6e0b11"/><stop offset="1" stop-color="#370508"/></radialGradient>
+<linearGradient id="g"><stop offset="0" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="licht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".45"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#d47177" stop-opacity=".35"/><stop offset="1" stop-color="#d47177" stop-opacity="0"/></radialGradient>
+<filter id="sch" x="-30%" y="-30%" width="160%" height="160%"><feMerge><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="500" height="300" fill="url(#bg)"/>
+<g fill="#fff"><circle cx="122" cy="163" r="1.0" opacity="0.71"/><circle cx="312" cy="24" r="0.6" opacity="0.85"/><circle cx="132" cy="73" r="1.8" opacity="0.63"/><circle cx="415" cy="143" r="1.4" opacity="0.44"/><circle cx="316" cy="257" r="1.2" opacity="0.79"/><circle cx="334" cy="24" r="1.5" opacity="0.70"/><circle cx="153" cy="14" r="1.6" opacity="0.63"/><circle cx="357" cy="260" r="1.5" opacity="0.90"/><circle cx="199" cy="237" r="1.1" opacity="0.91"/><circle cx="436" cy="33" r="0.8" opacity="0.48"/><circle cx="478" cy="131" r="1.4" opacity="0.53"/><circle cx="254" cy="117" r="1.0" opacity="0.70"/><circle cx="291" cy="267" r="1.4" opacity="0.91"/><circle cx="425" cy="292" r="1.4" opacity="0.45"/><circle cx="427" cy="285" r="1.7" opacity="0.69"/><circle cx="355" cy="66" r="1.6" opacity="0.69"/></g><circle cx="250" cy="150" r="110" fill="url(#glow)"/><path d="M250 226.0 C150.0 162.0 158.0 82.0 210.0 82.0 C234.0 82.0 250 102.0 250 122.0 C250 102.0 266.0 82.0 290.0 82.0 C342.0 82.0 350.0 162.0 250 226.0Z" fill="url(#g)" /><path d="M30 150 H170 L190 120 L210 190 L235 80 L258 200 L278 140 L292 150 H470" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" filter="url(#sch)"/></svg>

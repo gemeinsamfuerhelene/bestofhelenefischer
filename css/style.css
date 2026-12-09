@@ -1350,35 +1350,44 @@ html[data-theme] .erfolge-tabs a[aria-current="page"], .erfolge-tabs a[aria-curr
 /* =====================================================================
    WIR SAMMELN – Sammelkarten, Sammelalbum, Freischalt-Pop-up
    ===================================================================== */
-.sk { --sk-farbe: #d9dde6; --sk-glanz: rgba(255,255,255,.35); width: 100%; max-width: 190px; aspect-ratio: 5 / 7; container-type: inline-size; }
-.sk-selten    { --sk-farbe: #e9c46a; --sk-glanz: rgba(233,196,106,.45); }
-.sk-episch    { --sk-farbe: #ff8fb3; --sk-glanz: rgba(255,143,179,.45); }
-.sk-legendaer { --sk-farbe: #ffd877; --sk-glanz: rgba(255,216,119,.7); }
-.sk-rahmen { position: relative; height: 100%; display: flex; flex-direction: column; border-radius: 12px; padding: 7%;
-  background: radial-gradient(120% 80% at 50% 0%, #7a1420 0%, #4a0910 55%, #2a0408 100%);
-  border: 2px solid var(--sk-farbe); box-shadow: 0 0 0 3px #1a0407, 0 0 0 4px color-mix(in srgb, var(--sk-farbe) 55%, transparent), 0 10px 24px rgba(0,0,0,.45);
-  overflow: hidden; color: #fff6f4; text-align: center; }
-.sk-rahmen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 45%, transparent 60%); }
-.sk-legendaer .sk-rahmen { background: radial-gradient(120% 80% at 50% 0%, #8f1a24 0%, #5a0b13 50%, #2a0408 100%), #2a0408;
-  box-shadow: 0 0 0 3px #1a0407, 0 0 0 4px #ffd877, 0 0 22px rgba(255,216,119,.35), 0 10px 24px rgba(0,0,0,.45); }
-.sk-kopf { display: flex; justify-content: space-between; align-items: center; font-size: max(9px, 7cqi); letter-spacing: .12em; }
-.sk-sterne { color: var(--sk-farbe); }
-.sk-wir { font-family: var(--font-display); font-weight: 700; color: var(--sk-farbe); }
+.sk { --kf: #b8121c; --sk-farbe: rgba(255,255,255,.6); --sk-linie: 1px; width: 100%; max-width: 190px; aspect-ratio: 5 / 7; container-type: inline-size; }
+.sk-selten    { --sk-farbe: rgba(255,255,255,.85); }
+.sk-episch    { --sk-farbe: #ffffff; --sk-linie: 1.5px; }
+.sk-legendaer { --sk-farbe: #ffffff; --sk-linie: 1.5px; }
+.sk-rahmen { position: relative; height: 100%; display: flex; flex-direction: column; border-radius: 10px; padding: 7%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--kf) 78%, #000) 0%, color-mix(in srgb, var(--kf) 50%, #000) 60%, color-mix(in srgb, var(--kf) 30%, #000) 100%);
+  border: var(--sk-linie) solid var(--sk-farbe); box-shadow: 0 10px 24px rgba(0,0,0,.4);
+  overflow: hidden; color: #fff; text-align: center; }
+/* Legendär: doppelte feine Linie wie ein edler Bilderrahmen */
+.sk-legendaer .sk-rahmen { outline: 1px solid rgba(255,255,255,.7); outline-offset: -6px; box-shadow: 0 0 18px rgba(255,255,255,.18), 0 10px 24px rgba(0,0,0,.4); }
+/* Legendär: sanfter weißer Schimmer, der langsam über die Karte zieht */
+.sk-legendaer .sk-rahmen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%); background-size: 250% 100%;
+  animation: sk-schimmer 5s ease-in-out infinite; }
+@keyframes sk-schimmer { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+.sk-gesperrt .sk-rahmen::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .sk-legendaer .sk-rahmen::after { animation: none; background: none; } }
+.sk-episch .sk-rahmen { outline: 1px solid rgba(255,255,255,.25); outline-offset: -6px; }
+.sk-kopf { display: flex; justify-content: space-between; align-items: center; font-size: max(9px, 6.5cqi); letter-spacing: .14em; color: #fff; }
+.sk-sterne { color: #fff; }
+.sk-wir { font-family: var(--font-display); font-weight: 400; letter-spacing: .2em; }
 .sk-motiv { position: relative; flex: 1 1 0; display: grid; place-items: center; margin: 4% 0; min-height: 0; }
 .sk-emblem { height: 100%; max-height: 54cqi; width: auto; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--sk-farbe) 45%, #7a1420), #3a070d 70%);
-  border: 1.5px solid var(--sk-farbe); box-shadow: 0 0 18px var(--sk-glanz), inset 0 0 12px rgba(0,0,0,.4); }
-.sk-emblem span { font-size: 22cqi; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
-.sk-bild { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--sk-farbe); }
-.sk-text { display: flex; flex-direction: column; gap: .2em; flex: 0 0 auto; justify-content: center; }
-.sk-titel { font-family: var(--font-display); font-size: max(12px, 10.5cqi); line-height: 1.1; }
-.sk-untertitel { font-size: max(9px, 6.4cqi); color: #f0bdb8; line-height: 1.25; }
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.7); }
+.sk-emblem span { font-size: 22cqi; line-height: 1; }
+.sk-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; border: 1px solid rgba(255,255,255,.7); }
+.sk-mit-bild .sk-motiv { flex: 0 0 auto; aspect-ratio: 5 / 3; margin: 5% 0 4%; }
+.sk-mit-bild .sk-text { flex: 1 1 auto; }
+.sk-text { display: flex; flex-direction: column; gap: .35em; flex: 0 0 auto; justify-content: center; }
+.sk-titel { font-family: var(--font-display); font-weight: 400; font-size: max(10px, 8cqi); line-height: 1.15; text-transform: uppercase; letter-spacing: .06em; overflow-wrap: break-word; }
+.sk-lang .sk-titel { font-size: max(9px, 6.6cqi); letter-spacing: .04em; }
+.sk-lang .sk-untertitel { font-size: max(8px, 5.6cqi); }
+.sk-untertitel { font-size: max(9px, 6.2cqi); color: rgba(255,255,255,.78); line-height: 1.3; }
 .sk-fuss { display: flex; justify-content: space-between; align-items: center; margin-top: 5%; padding-top: 5%;
-  border-top: 1px solid color-mix(in srgb, var(--sk-farbe) 40%, transparent); font-size: max(9px, 6.2cqi); color: var(--sk-farbe); }
-.sk-punkte { font-weight: 700; }
-.sk-gesperrt .sk-rahmen { filter: grayscale(.85) brightness(.55); border-style: dashed; }
-.sk-schloss { position: absolute; font-size: 15cqi; filter: grayscale(0) drop-shadow(0 2px 6px #000); }
+  border-top: 1px solid rgba(255,255,255,.35); font-size: max(8px, 5.8cqi); letter-spacing: .12em; text-transform: uppercase; color: #fff; }
+.sk-punkte { font-weight: 600; letter-spacing: .04em; }
+.sk-gesperrt .sk-rahmen { filter: saturate(.3) brightness(.5); border-style: dashed; }
+.sk-schloss { position: absolute; font-size: 15cqi; filter: drop-shadow(0 2px 6px #000); }
 .sk-gross { max-width: 230px; }
 
 /* ---------- Sammelalbum-Seite ---------- */
@@ -1390,7 +1399,7 @@ html[data-theme] .erfolge-tabs a[aria-current="page"], .erfolge-tabs a[aria-curr
 .sa-stat strong small { font-size: .55em; font-weight: 300; color: var(--muted); }
 .sa-stat > span { color: var(--muted); font-size: .9rem; }
 .sa-balken { height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: .5rem; }
-.sa-balken span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e9c46a, #ffd877); }
+.sa-balken span { display: block; height: 100%; border-radius: inherit; background: #fff; }
 .sa-zahl { font-size: .85rem; color: var(--muted); margin: .3rem 0 0; }
 .sa-naechste { display: grid; grid-template-columns: 140px 1fr; gap: 1.4rem; align-items: center; padding: 1.3rem 1.5rem; margin-bottom: 1.6rem; }
 .sa-naechste h2 { margin: .1rem 0 .4rem; }
@@ -1412,11 +1421,11 @@ html[data-theme] .erfolge-tabs a[aria-current="page"], .erfolge-tabs a[aria-curr
 .sa-hat .sk:hover { transform: translateY(-4px) rotate(-1deg); }
 .sa-info { width: 100%; max-width: 190px; font-size: .85rem; }
 #sammelalbum .sa-info p { margin: .2rem 0; font-size: .85rem; line-height: 1.45; }
-.sa-erhalten { color: #ffd877; font-weight: 600; }
+.sa-erhalten { color: #fff; font-weight: 600; }
 .sa-rueck { color: var(--muted); font-weight: 400; }
 .sa-beschr { color: var(--muted); }
 .sa-klein { font-size: .8rem; font-style: italic; }
-.sa-aktion { color: #ffd877; }
+.sa-aktion { color: #f6c9c5; }
 .sa-los { display: inline-block; margin-top: .35rem; font-size: .85rem; }
 .sa-bald { padding: 1.2rem 1.5rem; margin-top: 2rem; }
 .sa-bald-kat { display: inline-block; margin: .2rem .5rem .2rem 0; padding: .25rem .7rem; border: 1px dashed var(--border); border-radius: 99px; font-size: .88rem; }
@@ -1433,25 +1442,25 @@ html[data-theme] .erfolge-tabs a[aria-current="page"], .erfolge-tabs a[aria-curr
 /* ---------- Freischalt-Pop-up ---------- */
 body.sp-offen { overflow: hidden; }
 .sp-hintergrund { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem;
-  background: radial-gradient(circle at 50% 40%, rgba(90,10,20,.75), rgba(8,1,3,.92)); opacity: 0; transition: opacity .3s; }
+  background: radial-gradient(circle at 50% 40%, rgba(120,10,20,.7), rgba(10,1,3,.92)); opacity: 0; transition: opacity .3s; }
 .sp-hintergrund.sp-sichtbar { opacity: 1; }
 .sp-fenster { position: relative; width: min(440px, 100%); max-height: calc(100vh - 2rem); overflow: auto; text-align: center;
   padding: 2rem 1.6rem 1.6rem; border-radius: 20px; color: #fff6f4;
-  background: radial-gradient(130% 70% at 50% 0%, #6e1220, #33090f 60%, #1a0407);
-  border: 1.5px solid #e9c46a; box-shadow: 0 0 0 4px rgba(233,196,106,.15), 0 0 60px rgba(233,196,106,.25), 0 30px 80px rgba(0,0,0,.6);
+  background: radial-gradient(130% 70% at 50% 0%, #a3111b, #5a070e 60%, #2a0306);
+  border: 1px solid rgba(255,255,255,.8); outline: 1px solid rgba(255,255,255,.3); outline-offset: -8px; box-shadow: 0 30px 80px rgba(0,0,0,.6);
   transform: translateY(18px) scale(.96); transition: transform .45s cubic-bezier(.2,.9,.3,1.2); }
 .sp-sichtbar .sp-fenster { transform: none; }
 .sp-inhalt { position: relative; z-index: 1; }
-.sp-eyebrow { color: #e9c46a; letter-spacing: .2em; font-size: .78rem; text-transform: uppercase; margin: 0 0 .3rem; }
+.sp-eyebrow { color: #f6c9c5; letter-spacing: .2em; font-size: .78rem; text-transform: uppercase; margin: 0 0 .3rem; }
 .sp-fenster h2 { font-family: var(--font-display); font-size: 1.7rem; margin: 0 0 1rem; color: #fff; }
 .sp-karte { display: flex; justify-content: center; margin: .4rem 0 1rem; }
 .sp-karte .sk { max-width: 210px; animation: sp-karte 1.1s cubic-bezier(.2,.9,.3,1) both; }
 @keyframes sp-karte { 0% { opacity: 0; transform: translateY(30px) rotateY(80deg) scale(.8); } 60% { opacity: 1; } 100% { transform: none; } }
-.sp-kartentitel { font-family: var(--font-display); font-size: 1.35rem; margin: .2rem 0; color: #ffd877; }
+.sp-kartentitel { font-family: var(--font-display); font-size: 1.35rem; margin: .2rem 0; color: #fff; }
 .sp-text { color: #f0bdb8; margin: .3rem 0; }
 .sp-klein { font-size: .85rem; }
 .sp-punkte { display: inline-block; margin: .7rem 0 .2rem; padding: .35rem 1rem; border-radius: 99px; font-weight: 700;
-  color: #2a0408; background: linear-gradient(90deg, #e9c46a, #ffd877); box-shadow: 0 0 18px rgba(255,216,119,.45); }
+  color: #a3101a; background: #fff; letter-spacing: .06em; }
 .sp-knoepfe { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: 1.2rem; }
 .sp-zu { position: absolute; top: .5rem; right: .7rem; z-index: 2; background: none; border: 0; color: #f0bdb8; font-size: 1.8rem; line-height: 1; cursor: pointer; padding: .2rem .4rem; }
 .sp-zu:hover { color: #fff; }
@@ -1464,12 +1473,12 @@ body.sp-offen { overflow: hidden; }
 @keyframes sp-faecher { from { opacity: 0; transform: translateY(40px) rotate(0); } }
 .sp-funkeln { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .sp-funke { position: absolute; width: var(--g); height: var(--g); background: #fff; border-radius: 50%;
-  box-shadow: 0 0 6px 2px rgba(255,216,119,.9); opacity: 0; animation: sp-funke 2.6s ease-in-out infinite; }
-.sp-funke::before, .sp-funke::after { content: ""; position: absolute; left: 50%; top: 50%; background: rgba(255,236,180,.9); transform: translate(-50%,-50%); }
+  box-shadow: 0 0 5px 1px rgba(255,255,255,.8); opacity: 0; animation: sp-funke 2.6s ease-in-out infinite; }
+.sp-funke::before, .sp-funke::after { content: ""; position: absolute; left: 50%; top: 50%; background: rgba(255,255,255,.85); transform: translate(-50%,-50%); }
 .sp-funke::before { width: 1px; height: calc(var(--g) * 4); } .sp-funke::after { height: 1px; width: calc(var(--g) * 4); }
 @keyframes sp-funke { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1); } }
-.sp-partikel { position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #ffd877;
-  box-shadow: 0 0 8px 2px rgba(255,216,119,.7); animation: sp-partikel 4s linear infinite; opacity: 0; }
+.sp-partikel { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px 1px rgba(255,255,255,.6); animation: sp-partikel 4s linear infinite; opacity: 0; }
 @keyframes sp-partikel { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-560px) translateX(20px); opacity: 0; } }
 .sp-ruhig, .sp-ruhig .sp-fenster { transition: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -1481,3 +1490,20 @@ body.sp-offen { overflow: hidden; }
   .sp-fenster h2 { font-size: 1.4rem; }
   .sp-faecher { height: 160px; } .sp-faecher-karte { width: 96px; margin-left: -48px; transform: translateX(calc(var(--i) * 38px)) rotate(calc(var(--i) * 7deg)); }
 }
+
+.sk-farbpunkt { display: inline-block; width: .9em; height: .9em; border-radius: 3px; margin-right: .45rem; vertical-align: -1px; border: 1px solid rgba(255,255,255,.6); }
+
+/* Goldene Abschlusskarte einer Edition: schlichtes Gold, kein Glitzer */
+.sk-gold { --sk-farbe: #e3c57a; }
+.sk-gold .sk-rahmen { border: 1.5px solid #e3c57a; outline: 1px solid rgba(227,197,122,.6); outline-offset: -6px; }
+.sk-gold :is(.sk-sterne, .sk-wir, .sk-fuss) { color: #e3c57a; }
+.sk-gold .sk-fuss { border-top-color: rgba(227,197,122,.45); }
+.sk-gold .sk-bild { border-color: #e3c57a; }
+.sk-ed-lang .sk-wir { letter-spacing: .06em; font-size: max(8px, 5.6cqi); }
+
+/* Album-Editionen im Sammelalbum */
+.sa-edition { margin: 1.4rem 0 2rem; padding-left: 1rem; border-left: 3px solid var(--kf); }
+.sa-edition-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
+.sa-edition-kopf h3 { margin: 0; font-size: 1.05rem; letter-spacing: .12em; text-transform: uppercase; }
+.sa-edition-kopf span { color: var(--muted); font-size: .9rem; }
+.sa-edition-kopf .sa-balken { flex: 1 1 160px; max-width: 260px; margin: 0 0 0 auto; }

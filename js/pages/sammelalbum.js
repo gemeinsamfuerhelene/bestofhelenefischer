@@ -24,8 +24,12 @@ const EINHEIT = {
 const LINK = {
   toplisten: ['ranking.html', 'Zu den Top-Listen'], voting: ['voting.html', 'Zum Fan-Voting'], erlebnisse: ['erlebnisse.html', 'Erlebnis teilen'],
   touren: ['erlebnisse.html', 'Erlebnis teilen'], chat: ['chat.html', 'Zum Fan-Chat'], gaestebuch: ['gaestebuch.html', 'Zum Gästebuch'],
-  profil: ['profil.html', 'Profil ergänzen'],
+  profil: ['profil.html', 'Profil ergänzen'], lieblingssong_album: ['profil.html', 'Lieblingssong eintragen'],
+  voting_album: ['voting.html', 'Zum Fan-Voting'], tour: ['erlebnisse.html', 'Erlebnis teilen'],
 };
+const linkVon = k => ['topliste_album', 'topliste_geteilt_album'].includes(k.bedingung) && k.bedingung_text
+  ? [`ranking.html?album=${encodeURIComponent(k.bedingung_text)}`, k.bedingung === 'topliste_album' ? 'Top-Liste puzzeln' : 'Zur Top-Liste']
+  : LINK[k.bedingung];
 
 let daten;
 try {
@@ -39,7 +43,17 @@ try {
 
 const kategorien = daten.kategorien || [];
 const katVon = id => kategorien.find(c => c.id === id) || { name: 'Weitere Karten', icon: '✦' };
-const karten = (daten.karten || []).map(k => ({ ...k, icon: katVon(k.kategorie_id).icon, hat: !!k.am }));
+const editionen = daten.editionen || [];
+const edVon = id => editionen.find(e => e.id === id);
+const karten = (daten.karten || []).map(k => {
+  const ed = edVon(k.edition_id);
+  return { ...k, icon: ed ? '💿' : katVon(k.kategorie_id).icon, farbe: ed?.farbe || katVon(k.kategorie_id).farbe, edition: ed?.kurz, hat: !!k.am };
+});
+// Fortschritt der goldenen Abschlusskarte: wie viele Karten der Edition schon da sind
+for (const k of karten) if (k.bedingung === 'edition_komplett') {
+  const rest = karten.filter(x => x.edition_id === k.edition_id && x.id !== k.id);
+  k.aktuell = rest.filter(x => x.hat).length; k.ziel = rest.length; k.einheit = 'Karten der Edition';
+}
 const gesammelt = karten.filter(k => k.hat);
 const prozent = karten.length ? Math.round(gesammelt.length / karten.length * 100) : 0;
 
@@ -53,7 +67,7 @@ function balken(k) {
   const p = Math.round(anteil(k) * 100);
   return `<div class="sa-balken" role="progressbar" aria-valuemin="0" aria-valuemax="${k.ziel}" aria-valuenow="${Math.min(k.aktuell, k.ziel)}"
       aria-label="${esc(EINHEIT[k.bedingung] || 'Fortschritt')}"><span style="width:${p}%"></span></div>
-    <p class="sa-zahl">${zahl(Math.min(k.aktuell, k.ziel))} von ${zahl(k.ziel)} ${esc(EINHEIT[k.bedingung] || '')}</p>`;
+    <p class="sa-zahl">${zahl(Math.min(k.aktuell, k.ziel))} von ${zahl(k.ziel)} ${esc(k.einheit || EINHEIT[k.bedingung] || '')}</p>`;
 }
 
 function infoHtml(k) {
@@ -61,9 +75,9 @@ function infoHtml(k) {
     ${k.beschreibung ? `<p class="sa-beschr">${esc(k.beschreibung)}</p>` : ''}`;
   const zeitraum = k.gueltig_von || k.gueltig_bis
     ? `<p class="sa-aktion">⏳ Aktion${k.gueltig_von ? ` vom ${tagMonat(k.gueltig_von)}` : ''}${k.gueltig_bis ? ` bis ${tagMonat(k.gueltig_bis)}` : ''}</p>` : '';
-  const link = LINK[k.bedingung];
+  const link = linkVon(k);
   return `${zeitraum}${k.beschreibung ? `<p class="sa-beschr">${esc(k.beschreibung)}</p>` : ''}
-    ${k.bedingung === 'manuell' ? '<p class="sa-beschr sa-klein">Diese Karte wird von der Fanwelt persönlich verliehen.</p>' : ''}
+    ${k.bedingung === 'manuell' && !k.beschreibung ? '<p class="sa-beschr sa-klein">Diese Karte wird von der Fanwelt persönlich verliehen.</p>' : ''}
     ${balken(k)}${link ? `<a class="sa-los" href="${link[0]}">${link[1]} →</a>` : ''}`;
 }
 
@@ -76,6 +90,19 @@ const eintrag = k => `<li class="sa-eintrag${k.hat ? ' sa-hat' : ''}" data-kat="
 const mitKarten = kategorien.filter(c => karten.some(k => k.kategorie_id === c.id));
 const ohneKat = karten.filter(k => !kategorien.some(c => c.id === k.kategorie_id));
 const bald = kategorien.filter(c => !karten.some(k => k.kategorie_id === c.id));
+
+// Album-Editionen: jede Edition mit eigenem Fortschritt
+function editionenHtml(liste) {
+  return editionen.map(e => {
+    const l = liste.filter(k => k.edition_id === e.id);
+    if (!l.length) return '';
+    const n = l.filter(k => k.hat).length, p = Math.round(n / l.length * 100);
+    return `<div class="sa-edition" style="--kf:${/^#[0-9a-f]{6}$/i.test(e.farbe || '') ? e.farbe : '#b8121c'}">
+      <div class="sa-edition-kopf"><h3>„${esc(e.name)}“</h3><span>${n} von ${l.length}${n === l.length ? ' · komplett ✓' : ''}</span>
+        <div class="sa-balken" aria-hidden="true"><span style="width:${p}%"></span></div></div>
+      <ul class="sa-raster">${l.map(eintrag).join('')}</ul></div>`;
+  }).join('');
+}
 
 root.innerHTML = `
   <header class="sa-kopf">
@@ -113,7 +140,7 @@ root.innerHTML = `
       <section class="sa-gruppe" data-gruppe="${c.id ?? ''}">
         <h2 class="sa-gruppe-titel"><span aria-hidden="true">${esc(c.icon || '✦')}</span> ${esc(c.name)}
           <small>${liste.filter(k => k.hat).length} / ${liste.length}</small></h2>
-        <ul class="sa-raster">${liste.map(eintrag).join('')}</ul>
+        ${liste.some(k => k.edition_id) ? editionenHtml(liste) : `<ul class="sa-raster">${liste.map(eintrag).join('')}</ul>`}
       </section>`).join('')}
     <p class="meta sa-leer" hidden>Keine Karten für diese Auswahl.</p>
   </div>
@@ -136,6 +163,7 @@ const filtern = () => {
       li.hidden = !ok;
       if (ok) inGruppe++;
     });
+    g.querySelectorAll('.sa-edition').forEach(ed => { ed.hidden = ![...ed.querySelectorAll('.sa-eintrag')].some(li => !li.hidden); });
     g.hidden = !inGruppe;
     sichtbar += inGruppe;
   });

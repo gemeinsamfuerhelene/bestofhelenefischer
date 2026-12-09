@@ -16,9 +16,13 @@ export function karteHtml(k, { gesperrt = false, gross = false } = {}) {
   const motiv = bild
     ? `<img class="sk-bild" src="${esc(bild)}" alt="" loading="lazy">`
     : `<span class="sk-emblem" aria-hidden="true"><span>${esc(k.icon || '✦')}</span></span>`;
-  return `<div class="sk ${s.klasse}${gesperrt ? ' sk-gesperrt' : ''}${gross ? ' sk-gross' : ''}${bild ? ' sk-mit-bild' : ''}">
+  // Lange Titel (z. B. „Und morgen früh küss' ich dich wach“) etwas kleiner setzen, damit alles auf die Karte passt
+  const lang = String(k.titel || '').length > 22 || String(k.titel || '').split(/\s+/).some(w => w.length > 13);
+  const farbe = /^#[0-9a-f]{6}$/i.test(k.farbe || '') ? ` style="--kf:${k.farbe}"` : '';
+  const gold = (k.stil === 'gold' || k.bedingung === 'edition_komplett' ? ' sk-gold' : '') + (String(k.edition || '').length > 6 ? ' sk-ed-lang' : '');
+  return `<div${farbe} class="sk ${s.klasse}${gold}${lang ? ' sk-lang' : ''}${gesperrt ? ' sk-gesperrt' : ''}${gross ? ' sk-gross' : ''}${bild ? ' sk-mit-bild' : ''}">
     <div class="sk-rahmen">
-      <div class="sk-kopf"><span class="sk-sterne" aria-label="${esc(k.seltenheit)}">${'★'.repeat(s.sterne)}</span><span class="sk-wir">WIR</span></div>
+      <div class="sk-kopf"><span class="sk-sterne" aria-label="${esc(k.seltenheit)}">${'★'.repeat(s.sterne)}</span><span class="sk-wir">${esc(k.edition || 'WIR')}</span></div>
       <div class="sk-motiv">${motiv}${gesperrt ? '<span class="sk-schloss" aria-hidden="true">🔒</span>' : ''}</div>
       <div class="sk-text">
         <strong class="sk-titel">${esc(k.titel)}</strong>

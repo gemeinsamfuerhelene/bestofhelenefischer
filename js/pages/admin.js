@@ -21,12 +21,16 @@ const TABLES = {
       { n: 'untertitel', l: 'Emotionaler Untertitel', hint: 'z. B. Dein erster Schritt in die Fanwelt' },
       { n: 'beschreibung', l: 'Beschreibung / Freischaltbedingung für Fans', t: 'textarea' },
       { n: 'kategorie_id', l: 'Kategorie', t: 'kategorie', req: 1 },
+      { n: 'edition_id', l: 'Edition', t: 'edition', hint: 'leer = Grund-Edition' },
       { n: 'bedingung', l: 'Wird freigeschaltet durch', t: 'select', req: 1, def: 'Manuell durch den Admin',
         opts: ['Registrierung', 'Tage Mitglied', 'Fanpass-Nummer bis …', 'Besuchstage (je Tag 1)', 'Besuchstage in Folge', 'Besuch im Aktionszeitraum',
                'Vollständige Top-Listen', 'Fan-Votings', 'Konzerterlebnisse (max. 2 je Tour)', 'Verschiedene Tourneen', 'Chat-Nachrichten', 'Gästebuch-Einträge',
-               'Profil vollständig', 'Manuell durch den Admin'],
+               'Profil vollständig', 'Manuell durch den Admin',
+               'Album: vollständige Top-Liste', 'Album: Top-Liste geteilt', 'Album: Lieblingssong im Profil', 'Album: Fan-Voting', 'Tournee: Konzerterlebnis', 'Quiz (kommt mit Etappe 3)', 'Edition komplett (goldene Karte)'],
         werte: ['registriert', 'mitglied_tage', 'fanpass_nummer', 'besuchstage', 'besuch_serie', 'besuch_im_zeitraum', 'toplisten', 'voting',
-                'erlebnisse', 'touren', 'chat', 'gaestebuch', 'profil', 'manuell'] },
+                'erlebnisse', 'touren', 'chat', 'gaestebuch', 'profil', 'manuell',
+                'topliste_album', 'topliste_geteilt_album', 'lieblingssong_album', 'voting_album', 'tour', 'quiz', 'edition_komplett'] },
+      { n: 'bedingung_text', l: 'Album / Tournee', hint: 'nur bei Album- und Tour-Bedingungen: genauer Albumtitel, z. B. Farbenspiel' },
       { n: 'bedingung_wert', l: 'Benötigte Anzahl', t: 'number', req: 1, def: 1, hint: 'z. B. 30 Tage, 3 Top-Listen; bei Fanpass: höchste Nummer' },
       { n: 'punkte', l: 'Punkte', t: 'number', req: 1, def: 10 },
       { n: 'seltenheit', l: 'Seltenheit', t: 'select', req: 1, def: 'Gewöhnlich', opts: ['Gewöhnlich', 'Selten', 'Episch', 'Legendär'] },
@@ -36,17 +40,30 @@ const TABLES = {
       { n: 'reihenfolge', l: 'Reihenfolge', t: 'number', def: 100, hint: 'kleinere Zahl = weiter vorne' },
       { n: 'aktiv', l: 'Aktiv (kann gesammelt werden)', t: 'checkbox', def: true },
     ],
-    row: r => `<strong>${esc(r.titel)}</strong> <span class="meta">${esc(r.seltenheit)} · ${r.punkte} Punkte · ${esc(BEDINGUNG[r.bedingung] || r.bedingung)}${r.bedingung_wert > 1 || r.bedingung === 'fanpass_nummer' ? ' ' + r.bedingung_wert : ''}${r.gueltig_von || r.gueltig_bis ? ` · Aktion ${r.gueltig_von ? fmtDate(r.gueltig_von) : ''} – ${r.gueltig_bis ? fmtDate(r.gueltig_bis) : ''}` : ''}${r.aktiv ? '' : ' · <span class="badge-off">inaktiv</span>'}</span>${r.untertitel ? `<p>${esc(r.untertitel)}</p>` : ''}`,
+    row: r => `<strong>${esc(r.titel)}</strong> <span class="meta">${esc(r.seltenheit)} · ${r.punkte} Punkte · ${esc(BEDINGUNG[r.bedingung] || r.bedingung)}${r.bedingung_text ? ' „' + esc(r.bedingung_text) + '“' : ''}${r.bedingung_wert > 1 || r.bedingung === 'fanpass_nummer' ? ' ' + r.bedingung_wert : ''}${r.gueltig_von || r.gueltig_bis ? ` · Aktion ${r.gueltig_von ? fmtDate(r.gueltig_von) : ''} – ${r.gueltig_bis ? fmtDate(r.gueltig_bis) : ''}` : ''}${r.aktiv ? '' : ' · <span class="badge-off">inaktiv</span>'}</span>${r.untertitel ? `<p>${esc(r.untertitel)}</p>` : ''}`,
   },
   sammel_kategorien: {
     label: 'Karten-Kategorien', order: 'reihenfolge', desc: false,
     fields: [
       { n: 'name', l: 'Name', req: 1 },
       { n: 'icon', l: 'Symbol (Emoji)', hint: 'z. B. 🎵 – erscheint auf Platzhalter-Karten' },
+      { n: 'farbe', l: 'Kartenfarbe', t: 'color', def: '#b8121c', hint: 'Hintergrund aller Karten dieser Kategorie' },
       { n: 'reihenfolge', l: 'Reihenfolge', t: 'number', def: 100 },
       { n: 'aktiv', l: 'Aktiv', t: 'checkbox', def: true },
     ],
-    row: r => `<strong>${esc(r.icon || '')} ${esc(r.name)}</strong> <span class="meta">Position ${r.reihenfolge}${r.aktiv ? '' : ' · <span class="badge-off">inaktiv</span>'}</span>`,
+    row: r => `<span class="sk-farbpunkt" style="background:${/^#[0-9a-f]{6}$/i.test(r.farbe || '') ? r.farbe : '#b8121c'}"></span><strong>${esc(r.icon || '')} ${esc(r.name)}</strong> <span class="meta">Position ${r.reihenfolge}${r.aktiv ? '' : ' · <span class="badge-off">inaktiv</span>'}</span>`,
+  },
+  sammel_editionen: {
+    label: 'Karten-Editionen', order: 'reihenfolge', desc: false,
+    fields: [
+      { n: 'name', l: 'Name', req: 1, hint: 'z. B. Rausch oder 360° Tour' },
+      { n: 'kurz', l: 'Kurzname auf der Karte', hint: 'z. B. RAUSCH – höchstens 24 Zeichen' },
+      { n: 'album', l: 'Album (genauer Titel aus der Diskografie)' },
+      { n: 'farbe', l: 'Farbe der Edition', t: 'color', def: '#b8121c' },
+      { n: 'reihenfolge', l: 'Reihenfolge', t: 'number', def: 100 },
+      { n: 'aktiv', l: 'Aktiv (für Fans sichtbar)', t: 'checkbox', def: true },
+    ],
+    row: r => `<span class="sk-farbpunkt" style="background:${/^#[0-9a-f]{6}$/i.test(r.farbe || '') ? r.farbe : '#b8121c'}"></span><strong>${esc(r.name)}</strong> <span class="meta">${esc(r.kurz || '')}${r.aktiv ? '' : ' · <span class="badge-off">inaktiv</span>'}</span>`,
   },
   sammel_verwaltung: { label: 'Karten vergeben', custom: true, zeigen: body => sammelVerwaltung(body) },
   news: {
@@ -217,7 +234,7 @@ async function getReleaseOptions() {
   return releaseOptions;
 }
 
-let kategorieOptions = null;
+let kategorieOptions = null, editionOptions = null;
 async function getKategorieOptions() {
   if (!kategorieOptions) kategorieOptions = (await supabase.from('sammel_kategorien').select('id,name,icon').order('reihenfolge')).data || [];
   return kategorieOptions;
@@ -241,6 +258,10 @@ async function feldHtml(f) {
       const opts = await getKategorieOptions();
       return `<div class="field">${label}<select id="${id}" name="${f.n}" ${req}><option value="">– bitte wählen –</option>${opts.map(o => `<option value="${o.id}">${esc((o.icon ? o.icon + ' ' : '') + o.name)}</option>`).join('')}</select></div>`;
     }
+    case 'edition': {
+      if (!editionOptions) editionOptions = (await supabase.from('sammel_editionen').select('id,name').order('reihenfolge')).data || [];
+      return `<div class="field">${label}<select id="${id}" name="${f.n}"><option value="">– Grund-Edition –</option>${editionOptions.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div>`;
+    }
     case 'image':
       return `<div class="field">${label}<div class="image-field">
         <input id="${id}" type="url" name="${f.n}" placeholder="https://… oder unten eine Datei hochladen">
@@ -256,7 +277,7 @@ function sammeln(form, cfg) {
     const el = form.elements[f.n];
     if (f.t === 'checkbox') { o[f.n] = el.checked; continue; }
     const v = el.value.trim();
-    o[f.n] = v === '' ? null : (f.t === 'number' || f.t === 'ref' || f.t === 'kategorie') ? Number(v) : v;
+    o[f.n] = v === '' ? null : (f.t === 'number' || f.t === 'ref' || f.t === 'kategorie' || f.t === 'edition') ? Number(v) : v;
   }
   return o;
 }
@@ -366,6 +387,7 @@ async function tabOeffnen(key) {
       msg.innerHTML = msgHtml(warEdit ? 'Änderungen gespeichert.' : 'Eintrag angelegt.', 'ok');
       if (key === 'releases') releaseOptions = null;
       if (key === 'sammel_kategorien') kategorieOptions = null;
+      if (key === 'sammel_editionen') editionOptions = null;
       laden();
     });
   }
@@ -377,7 +399,7 @@ async function tabOeffnen(key) {
 //  Datensicherung: alle Inhalte der Fanwelt als eine Datei herunterladen
 // ---------------------------------------------------------------------
 const SICHERUNG = [
-  ['news', 'News'], ['releases', 'Diskografie (mit Titellisten & Songtexten)'], ['auszeichnungen', 'Gold & Platin'], ['musikpreise', 'Musikpreise'], ['song_autoren', 'Songwriter'], ['sammelkarten', 'Sammelkarten'], ['sammel_kategorien', 'Karten-Kategorien'],
+  ['news', 'News'], ['releases', 'Diskografie (mit Titellisten & Songtexten)'], ['auszeichnungen', 'Gold & Platin'], ['musikpreise', 'Musikpreise'], ['song_autoren', 'Songwriter'], ['sammelkarten', 'Sammelkarten'], ['sammel_kategorien', 'Karten-Kategorien'], ['sammel_editionen', 'Karten-Editionen'],
   ['chartplatzierungen', 'Charts'], ['konzerte', 'Konzerte'], ['tv_termine', 'TV-Termine'],
   ['konzert_berichte', 'Fan-Erlebnisse'], ['berichte_bilder', 'Fotos zu Erlebnissen (nur Dateipfade)'],
   ['gaestebuch', 'Gästebuch'], ['chat_nachrichten', 'Fan-Chat'], ['chat_meldungen', 'Chat-Meldungen'],
@@ -903,6 +925,7 @@ async function votingZeigen(body) {
 // =====================================================================
 var BEDINGUNG = { registriert: 'Registrierung', mitglied_tage: 'Tage Mitglied', fanpass_nummer: 'Fanpass bis Nr.', besuchstage: 'Besuchstage',
   besuch_serie: 'Besuchstage in Folge', besuch_im_zeitraum: 'Besuch im Aktionszeitraum', toplisten: 'Top-Listen', voting: 'Fan-Votings',
+  topliste_album: 'Top-Liste', topliste_geteilt_album: 'Liste geteilt', lieblingssong_album: 'Lieblingssong', voting_album: 'Album-Voting', tour: 'Tournee', quiz: 'Quiz', edition_komplett: 'Edition komplett',
   erlebnisse: 'Konzerterlebnisse', touren: 'Tourneen', chat: 'Chat-Nachrichten', gaestebuch: 'Gästebuch-Einträge', profil: 'Profil vollständig', manuell: 'manuell' };
 
 async function sammelVerwaltung(body) {
