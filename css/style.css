@@ -1329,3 +1329,9 @@ html[data-theme] .erfolge-tabs a[aria-current="page"], .erfolge-tabs a[aria-curr
 .mp-alle { margin-top: .8rem; background: none; border: 1px solid var(--border); color: inherit; border-radius: 999px; padding: .4rem 1rem;
   font-size: .85rem; font-weight: 600; cursor: pointer; }
 .mp-alle:hover { border-color: rgba(255, 255, 255, .5); }
+
+/* Gold & Platin: Hinweis auf die BVMI-Datenbank */
+.gp-hinweis { display: flex; align-items: center; gap: 1.1rem; padding: 1.1rem 1.3rem; margin: 1.5rem 0; }
+.gp-hinweis img { flex: none; width: 56px; height: 56px; }
+.gp-hinweis p { margin: 0; }
+.gp-tabelle td { vertical-align: middle; }

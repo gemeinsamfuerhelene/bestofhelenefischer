@@ -22,21 +22,20 @@
   <a href="auszeichnungen.html" aria-current="page"><span aria-hidden="true">💿</span> Gold &amp; Platin</a>
   <a href="musikpreise.html"><span aria-hidden="true">🏆</span> Musikpreise</a>
 </nav>
-<h2 class="erfolge-titel">Gold- &amp; Platin-Datenbank</h2>
-<p class="lead">Alle Edelmetall-Auszeichnungen nach Land, Stufe und Veröffentlichung.</p>
+<h2 class="erfolge-titel">Gold, Platin &amp; Diamant</h2>
+<p class="lead">Helenes Gold-, Platin- und Diamant-Auszeichnungen – je Veröffentlichung mit dem aktuellsten Stand.</p>
 <div id="stats" class="stats"></div>
 <div class="filters">
-  <select id="land" aria-label="Land"></select>
-  <select id="stufe" aria-label="Stufe"><option value="">Alle Stufen</option><option>Gold</option><option>Platin</option><option>Diamant</option></select>
-  <select id="typ" aria-label="Typ"></select>
-  <select id="basis" aria-label="Welches Jahr?">
-    <option value="release">Jahr: Erschienen</option>
-    <option value="auszeichnung">Jahr: Verliehen</option>
-  </select>
+  <input id="suche" type="search" placeholder="Titel suchen …" aria-label="Titel suchen">
+  <select id="format" aria-label="Format"></select>
+  <select id="stufe" aria-label="Auszeichnung"><option value="">Alle Auszeichnungen</option><option>Diamant</option><option>Platin</option><option>Gold</option></select>
   <select id="jahr" aria-label="Jahr"></select>
 </div>
-<p class="meta filter-info" id="filter-info" aria-live="polite"></p>
 <div id="tabelle"></div>
+<aside class="card gp-hinweis">
+  <img src="img/platte-gold.png" alt="" width="56" height="56">
+  <p>Wir zeigen je Veröffentlichung nur die <strong>aktuellste Auszeichnung</strong>. Die vollständige Historie mit allen Stufen, Daten und Verkaufszahlen findest du in der offiziellen <a id="bvmi-link" href="https://www.musikindustrie.de" target="_blank" rel="noopener">Gold-/Platin-Datenbank des Bundesverbands Musikindustrie</a> auf musikindustrie.de.</p>
+</aside>
 <div class="ad-slot" data-ad-slot="unten"></div>
 </main>
 </body>
