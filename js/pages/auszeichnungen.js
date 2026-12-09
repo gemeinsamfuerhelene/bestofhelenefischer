@@ -13,8 +13,8 @@ let daten = [];
 
 const titelVon = a => a.titel || a.releases?.titel || '–';
 const formatVon = a => a.format || FORMAT_AUS_TYP[a.releases?.typ] || (a.releases ? 'Album' : '');
-const jahrVon = a => a.datum ? Number(String(a.datum).slice(0, 4)) : null;
-const wert = a => (a.datum || '') + String(RANG[a.stufe] * 1000 + (a.anzahl || 1)).padStart(5, '0');
+const jahrVon = a => a.jahr || (a.datum ? Number(String(a.datum).slice(0, 4)) : null);
+const wert = a => String(jahrVon(a) || 0) + (a.datum || '') + String(RANG[a.stufe] * 1000 + (a.anzahl || 1)).padStart(5, '0');
 
 // Nur die aktuellste Auszeichnung je Produkt (gleicher Titel + Format + Land)
 function aktuellste(liste) {
