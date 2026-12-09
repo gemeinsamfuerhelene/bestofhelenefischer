@@ -87,6 +87,18 @@ const TABLES = {
     ],
     row: r => `<strong>#${r.position} – ${esc(r.titel)}</strong> <span class="meta">${esc(r.typ)} · ${esc(r.land)} · ${fmtDate(r.datum)}</span>`,
   },
+  musikpreise: {
+    label: 'Musikpreise', order: 'jahr', desc: true,
+    fields: [
+      { n: 'jahr', l: 'Jahr', t: 'number', req: 1 },
+      { n: 'preis', l: 'Preis', req: 1, hint: 'z. B. Echo, Goldene Henne, Bambi – gleiche Schreibweise = gleiche Gruppe' },
+      { n: 'kategorie', l: 'Kategorie', hint: 'z. B. Album des Jahres' },
+      { n: 'werk', l: 'Für (Album, Song, Show)', hint: 'ohne Anführungszeichen' },
+      { n: 'hinweis', l: 'Hinweis', hint: 'z. B. mit Florian Silbereisen' },
+      { n: 'quelle_url', l: 'Quelle (Link)', hint: 'https://…' },
+    ],
+    row: r => `<strong>${r.jahr} – ${esc(r.preis)}</strong> <span class="meta">${esc([r.kategorie, r.werk].filter(Boolean).join(' · '))}</span>`,
+  },
   auszeichnungen: {
     label: 'Gold & Platin', order: 'datum', desc: true, select: '*, releases(titel)',
     fields: [
@@ -316,7 +328,7 @@ async function tabOeffnen(key) {
 //  Datensicherung: alle Inhalte der Fanwelt als eine Datei herunterladen
 // ---------------------------------------------------------------------
 const SICHERUNG = [
-  ['news', 'News'], ['releases', 'Diskografie (mit Titellisten & Songtexten)'], ['auszeichnungen', 'Gold & Platin'],
+  ['news', 'News'], ['releases', 'Diskografie (mit Titellisten & Songtexten)'], ['auszeichnungen', 'Gold & Platin'], ['musikpreise', 'Musikpreise'], ['song_autoren', 'Songwriter'],
   ['chartplatzierungen', 'Charts'], ['konzerte', 'Konzerte'], ['tv_termine', 'TV-Termine'],
   ['konzert_berichte', 'Fan-Erlebnisse'], ['berichte_bilder', 'Fotos zu Erlebnissen (nur Dateipfade)'],
   ['gaestebuch', 'Gästebuch'], ['chat_nachrichten', 'Fan-Chat'], ['chat_meldungen', 'Chat-Meldungen'],

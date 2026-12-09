@@ -276,8 +276,7 @@ const MENUE = [
   ['Helene', [
     ['konzerte.html', 'Termine', 'Live-Konzerte & TV-Auftritte'],
     ['diskografie.html', 'Diskografie', 'Alle Alben, Songs & Links'],
-    ['charts.html', 'Charts', 'Platzierungen in D-A-CH'],
-    ['auszeichnungen.html', 'Gold & Platin', 'Alle Auszeichnungen'],
+    ['charts.html', 'Erfolge', 'Charts, Gold & Platin, Musikpreise'],
   ]],
   ['Fans', [
     ['erlebnisse.html', 'Fan-Erlebnisse', 'Konzertberichte & Fotos'],
@@ -305,7 +304,10 @@ export async function initLayout({ requireLogin = false } = {}) {
     return new Promise(() => {});   // Seite nicht weiter aufbauen
   }
 
-  const aktuell = h => h === page ? ' aria-current="page"' : '';
+  // Unterseiten, die im Menü unter einem gemeinsamen Punkt stehen
+  const MENUE_ALIAS = { 'auszeichnungen.html': 'charts.html', 'musikpreise.html': 'charts.html', 'erfolge.html': 'charts.html' };
+  const menueSeite = MENUE_ALIAS[page] || page;
+  const aktuell = h => h === menueSeite ? ' aria-current="page"' : '';
   const header = document.createElement('header');
   header.className = 'site-header' + (user ? ' mitglied' : '');
 
@@ -318,7 +320,7 @@ export async function initLayout({ requireLogin = false } = {}) {
       ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
       ['#abmelden', 'Abmelden', 'Bis bald!'],
     ]]];
-    const hier = gruppen.findIndex(([, l]) => l.some(([h]) => h === page));
+    const hier = gruppen.findIndex(([, l]) => l.some(([h]) => h === menueSeite));
     header.innerHTML = `
       <div class="container header-inner">
         <a class="logo" href="index.html"><span class="logo-mark">✦</span>${esc(SITE_NAME)}</a>
