@@ -1319,3 +1319,9 @@ html[data-theme] .erfolge-tabs a[aria-current="page"], .erfolge-tabs a[aria-curr
 .mp-jahrblock h3 { margin: 0 0 .4rem; font-size: 1.3rem; }
 .mp-jahrblock .mp-liste li { flex-wrap: wrap; gap: .2rem .6rem; }
 .mp-quelle { margin-top: 1.5rem; }
+
+/* Gold & Platin: Schallplatten-Grafiken */
+.stat-platte { display: flex; align-items: center; gap: .9rem; }
+.stat-platte img { width: 64px; height: 64px; flex: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35)); }
+.award-platte { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
+.award-platte img { width: 30px; height: 30px; flex: none; }

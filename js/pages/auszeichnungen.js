@@ -62,7 +62,9 @@ function anzeigen() {
   $('stats').innerHTML = [
     [summe('Gold'), 'Gold', 'gold'], [summe('Platin'), 'Platin', 'platin'], [summe('Diamant'), 'Diamant', 'diamant'],
     [new Set(rows.map(a => a.release_id)).size, 'ausgezeichnete Veröffentlichungen', ''],
-  ].map(([z, l, c]) => `<div class="stat"><div class="zahl">${z}</div><div class="label">${c ? `<span class="award ${c}">${l}</span>` : l}</div></div>`).join('');
+  ].map(([z, l, c]) => c
+    ? `<div class="stat stat-platte"><img src="img/platte-${c}.png" alt="" width="64" height="64"><div><div class="zahl">${z}</div><div class="label">× ${l}</div></div></div>`
+    : `<div class="stat"><div class="zahl">${z}</div><div class="label">${l}</div></div>`).join('');
 
   const mitEinheiten = rows.some(a => a.einheiten);   // Spalte nur zeigen, wenn es Werte gibt
   $('tabelle').innerHTML = rows.length ? `<div class="table-wrap"><table>
@@ -73,7 +75,7 @@ function anzeigen() {
         <td class="wrap"><strong>${esc(a.releases?.titel || '–')}</strong></td>
         <td>${jahrVon(a, 'release') || '–'}</td>
         <td>${esc(a.releases?.typ || '')}</td><td>${esc(a.land)}</td><td>${esc(a.verband || '')}</td>
-        <td><span class="award ${a.stufe.toLowerCase()}">${a.anzahl > 1 ? a.anzahl + '× ' : ''}${esc(a.stufe)}</span></td>
+        <td><span class="award-platte"><img src="img/platte-${a.stufe.toLowerCase()}.png" alt="" width="30" height="30"><span class="award ${a.stufe.toLowerCase()}">${a.anzahl > 1 ? a.anzahl + '× ' : ''}${esc(a.stufe)}</span></span></td>
         <td>${a.datum ? fmtDate(a.datum, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–'}</td>
         ${mitEinheiten ? `<td>${a.einheiten ? a.einheiten.toLocaleString('de-DE') : '–'}</td>` : ''}
         <td>${q ? `<a href="${esc(q)}" target="_blank" rel="noopener">Link</a>` : '–'}</td></tr>`;
