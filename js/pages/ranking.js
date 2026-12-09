@@ -165,7 +165,8 @@ function zeichnen() {
 
 // ---------- Laden & Speichern ----------
 const speichern = () => supabase.from('rankings')
-  .upsert({ album, songs: { plaetze, ...extra }, oeffentlich, updated_at: new Date().toISOString() }, { onConflict: 'user_id,album' });
+  .upsert({ album, songs: { plaetze, ...extra }, oeffentlich, updated_at: new Date().toISOString() }, { onConflict: 'user_id,album' })
+  .then(r => { if (!r.error) window.dispatchEvent(new Event('fanwelt:aktion')); return r; });   // Sammelalbum prüft neue Karten
 
 function sichtZeigen() {
   document.getElementById('rk-oeffentlich').checked = oeffentlich;

@@ -42,7 +42,7 @@ if (!user) {
     e.preventDefault();
     const { error } = await supabase.from('gaestebuch').insert({ nachricht: form.elements['nachricht'].value.trim() });
     form.querySelector('.msg').innerHTML = error ? msgHtml(error.message, 'error') : msgHtml('Danke für deinen Eintrag!', 'ok');
-    if (!error) { form.reset(); laden(); }
+    if (!error) { form.reset(); laden(); window.dispatchEvent(new Event('fanwelt:aktion')); }
   });
 }
 

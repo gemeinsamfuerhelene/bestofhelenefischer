@@ -203,6 +203,7 @@ form.addEventListener('submit', async e => {
   hoeheAnpassen();
   if (data) anhaengen(data);
   feld.focus();
+  window.dispatchEvent(new Event('fanwelt:aktion'));   // Sammelalbum: neue Karte?
 });
 
 // ---------- Löschen & Springen ----------

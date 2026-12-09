@@ -14,6 +14,41 @@ const kurz = (t, n = 120) => esc(t && t.length > n ? t.slice(0, n) + '…' : t);
 const TABLES = {
   statistik: { label: 'Statistik', custom: true, zeigen: body => statistikZeigen(body) },
   meldungen: { label: 'Chat-Meldungen', custom: true, zeigen: body => meldungenZeigen(body) },
+  sammelkarten: {
+    label: 'Sammelkarten', order: 'reihenfolge', desc: false,
+    fields: [
+      { n: 'titel', l: 'Titel', req: 1, hint: 'z. B. ein Songtitel' },
+      { n: 'untertitel', l: 'Emotionaler Untertitel', hint: 'z. B. Dein erster Schritt in die Fanwelt' },
+      { n: 'beschreibung', l: 'Beschreibung / Freischaltbedingung für Fans', t: 'textarea' },
+      { n: 'kategorie_id', l: 'Kategorie', t: 'kategorie', req: 1 },
+      { n: 'bedingung', l: 'Wird freigeschaltet durch', t: 'select', req: 1, def: 'Manuell durch den Admin',
+        opts: ['Registrierung', 'Tage Mitglied', 'Fanpass-Nummer bis …', 'Besuchstage (je Tag 1)', 'Besuchstage in Folge', 'Besuch im Aktionszeitraum',
+               'Vollständige Top-Listen', 'Fan-Votings', 'Konzerterlebnisse (max. 2 je Tour)', 'Verschiedene Tourneen', 'Chat-Nachrichten', 'Gästebuch-Einträge',
+               'Profil vollständig', 'Manuell durch den Admin'],
+        werte: ['registriert', 'mitglied_tage', 'fanpass_nummer', 'besuchstage', 'besuch_serie', 'besuch_im_zeitraum', 'toplisten', 'voting',
+                'erlebnisse', 'touren', 'chat', 'gaestebuch', 'profil', 'manuell'] },
+      { n: 'bedingung_wert', l: 'Benötigte Anzahl', t: 'number', req: 1, def: 1, hint: 'z. B. 30 Tage, 3 Top-Listen; bei Fanpass: höchste Nummer' },
+      { n: 'punkte', l: 'Punkte', t: 'number', req: 1, def: 10 },
+      { n: 'seltenheit', l: 'Seltenheit', t: 'select', req: 1, def: 'Gewöhnlich', opts: ['Gewöhnlich', 'Selten', 'Episch', 'Legendär'] },
+      { n: 'bild_url', l: 'Kartengrafik', t: 'image', hint: 'leer = Platzhalter im Fanwelt-Stil; am besten Hochformat 5:7' },
+      { n: 'gueltig_von', l: 'Aktion von', t: 'date', hint: 'nur für zeitlich begrenzte Karten' },
+      { n: 'gueltig_bis', l: 'Aktion bis', t: 'date' },
+      { n: 'reihenfolge', l: 'Reihenfolge', t: 'number', def: 100, hint: 'kleinere Zahl = weiter vorne' },
+      { n: 'aktiv', l: 'Aktiv (kann gesammelt werden)', t: 'checkbox', def: true },
+    ],
+    row: r => `<strong>${esc(r.titel)}</strong> <span class="meta">${esc(r.seltenheit)} · ${r.punkte} Punkte · ${esc(BEDINGUNG[r.bedingung] || r.bedingung)}${r.bedingung_wert > 1 || r.bedingung === 'fanpass_nummer' ? ' ' + r.bedingung_wert : ''}${r.gueltig_von || r.gueltig_bis ? ` · Aktion ${r.gueltig_von ? fmtDate(r.gueltig_von) : ''} – ${r.gueltig_bis ? fmtDate(r.gueltig_bis) : ''}` : ''}${r.aktiv ? '' : ' · <span class="badge-off">inaktiv</span>'}</span>${r.untertitel ? `<p>${esc(r.untertitel)}</p>` : ''}`,
+  },
+  sammel_kategorien: {
+    label: 'Karten-Kategorien', order: 'reihenfolge', desc: false,
+    fields: [
+      { n: 'name', l: 'Name', req: 1 },
+      { n: 'icon', l: 'Symbol (Emoji)', hint: 'z. B. 🎵 – erscheint auf Platzhalter-Karten' },
+      { n: 'reihenfolge', l: 'Reihenfolge', t: 'number', def: 100 },
+      { n: 'aktiv', l: 'Aktiv', t: 'checkbox', def: true },
+    ],
+    row: r => `<strong>${esc(r.icon || '')} ${esc(r.name)}</strong> <span class="meta">Position ${r.reihenfolge}${r.aktiv ? '' : ' · <span class="badge-off">inaktiv</span>'}</span>`,
+  },
+  sammel_verwaltung: { label: 'Karten vergeben', custom: true, zeigen: body => sammelVerwaltung(body) },
   news: {
     label: 'News', order: 'created_at', desc: true,
     fields: [
@@ -182,6 +217,12 @@ async function getReleaseOptions() {
   return releaseOptions;
 }
 
+let kategorieOptions = null;
+async function getKategorieOptions() {
+  if (!kategorieOptions) kategorieOptions = (await supabase.from('sammel_kategorien').select('id,name,icon').order('reihenfolge')).data || [];
+  return kategorieOptions;
+}
+
 async function feldHtml(f) {
   const id = 'f_' + f.n, req = f.req ? 'required' : '';
   const label = `<label for="${id}">${esc(f.l)}${f.req ? ' *' : ''}${f.hint ? ` <small>(${esc(f.hint)})</small>` : ''}</label>`;
@@ -195,6 +236,10 @@ async function feldHtml(f) {
     case 'ref': {
       const opts = await getReleaseOptions();
       return `<div class="field">${label}<select id="${id}" name="${f.n}" ${req}><option value="">– keine –</option>${opts.map(o => `<option value="${o.id}">${esc(o.titel)}${o.erscheinungsdatum ? ` (${jahr(o.erscheinungsdatum)})` : ''}</option>`).join('')}</select></div>`;
+    }
+    case 'kategorie': {
+      const opts = await getKategorieOptions();
+      return `<div class="field">${label}<select id="${id}" name="${f.n}" ${req}><option value="">– bitte wählen –</option>${opts.map(o => `<option value="${o.id}">${esc((o.icon ? o.icon + ' ' : '') + o.name)}</option>`).join('')}</select></div>`;
     }
     case 'image':
       return `<div class="field">${label}<div class="image-field">
@@ -211,7 +256,7 @@ function sammeln(form, cfg) {
     const el = form.elements[f.n];
     if (f.t === 'checkbox') { o[f.n] = el.checked; continue; }
     const v = el.value.trim();
-    o[f.n] = v === '' ? null : (f.t === 'number' || f.t === 'ref') ? Number(v) : v;
+    o[f.n] = v === '' ? null : (f.t === 'number' || f.t === 'ref' || f.t === 'kategorie') ? Number(v) : v;
   }
   return o;
 }
@@ -278,7 +323,7 @@ async function tabOeffnen(key) {
       if (error) alert(error.message);
       laden();
     } else if (btn.dataset.act === 'del') {
-      if (!confirm('Wirklich löschen?')) return;
+      if (!confirm(key === 'sammelkarten' ? 'Karte wirklich löschen? Alle Mitglieder verlieren sie samt Punkten.\n\nTipp: Lieber bearbeiten und „Aktiv“ abhaken – dann bleibt sie bei allen, die sie schon haben.' : 'Wirklich löschen?')) return;
       if (key === 'konzert_berichte') await deleteBerichtBilder(r.id);
       const { error } = await supabase.from(key).delete().eq('id', r.id);
       if (error) alert(error.message);
@@ -320,6 +365,7 @@ async function tabOeffnen(key) {
       form.reset();
       msg.innerHTML = msgHtml(warEdit ? 'Änderungen gespeichert.' : 'Eintrag angelegt.', 'ok');
       if (key === 'releases') releaseOptions = null;
+      if (key === 'sammel_kategorien') kategorieOptions = null;
       laden();
     });
   }
@@ -331,7 +377,7 @@ async function tabOeffnen(key) {
 //  Datensicherung: alle Inhalte der Fanwelt als eine Datei herunterladen
 // ---------------------------------------------------------------------
 const SICHERUNG = [
-  ['news', 'News'], ['releases', 'Diskografie (mit Titellisten & Songtexten)'], ['auszeichnungen', 'Gold & Platin'], ['musikpreise', 'Musikpreise'], ['song_autoren', 'Songwriter'],
+  ['news', 'News'], ['releases', 'Diskografie (mit Titellisten & Songtexten)'], ['auszeichnungen', 'Gold & Platin'], ['musikpreise', 'Musikpreise'], ['song_autoren', 'Songwriter'], ['sammelkarten', 'Sammelkarten'], ['sammel_kategorien', 'Karten-Kategorien'],
   ['chartplatzierungen', 'Charts'], ['konzerte', 'Konzerte'], ['tv_termine', 'TV-Termine'],
   ['konzert_berichte', 'Fan-Erlebnisse'], ['berichte_bilder', 'Fotos zu Erlebnissen (nur Dateipfade)'],
   ['gaestebuch', 'Gästebuch'], ['chat_nachrichten', 'Fan-Chat'], ['chat_meldungen', 'Chat-Meldungen'],
@@ -850,4 +896,99 @@ async function votingZeigen(body) {
     });
     box.append(el);
   }
+}
+
+// =====================================================================
+//  SAMMELALBUM – Statistik, Karten von Hand vergeben/entziehen, Punkte korrigieren
+// =====================================================================
+var BEDINGUNG = { registriert: 'Registrierung', mitglied_tage: 'Tage Mitglied', fanpass_nummer: 'Fanpass bis Nr.', besuchstage: 'Besuchstage',
+  besuch_serie: 'Besuchstage in Folge', besuch_im_zeitraum: 'Besuch im Aktionszeitraum', toplisten: 'Top-Listen', voting: 'Fan-Votings',
+  erlebnisse: 'Konzerterlebnisse', touren: 'Tourneen', chat: 'Chat-Nachrichten', gaestebuch: 'Gästebuch-Einträge', profil: 'Profil vollständig', manuell: 'manuell' };
+
+async function sammelVerwaltung(body) {
+  body.innerHTML = '<p class="meta">Lade …</p>';
+  const [{ data: st, error }, { data: alleKarten }] = await Promise.all([
+    supabase.rpc('sammel_admin_statistik'),
+    supabase.from('sammelkarten').select('id,titel,seltenheit,punkte,aktiv').order('reihenfolge'),
+  ]);
+  if (error) { body.innerHTML = msgHtml('Bitte zuerst update-48-sammelalbum.sql in Supabase ausführen. (' + error.message + ')', 'warn'); return; }
+  body.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="zahl">${zahl(st.sammler)}</div><div class="label">von ${zahl(st.mitglieder)} Mitgliedern sammeln</div></div>
+      <div class="stat"><div class="zahl">${zahl(st.karten.reduce((s, k) => s + k.anzahl, 0))}</div><div class="label">Karten vergeben</div></div>
+      <div class="stat"><div class="zahl">${zahl(st.heute)}</div><div class="label">heute freigeschaltet</div></div>
+    </div>
+    <section class="card form">
+      <h2 class="form-title">Mitglied suchen</h2>
+      <div class="field"><label for="sv-suche">Benutzername</label><input id="sv-suche" type="search" placeholder="Name eingeben – leer = alle nach Punkten"></div>
+      <div id="sv-mitglieder"></div>
+      <div id="sv-detail"></div>
+    </section>
+    ${balkenListe('Wie oft wurde welche Karte vergeben?', st.karten.map(k => [`${k.titel}${k.aktiv ? '' : ' (inaktiv)'}`, k.anzahl]), 'Noch keine Karten.')}`;
+
+  const liste = body.querySelector('#sv-mitglieder'), detail = body.querySelector('#sv-detail');
+  let gewaehlt = null;
+  async function suchen() {
+    const { data, error: e } = await supabase.rpc('sammel_admin_mitglieder', { p_suche: body.querySelector('#sv-suche').value.trim() });
+    if (e) { liste.innerHTML = msgHtml(e.message, 'error'); return; }
+    liste.innerHTML = data.length ? `<div class="admin-list">${data.slice(0, 30).map(m => `<div class="admin-row"><div class="admin-row-main">
+        <strong>${esc(m.username || '(ohne Namen)')}</strong> <span class="meta">${m.nummer ? '#' + String(m.nummer).padStart(4, '0') + ' · ' : ''}${zahl(m.punkte)} Punkte · ${m.karten} Karten</span></div>
+        <div class="actions"><button class="btn btn-small btn-ghost" data-mitglied="${m.id}" data-name="${esc(m.username || '')}">Öffnen</button></div></div>`).join('')}</div>`
+      : '<p class="meta">Niemand gefunden.</p>';
+  }
+  async function oeffnen(id, name) {
+    gewaehlt = { id, name };
+    const { data, error: e } = await supabase.rpc('sammel_admin_karten_von', { p_user: id });
+    if (e) { detail.innerHTML = msgHtml(e.message, 'error'); return; }
+    const hat = new Set(data.karten.map(k => k.id));
+    const f = data.fortschritt || {};
+    detail.innerHTML = `<hr><h3>${esc(name || '(ohne Namen)')}</h3>
+      <p class="meta">Besuchstage ${f.besuchstage ?? 0} · Serie ${f.besuch_serie ?? 0} · Top-Listen ${f.toplisten ?? 0} · Votings ${f.voting ?? 0} · Konzerte ${f.erlebnisse ?? 0} · Chat ${f.chat ?? 0} · Gästebuch ${f.gaestebuch ?? 0}</p>
+      <div class="field"><label for="sv-karte">Sondertrophäe / Karte von Hand vergeben</label>
+        <select id="sv-karte"><option value="">– Karte wählen –</option>${(alleKarten || []).filter(k => !hat.has(k.id)).map(k => `<option value="${k.id}">${esc(k.titel)} (${esc(k.seltenheit)}, ${k.punkte} P.)</option>`).join('')}</select></div>
+      <div class="actions"><button class="btn btn-small" data-sv="vergeben">Vergeben</button></div>
+      <h4>Gesammelte Karten (${data.karten.length})</h4>
+      <div class="admin-list">${data.karten.map(k => `<div class="admin-row"><div class="admin-row-main"><strong>${esc(k.titel)}</strong>
+        <span class="meta">${k.punkte} P. · ${fmtDate(k.am)}${k.rueckwirkend ? ' · rückwirkend' : ''}${k.manuell ? ' · von Hand' : ''}</span></div>
+        <div class="actions"><button class="btn btn-small btn-danger" data-entziehen="${k.id}">Entziehen</button></div></div>`).join('') || '<p class="meta">Noch keine.</p>'}</div>
+      <h4>Punkte korrigieren</h4>
+      <div class="field"><label for="sv-punkte">Punkte (negativ = abziehen)</label><input id="sv-punkte" type="number" step="1" placeholder="z. B. -25"></div>
+      <div class="field"><label for="sv-grund">Grund</label><input id="sv-grund" maxlength="300" placeholder="z. B. doppelt gezählter Bericht"></div>
+      <div class="actions"><button class="btn btn-small" data-sv="korrektur">Korrektur speichern</button></div>
+      ${data.korrekturen.length ? `<ul>${data.korrekturen.map(c => `<li>${c.punkte > 0 ? '+' : ''}${c.punkte} – ${esc(c.grund || '')} <span class="meta">${fmtDate(c.am)}</span></li>`).join('')}</ul>` : ''}
+      <div class="msg"></div>`;
+  }
+
+  let t;
+  body.querySelector('#sv-suche').addEventListener('input', () => { clearTimeout(t); t = setTimeout(suchen, 300); });
+  body.addEventListener('click', async e => {
+    const m = e.target.closest('[data-mitglied]');
+    if (m) return oeffnen(m.dataset.mitglied, m.dataset.name);
+    if (!gewaehlt) return;
+    const ent = e.target.closest('[data-entziehen]');
+    const msg = () => detail.querySelector('.msg');
+    if (ent) {
+      if (!confirm('Karte wirklich entziehen? Die Punkte gehen mit.')) return;
+      const { error: x } = await supabase.rpc('sammel_admin_entziehen', { p_user: gewaehlt.id, p_karte: Number(ent.dataset.entziehen) });
+      if (x) return alert(x.message);
+      return oeffnen(gewaehlt.id, gewaehlt.name);
+    }
+    const a = e.target.closest('[data-sv]')?.dataset.sv;
+    if (a === 'vergeben') {
+      const k = Number(detail.querySelector('#sv-karte').value);
+      if (!k) return;
+      const { error: x } = await supabase.rpc('sammel_admin_vergeben', { p_user: gewaehlt.id, p_karte: k });
+      if (x) { msg().innerHTML = msgHtml(x.message, 'error'); return; }
+      await oeffnen(gewaehlt.id, gewaehlt.name);
+      msg().innerHTML = msgHtml('Karte vergeben – das Mitglied sieht beim nächsten Besuch das Pop-up.', 'ok');
+    } else if (a === 'korrektur') {
+      const p = Number(detail.querySelector('#sv-punkte').value);
+      if (!p) return;
+      const { error: x } = await supabase.rpc('sammel_admin_korrektur', { p_user: gewaehlt.id, p_punkte: p, p_grund: detail.querySelector('#sv-grund').value.trim() });
+      if (x) { msg().innerHTML = msgHtml(x.message, 'error'); return; }
+      await oeffnen(gewaehlt.id, gewaehlt.name);
+      msg().innerHTML = msgHtml('Korrektur gespeichert.', 'ok');
+    }
+  });
+  suchen();
 }

@@ -70,6 +70,7 @@ pf.addEventListener('submit', async e => {
   let { error } = await supabase.from('profiles').update(neu).eq('id', user.id);
   if (error && /instagram|zeige_|mitgliederinfo/.test(error.message || '')) ({ error } = await supabase.from('profiles').update(basis).eq('id', user.id));  // update-25 fehlt noch
   pf.querySelector('.msg').innerHTML = error ? msgHtml(deFehler(error), 'error') : msgHtml('Deine Angaben wurden gespeichert.', 'ok');
+  if (!error) window.dispatchEvent(new Event('fanwelt:aktion'));
   if (!error && vorschauNachSpeichern) zeigeMitglied(user.id);
   vorschauNachSpeichern = false;
 });

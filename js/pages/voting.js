@@ -178,6 +178,7 @@ async function abstimmungZeigen(v, status) {
     ev.target.disabled = true;
     const { error } = await supabase.from('voting_stimmen').insert({ voting_id: v.id, platz1: wahl[0], platz2: wahl[1], platz3: wahl[2] });
     if (error) { msg.innerHTML = msgHtml(deFehler(error), 'warn'); zeichnen(); return; }
+    window.dispatchEvent(new Event('fanwelt:aktion'));
     abstimmungZeigen(v, status);   // neu laden: jetzt als abgegeben (nur noch ansehen)
   });
 }

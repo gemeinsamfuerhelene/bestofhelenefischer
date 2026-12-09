@@ -272,6 +272,10 @@ export function socialHtml() {
 // ---------- Kopf- und Fußbereich ----------
 // Oben immer sichtbar (für Mitglieder) – alles andere steckt im Klapp-Menü
 const SCHNELL = [['index.html', 'Start'], ['news.html', 'News'], ['chat.html', 'Fan-Chat']];
+// WIR SAMMELN: solange false, sehen nur Admins das Sammelalbum (Menü, Seite, Pop-ups).
+// Zum Freischalten für alle Fans einfach auf true setzen.
+export const SAMMELALBUM_FUER_ALLE = false;
+
 const MENUE = [
   ['Helene', [
     ['konzerte.html', 'Termine', 'Live-Konzerte & TV-Auftritte'],
@@ -314,6 +318,7 @@ export async function initLayout({ requireLogin = false } = {}) {
   if (user) {
     const gruppen = [...MENUE, ['Mein Bereich', [
       ['mein-bereich.html', 'Übersicht', 'Alles Persönliche auf einen Blick'],
+      ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', 'Mein Sammelalbum', 'Karten & Punkte sammeln']] : []),
       ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],
       ['fanpass.html', 'Mein Fanpass', 'Zum Ausdrucken & Teilen'],
       ['ranking.html', 'Meine Top-Listen', 'Deine Lieblingssongs puzzeln'],
@@ -429,6 +434,10 @@ export async function initLayout({ requireLogin = false } = {}) {
     }, () => {});
   }
   if (user && configured) import('./chat-hinweis.js').then(m => m.starten(user, page)).catch(() => {});
+  if (user && configured) {
+    if (SAMMELALBUM_FUER_ALLE || profile?.is_admin) import('./sammelalbum-popup.js').then(m => m.starten()).catch(() => {});
+    else supabase.rpc('sammel_besuch').then(() => {}, () => {});   // still: nur Besuchstage mitzählen
+  }
 
   return { user, profile };
 }

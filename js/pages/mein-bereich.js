@@ -1,6 +1,6 @@
 // „Mein Bereich“ – alles Persönliche auf einen Blick:
 // Fanpass, Top-Listen (mit Häkchen für die Sichtbarkeit), Fan-Voting und Profil.
-import { supabase, initLayout, getProfile, esc, msgHtml } from '../app.js';
+import { supabase, initLayout, getProfile, esc, msgHtml, SAMMELALBUM_FUER_ALLE } from '../app.js';
 
 const root = document.getElementById('mein-bereich');
 const { user } = await initLayout({ requireLogin: true });
@@ -76,6 +76,7 @@ root.innerHTML = `
     <h1>Hallo, ${esc(name)}!</h1>
     <p class="meta">${nummer ? `Mitglied ${nummer} · ` : ''}dabei seit ${datum(seit)}</p>
     ${ersteStunde ? '<p class="mb-band">★ Mitglied der ersten Stunde ★</p>' : ''}
+    ${SAMMELALBUM_FUER_ALLE || profile.is_admin ? '<p><a class="btn" href="sammelalbum.html">✦ Mein Sammelalbum</a></p>' : ''}
   </header>
   <div class="mb-raster">
     <section class="card mb-karte mb-breit">

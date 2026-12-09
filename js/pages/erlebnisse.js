@@ -147,6 +147,7 @@ if (!user) {
       }
       form.reset();
       msg.innerHTML = msgHtml('Danke! Dein Erlebnis ist jetzt online. 💖', 'ok');
+      window.dispatchEvent(new Event('fanwelt:aktion'));
       laden();
     } catch (err) {
       msg.innerHTML = msgHtml(err.message?.startsWith('"') ? err.message : deFehler(err), 'error');
