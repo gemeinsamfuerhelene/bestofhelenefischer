@@ -1282,3 +1282,6 @@ html[data-theme] .fp-aktionen h2 { margin-top: 0; }
   .chat-zaehler { right: calc(1rem + 46px + .5rem + .8rem); }
 }
 @media (max-width: 640px) { .chat-eingabe .btn[type="submit"] svg { width: 20px; height: 20px; flex: none; } }
+
+/* Seite ist dunkel gestaltet: verhindert, dass Browser (z. B. Opera GX, Chrome) „dunkle Seiten erzwingen“ und weiße Flächen umfärben */
+:root { color-scheme: dark; }
