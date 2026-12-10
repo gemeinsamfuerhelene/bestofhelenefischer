@@ -1,6 +1,6 @@
 // Gemeinsame Darstellung einer Sammelkarte (Sammelalbum + Freischalt-Pop-up).
 // Solange keine eigene Grafik hinterlegt ist, zeichnet die Karte einen
-// austauschbaren Platzhalter im Fanwelt-Stil (Bordeaux & Gold).
+// austauschbaren Platzhalter im Fanwelt-Stil.
 import { esc, safeUrl } from './app.js';
 
 export const SELTENHEIT = {
@@ -31,4 +31,67 @@ export function karteHtml(k, { gesperrt = false, gross = false } = {}) {
       <div class="sk-fuss"><span>${esc(k.seltenheit)}</span><span class="sk-punkte">+${Number(k.punkte) || 0}</span></div>
     </div>
   </div>`;
+}
+
+// ---------------------------------------------------------------------
+//  Rückseite + Umdrehen
+// ---------------------------------------------------------------------
+// Eigenes Bild für die Kartenrückseite (z. B. das Instagram-Profilbild der Fanwelt):
+// Datei in img/ hochladen und hier eintragen, z. B. 'img/kartenrueckseite.jpg'.
+// Leer = Rückseite im Fanwelt-Stil.
+export const RUECKSEITE_BILD = 'img/kartenrueckseite.jpg';
+
+export function rueckseiteHtml(k, { gross = false, info = '' } = {}) {
+  const s = SELTENHEIT[k.seltenheit] || SELTENHEIT['Gewöhnlich'];
+  const bild = RUECKSEITE_BILD ? safeUrl(RUECKSEITE_BILD) : '';
+  // Mit Bild: das Fanwelt-Logo füllt die ganze Rückseite.
+  // Im Album (info) bleibt die gemusterte Rückseite, damit der Text gut lesbar ist.
+  const hinter = bild && !info ? `<img class="sk-rueck-bild" src="${esc(bild)}" alt="" loading="lazy">` : '';
+  const mitte = info
+    ? `<div class="sk-rueck-info">${info}</div>`
+    : bild ? ''
+      : `<div class="sk-rueck-mitte"><span class="sk-rueck-stern" aria-hidden="true">✦</span><span class="sk-rueck-titel">WIR<br>SAMMELN</span></div>`;
+  const fuss = hinter ? '' : '<div class="sk-rueck-fuss">HELENE-FANWELT.DE</div>';
+  return `<div class="sk sk-rueck ${s.klasse}${gross ? ' sk-gross' : ''}${hinter ? ' sk-rueck-mit-bild' : ''}">
+    <div class="sk-rahmen">${hinter}${mitte}${fuss}</div>
+  </div>`;
+}
+
+// Karte mit Vorder- und Rückseite. verdeckt = Rückseite zeigt nach vorne.
+export function drehkarteHtml(k, { gross = false, verdeckt = false, info = '', drehbar = false } = {}) {
+  const extra = drehbar ? ' tabindex="0" role="button" aria-label="Karte umdrehen"' : '';
+  return `<div class="sk-dreh${verdeckt ? ' ist-verdeckt' : ''}${gross ? ' sk-dreh-gross' : ''}${drehbar ? ' ist-drehbar' : ''}"${extra}>
+    <div class="sk-dreh-innen">
+      <div class="sk-seite sk-vorne">${karteHtml(k, { gross })}</div>
+      <div class="sk-seite sk-hinten">${rueckseiteHtml(k, { gross, info })}</div>
+    </div>
+  </div>`;
+}
+
+// Sternenstaub: weiße Funken, die aus einem Element heraussprühen und verglühen
+export function sternenstaub(el, anzahl = 34) {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches || !el.animate) return;
+  const r = el.getBoundingClientRect();
+  const lage = document.createElement('div');
+  lage.className = 'sk-staub';
+  document.body.append(lage);
+  for (let i = 0; i < anzahl; i++) {
+    const t = document.createElement('i');
+    const stern = i % 4 === 0;
+    t.textContent = stern ? '✦' : '';
+    t.className = stern ? 'sk-staub-stern' : 'sk-staub-punkt';
+    const x = r.left + r.width / 2 + (Math.random() - .5) * r.width * .6;
+    const y = r.top + r.height / 2 + (Math.random() - .5) * r.height * .6;
+    t.style.left = x + 'px'; t.style.top = y + 'px';
+    lage.append(t);
+    const w = Math.random() * Math.PI * 2, weit = 90 + Math.random() * 170;
+    const dx = Math.cos(w) * weit, dy = Math.sin(w) * weit - 30;
+    const g = .6 + Math.random() * 1.1;
+    t.animate([
+      { transform: 'translate(-50%,-50%) scale(0)', opacity: 0 },
+      { transform: `translate(calc(-50% + ${dx * .35}px), calc(-50% + ${dy * .35}px)) scale(${g})`, opacity: 1, offset: .25 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 40}px)) scale(${g * .3})`, opacity: 0 },
+    ], { duration: 900 + Math.random() * 700, delay: Math.random() * 180, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+  }
+  setTimeout(() => lage.remove(), 2000);
 }

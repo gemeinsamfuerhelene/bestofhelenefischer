@@ -1417,8 +1417,10 @@ html[data-theme] .erfolge-tabs a[aria-current="page"], .erfolge-tabs a[aria-curr
 .sa-raster { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1.4rem 1.1rem; }
 .sa-eintrag { display: flex; flex-direction: column; align-items: center; gap: .6rem; }
 .sa-eintrag .sk { max-width: 170px; }
-.sa-hat .sk { transition: transform .2s; }
-.sa-hat .sk:hover { transform: translateY(-4px) rotate(-1deg); }
+.sa-hat .sk-dreh { transition: transform .2s; }
+.sa-hat .sk-dreh:hover { transform: translateY(-4px) rotate(-1deg); }
+.sa-eintrag .sk-dreh { max-width: 170px; }
+.sa-tipp { color: var(--muted); font-size: .9rem; margin: -.4rem 0 1rem; }
 .sa-info { width: 100%; max-width: 190px; font-size: .85rem; }
 #sammelalbum .sa-info p { margin: .2rem 0; font-size: .85rem; line-height: 1.45; }
 .sa-erhalten { color: #fff; font-weight: 600; }
@@ -1507,3 +1509,55 @@ body.sp-offen { overflow: hidden; }
 .sa-edition-kopf h3 { margin: 0; font-size: 1.05rem; letter-spacing: .12em; text-transform: uppercase; }
 .sa-edition-kopf span { color: var(--muted); font-size: .9rem; }
 .sa-edition-kopf .sa-balken { flex: 1 1 160px; max-width: 260px; margin: 0 0 0 auto; }
+
+/* ---------- Karten umdrehen ---------- */
+.sk-dreh { width: 100%; max-width: 190px; aspect-ratio: 5 / 7; perspective: 1100px; }
+.sk-dreh-gross { max-width: 230px; }
+.sp-karte .sk-dreh { max-width: 210px; }
+.sk-dreh-innen { position: relative; width: 100%; height: 100%; display: grid; transform-style: preserve-3d;
+  transition: transform .85s cubic-bezier(.3,1.25,.45,1); }
+.sk-dreh.ist-verdeckt .sk-dreh-innen { transform: rotateY(180deg); }
+.sk-seite { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sk-seite .sk { max-width: none; width: 100%; height: 100%; }
+.sk-hinten { transform: rotateY(180deg); }
+.sk-dreh.ist-drehbar { cursor: pointer; }
+.sk-dreh.ist-drehbar:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 12px; }
+.sp-fenster .sk-dreh.ist-verdeckt { cursor: pointer; animation: sk-wackeln 2.4s ease-in-out 1s infinite; }
+@keyframes sk-wackeln { 0%, 86%, 100% { transform: none; } 90% { transform: rotate(-2deg) scale(1.02); } 95% { transform: rotate(2deg) scale(1.02); } }
+
+/* Rückseite im Fanwelt-Stil */
+.sk-rueck .sk-rahmen { justify-content: center; align-items: center; gap: 0;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 1px, transparent 1px 11px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.05) 0 1px, transparent 1px 11px),
+    radial-gradient(circle at 50% 42%, #b8121c 0%, #6e0a12 55%, #320308 100%);
+  border: 1px solid rgba(255,255,255,.75); outline: 1px solid rgba(255,255,255,.35); outline-offset: -7px; }
+.sk-rueck-mitte { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6cqi; }
+.sk-rueck-stern { width: 42cqi; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid rgba(255,255,255,.75); font-size: 22cqi; line-height: 1; color: #fff; background: rgba(0,0,0,.12); }
+.sk-rueck-titel { font-family: var(--font-display); font-size: max(10px, 9cqi); letter-spacing: .3em; line-height: 1.35; text-align: center; padding-left: .3em; }
+.sk-rueck-fuss { font-size: max(7px, 4.6cqi); letter-spacing: .25em; opacity: .8; padding-bottom: 2%; }
+.sk-rueck-logo { flex: 1; display: grid; place-items: center; width: 100%; }
+.sk-rueck-logo img { width: 70%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 2px solid #fff; }
+.sk-rueck-info { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2.5cqi; text-align: center; width: 100%; }
+.sk-rueck-info small { font-size: max(7px, 4.6cqi); letter-spacing: .2em; text-transform: uppercase; opacity: .75; }
+.sk-rueck-info strong { font-family: var(--font-display); font-weight: 400; font-size: max(10px, 7.4cqi); line-height: 1.2; }
+.sk-rueck-info hr { width: 40%; margin: 2cqi auto; border: 0; border-top: 1px solid rgba(255,255,255,.4); }
+
+/* Sternenstaub */
+.sk-staub { position: fixed; inset: 0; pointer-events: none; z-index: 1100; }
+.sk-staub i { position: fixed; display: block; font-style: normal; }
+.sk-staub-punkt { width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px rgba(255,255,255,.7); }
+.sk-staub-stern { color: #fff; font-size: 16px; line-height: 1; text-shadow: 0 0 8px rgba(255,255,255,.8); }
+.sp-faecher-karte .sk-dreh { max-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-dreh-innen { transition: none; }
+  .sp-fenster .sk-dreh.ist-verdeckt { animation: none; }
+}
+
+/* Rückseite mit dem Fanwelt-Logo (Instagram-Profilbild) */
+.sk-rueck-mit-bild .sk-rahmen { background: #b8121c; }
+.sk-rueck-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.sk-rueck-bild.ist-dunkel { filter: brightness(.38) saturate(.9); }
+.sk-rueck-mit-bild .sk-rueck-info { position: relative; z-index: 1; }

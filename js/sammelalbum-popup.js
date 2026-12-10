@@ -4,9 +4,9 @@
 // Nach Aktionen (Top-Liste gespeichert, Stimme abgegeben …) feuern die Seiten
 // das Ereignis „fanwelt:aktion“ – dann wird sofort erneut geprüft.
 import { supabase, esc } from './app.js';
-import { karteHtml } from './sammelkarte.js';
+import { karteHtml, drehkarteHtml, sternenstaub } from './sammelkarte.js';
 
-let warteschlange = [], offen = false, name = '', letztePruefung = 0, laeuft = false;
+let warteschlange = [], gezeigt = [], offen = false, name = '', letztePruefung = 0, laeuft = false;
 const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function pruefen() {
@@ -17,14 +17,17 @@ async function pruefen() {
     const { data, error } = await supabase.rpc('sammelalbum_pruefen');
     if (error || !data) return;
     name = data.name || '';
-    const bekannt = new Set(warteschlange.flat().map(k => k.id));
+    const bekannt = new Set(warteschlange.flatMap(g => g.karten).map(k => k.id).concat(gezeigt));
     const neu = (data.neu || []).filter(k => !bekannt.has(k.id));
     if (!neu.length) return;
-    // Rückwirkend erhaltene Karten kommen gesammelt in EINEM Willkommens-Fenster,
-    // neue Karten einzeln nacheinander.
+    // Rückwirkend erhaltene Karten: EIN Willkommens-Fenster, direkt aufgedeckt.
+    // Neue Karten: alle zusammen in EINEM Fenster – verdeckt, ein Tipp deckt alle auf.
     const alt = neu.filter(k => k.rueckwirkend), frisch = neu.filter(k => !k.rueckwirkend);
-    if (alt.length) warteschlange.push(alt);
-    frisch.forEach(k => warteschlange.push([k]));
+    if (alt.length) warteschlange.push({ typ: 'willkommen', karten: alt });
+    if (frisch.length) {
+      const wartend = warteschlange.find(g => g.typ === 'neu');
+      if (wartend) wartend.karten.push(...frisch); else warteschlange.push({ typ: 'neu', karten: frisch });
+    }
     if (!offen) zeigen();
   } catch { /* Sammelalbum darf die Seite nie stören */ } finally { laeuft = false; }
 }
@@ -44,27 +47,48 @@ function funkeln() {
 }
 
 function zeigen() {
-  const gruppe = warteschlange.shift();
-  if (!gruppe) { offen = false; return; }
+  const g = warteschlange.shift();
+  if (!g) { offen = false; return; }
   offen = true;
+  const gruppe = g.karten;
+  gezeigt.push(...gruppe.map(k => k.id));
   const vorher = document.activeElement;
   const anrede = name ? `, ${esc(name)}` : '';
-  const sammel = gruppe.length > 1 || gruppe[0].rueckwirkend;
   const punkte = gruppe.reduce((s, k) => s + (Number(k.punkte) || 0), 0);
-  const rest = warteschlange.length;
+  const viele = gruppe.length > 1;
+  // Bei sehr vielen neuen Karten (z. B. beim Start) sofort aufgedeckt zeigen – kein Klick-Marathon
+  const verdeckt = g.typ === 'neu' && gruppe.length <= 6 && !ruhig();
+  const faecher = (dreh) => `<div class="sp-faecher">${gruppe.slice(0, 5).map((k, i) => `<div class="sp-faecher-karte" style="--i:${i - Math.min(gruppe.length, 5) / 2 + .5}">${dreh ? drehkarteHtml(k, { verdeckt: true }) : karteHtml(k)}</div>`).join('')}</div>
+       ${gruppe.length > 5 ? `<p class="sp-text sp-klein">… und ${gruppe.length - 5} weitere</p>` : ''}`;
 
-  const inhalt = sammel
-    ? `<p class="sp-eyebrow">✦ WIR SAMMELN ✦</p>
+  let inhalt;
+  if (g.typ === 'willkommen') {
+    inhalt = `<p class="sp-eyebrow">✦ WIR SAMMELN ✦</p>
        <h2 id="sp-titel">Willkommen im Sammelalbum${anrede}!</h2>
-       <p class="sp-text">Für alles, was du in der Fanwelt schon erlebt hast, bekommst du ${gruppe.length === 1 ? 'deine erste Karte' : `<strong>${gruppe.length} Sammelkarten</strong>`} geschenkt:</p>
-       <div class="sp-faecher">${gruppe.slice(0, 5).map((k, i) => `<div class="sp-faecher-karte" style="--i:${i - Math.min(gruppe.length, 5) / 2 + .5}">${karteHtml(k)}</div>`).join('')}</div>
-       ${gruppe.length > 5 ? `<p class="sp-text sp-klein">… und ${gruppe.length - 5} weitere</p>` : ''}
-       <p class="sp-punkte">+${punkte} Punkte</p>`
-    : `<p class="sp-eyebrow">✦ Neue Sammelkarte ✦</p>
+       <p class="sp-text">Für alles, was du in der Fanwelt schon erlebt hast, bekommst du ${viele ? `<strong>${gruppe.length} Sammelkarten</strong>` : 'deine erste Karte'} geschenkt:</p>
+       ${faecher(false)}<p class="sp-punkte">+${punkte} Punkte</p>`;
+  } else if (verdeckt) {
+    inhalt = `<p class="sp-eyebrow">✦ ${viele ? `${gruppe.length} neue Sammelkarten` : 'Neue Sammelkarte'} ✦</p>
+       <h2 id="sp-titel">${viele ? 'Überraschung' : 'Eine Überraschung'} für dich${anrede}!</h2>
+       ${viele ? faecher(true) : `<div class="sp-karte">${drehkarteHtml(gruppe[0], { gross: true, verdeckt: true })}</div>`}
+       <p class="sp-text sp-hinweis">${viele ? 'Tippe auf die Karten, um alle aufzudecken.' : 'Tippe auf die Karte, um sie aufzudecken.'}</p>
+       <div class="sp-danach" hidden>
+         ${!viele && gruppe[0].kategorie ? `<p class="sp-text sp-klein">${esc(gruppe[0].icon || '')} ${esc(gruppe[0].kategorie)}</p>` : ''}
+         <p class="sp-punkte">+${punkte} Punkte</p>
+       </div>`;
+  } else {
+    inhalt = `<p class="sp-eyebrow">✦ ${viele ? `${gruppe.length} neue Sammelkarten` : 'Neue Sammelkarte'} ✦</p>
        <h2 id="sp-titel">Glückwunsch${anrede}!</h2>
-       <div class="sp-karte">${karteHtml(gruppe[0], { gross: true })}</div>
-       ${gruppe[0].kategorie ? `<p class="sp-text sp-klein">${esc(gruppe[0].icon || '')} ${esc(gruppe[0].kategorie)}</p>` : ''}
-       <p class="sp-punkte">+${Number(gruppe[0].punkte) || 0} Punkte</p>`;
+       ${viele ? faecher(false) : `<div class="sp-karte">${karteHtml(gruppe[0], { gross: true })}</div>
+       ${gruppe[0].kategorie ? `<p class="sp-text sp-klein">${esc(gruppe[0].icon || '')} ${esc(gruppe[0].kategorie)}</p>` : ''}`}
+       <p class="sp-punkte">+${punkte} Punkte</p>`;
+  }
+
+  const rest = () => warteschlange.length;
+  const knoepfeFertig = () => `<a class="btn" href="sammelalbum.html">Zum Sammelalbum</a>
+      <button class="btn btn-ghost" type="button" data-zu>${rest() ? 'Weiter' : 'Schließen'}</button>`;
+  const knoepfeVerdeckt = `<button class="btn" type="button" data-aufdecken>${viele ? 'Alle aufdecken' : 'Aufdecken'}</button>
+      <button class="btn btn-ghost" type="button" data-ueberspringen>Überspringen</button>`;
 
   const el = document.createElement('div');
   el.className = 'sp-hintergrund' + (ruhig() ? ' sp-ruhig' : '');
@@ -72,10 +96,7 @@ function zeigen() {
       ${funkeln()}
       <button class="sp-zu" type="button" aria-label="Schließen">×</button>
       <div class="sp-inhalt">${inhalt}
-        <div class="sp-knoepfe">
-          <a class="btn" href="sammelalbum.html">Zum Sammelalbum</a>
-          <button class="btn btn-ghost" type="button" data-zu>${rest ? `Weiter (${rest})` : 'Schließen'}</button>
-        </div>
+        <div class="sp-knoepfe">${verdeckt ? knoepfeVerdeckt : knoepfeFertig()}</div>
       </div>
     </div>`;
   document.body.append(el);
@@ -85,8 +106,31 @@ function zeigen() {
   // Sofort als gesehen markieren: jede Animation erscheint nur EIN Mal
   supabase.rpc('sammelkarten_gesehen', { p_ids: gruppe.map(k => k.id) }).then(() => {}, () => {});
 
-  const schliessen = () => {
+  let aufgedeckt = !verdeckt;
+  const aufdecken = () => {
+    if (aufgedeckt) return;
+    aufgedeckt = true;
+    el.querySelectorAll('.sk-dreh.ist-verdeckt').forEach((d, i) => {
+      d.classList.remove('ist-verdeckt');
+      setTimeout(() => sternenstaub(d, viele ? 18 : 40), 260);   // mitten in der Drehung
+    });
+    setTimeout(() => {
+      const h = el.querySelector('#sp-titel');
+      if (h) h.textContent = `Glückwunsch${name ? ', ' + name : ''}!`;
+      el.querySelector('.sp-hinweis')?.remove();
+      const d = el.querySelector('.sp-danach'); if (d) d.hidden = false;
+      el.querySelector('.sp-knoepfe').innerHTML = knoepfeFertig();
+      el.querySelector('[data-zu]')?.focus();
+    }, 650);
+  };
+
+  const schliessen = (alles = false) => {
     document.removeEventListener('keydown', taste);
+    if (alles) {   // „Überspringen“: alle wartenden Fenster gleich mit erledigen
+      const ids = warteschlange.flatMap(x => x.karten).map(k => k.id);
+      warteschlange = [];
+      if (ids.length) supabase.rpc('sammelkarten_gesehen', { p_ids: ids }).then(() => {}, () => {});
+    }
     el.classList.remove('sp-sichtbar');
     setTimeout(() => {
       el.remove();
@@ -96,6 +140,7 @@ function zeigen() {
   };
   const taste = e => {
     if (e.key === 'Escape') schliessen();
+    if (!aufgedeckt && (e.key === 'Enter' || e.key === ' ') && document.activeElement?.matches('[data-aufdecken]')) { e.preventDefault(); aufdecken(); }
     if (e.key === 'Tab') {   // Fokus im Fenster halten
       const f = [...el.querySelectorAll('a,button')];
       if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
@@ -103,8 +148,12 @@ function zeigen() {
     }
   };
   document.addEventListener('keydown', taste);
-  el.addEventListener('click', e => { if (e.target === el || e.target.closest('.sp-zu,[data-zu]')) schliessen(); });
-  el.querySelector('[data-zu]').focus();
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-ueberspringen]')) return schliessen(true);
+    if (e.target.closest('[data-aufdecken]') || e.target.closest('.sk-dreh')) return aufdecken();
+    if (e.target === el || e.target.closest('.sp-zu,[data-zu]')) schliessen();
+  });
+  el.querySelector(verdeckt ? '[data-aufdecken]' : '[data-zu]')?.focus();
 }
 
 export function starten() {

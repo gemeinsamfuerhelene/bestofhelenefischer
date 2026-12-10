@@ -2,7 +2,7 @@
 // Alle Zahlen kommen fertig berechnet aus der Datenbank (mein_sammelalbum):
 // Der Browser zeigt nur an, er kann nichts freischalten.
 import { supabase, initLayout, esc, msgHtml, SAMMELALBUM_FUER_ALLE } from '../app.js';
-import { karteHtml } from '../sammelkarte.js';
+import { karteHtml, drehkarteHtml, sternenstaub } from '../sammelkarte.js';
 
 const root = document.getElementById('sammelalbum');
 const { profile } = await initLayout({ requireLogin: true });
@@ -81,8 +81,13 @@ function infoHtml(k) {
     ${balken(k)}${link ? `<a class="sa-los" href="${link[0]}">${link[1]} →</a>` : ''}`;
 }
 
+const kurzDatum = d => new Date(d).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Berlin' });
+// Rückseite gesammelter Karten: wann erhalten, welche Nummer, wie selten
+const rueckInfo = k => `<small>Erhalten am</small><strong>${kurzDatum(k.am)}</strong><hr>
+  <small>Karte</small><strong>Nr. ${karten.indexOf(k) + 1} von ${karten.length}</strong><hr>
+  <small>Seltenheit</small><strong>${esc(k.seltenheit)}</strong>`;
 const eintrag = k => `<li class="sa-eintrag${k.hat ? ' sa-hat' : ''}" data-kat="${k.kategorie_id ?? ''}" data-selt="${esc(k.seltenheit)}" data-hat="${k.hat ? 1 : 0}">
-    ${karteHtml(k, { gesperrt: !k.hat })}
+    ${k.hat ? drehkarteHtml(k, { drehbar: true, info: rueckInfo(k) }) : karteHtml(k, { gesperrt: true })}
     <div class="sa-info">${infoHtml(k)}</div>
   </li>`;
 
@@ -124,6 +129,7 @@ root.innerHTML = `
       <h2>${esc(naechste.titel)}</h2>${infoHtml(naechste)}</div>
   </section>` : ''}
 
+  ${gesammelt.length ? '<p class="sa-tipp">✦ Tippe auf eine gesammelte Karte, um sie umzudrehen.</p>' : ''}
   <div class="sa-filter" role="group" aria-label="Karten filtern">
     <div class="sa-chips">
       <button type="button" class="sa-chip aktiv" data-kat="">Alle</button>
@@ -178,3 +184,15 @@ root.querySelector('.sa-chips').addEventListener('click', e => {
 });
 document.getElementById('sa-selt').addEventListener('change', filtern);
 document.getElementById('sa-status').addEventListener('change', filtern);
+
+// ---------- Karten umdrehen ----------
+const drehen = d => {
+  const zu = !d.classList.contains('ist-verdeckt');
+  d.classList.toggle('ist-verdeckt', zu);
+  if (!zu) setTimeout(() => sternenstaub(d, 14), 250);   // beim Zurückdrehen ein Hauch Sternenstaub
+};
+root.addEventListener('click', e => { const d = e.target.closest('.sk-dreh.ist-drehbar'); if (d) drehen(d); });
+root.addEventListener('keydown', e => {
+  const d = e.target.closest?.('.sk-dreh.ist-drehbar');
+  if (d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); drehen(d); }
+});
