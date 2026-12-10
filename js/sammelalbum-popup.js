@@ -26,7 +26,11 @@ async function pruefen() {
     // Rückwirkend erhaltene Karten: EIN Willkommens-Fenster, direkt aufgedeckt.
     // Neue Karten: alle zusammen in EINEM Fenster – verdeckt, ein Tipp deckt alle auf.
     const alt = neu.filter(k => k.rueckwirkend), frisch = neu.filter(k => !k.rueckwirkend);
-    if (alt.length) warteschlange.push({ typ: 'willkommen', karten: alt });
+    if (alt.length) {
+      // Wer schon Karten gesehen hat, ist kein Neuling mehr: dann „neue Karten nachgereicht“ statt „Willkommen“
+      const { count } = await supabase.from('sammel_freischaltungen').select('id', { count: 'exact', head: true }).eq('gesehen', true);
+      warteschlange.push({ typ: count ? 'nachtrag' : 'willkommen', karten: alt });
+    }
     if (frisch.length) {
       const wartend = warteschlange.find(g => g.typ === 'neu');
       if (wartend) wartend.karten.push(...frisch); else warteschlange.push({ typ: 'neu', karten: frisch });
@@ -80,6 +84,11 @@ async function zeigen() {
     inhalt = `<p class="sp-eyebrow">✦ WIR SAMMELN ✦</p>
        <h2 id="sp-titel">Willkommen im Sammelalbum${anrede}!</h2>
        <p class="sp-text">Für alles, was du in der Fanwelt schon erlebt hast, bekommst du ${viele ? `<strong>${gruppe.length} Sammelkarten</strong>` : 'deine erste Karte'} geschenkt:</p>
+       ${faecher(false)}<p class="sp-punkte">+${punkte} Punkte</p>`;
+  } else if (g.typ === 'nachtrag') {
+    inhalt = `<p class="sp-eyebrow">✦ Neu im Sammelalbum ✦</p>
+       <h2 id="sp-titel">${viele ? 'Neue Karten' : 'Eine neue Karte'} für dich${anrede}!</h2>
+       <p class="sp-text">Im Sammelalbum gibt es neue Karten – und für das, was du schon erlebt hast, bekommst du ${viele ? `<strong>${gruppe.length} davon</strong>` : 'diese hier'} direkt geschenkt:</p>
        ${faecher(false)}<p class="sp-punkte">+${punkte} Punkte</p>`;
   } else if (verdeckt) {
     inhalt = `<p class="sp-eyebrow">✦ ${viele ? `${gruppe.length} neue Sammelkarten` : 'Neue Sammelkarte'} ✦</p>

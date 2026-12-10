@@ -14,7 +14,7 @@ export function karteHtml(k, { gesperrt = false, gross = false } = {}) {
   const s = SELTENHEIT[k.seltenheit] || SELTENHEIT['Gewöhnlich'];
   const bild = k.bild_url ? safeUrl(k.bild_url) : '';
   const motiv = bild
-    ? `<img class="sk-bild" src="${esc(bild)}" alt="" loading="lazy">`
+    ? `<img class="sk-bild" src="${esc(bild)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`
     : `<span class="sk-emblem" aria-hidden="true"><span>${esc(k.icon || '✦')}</span></span>`;
   // Lange Titel (z. B. „Und morgen früh küss' ich dich wach“) etwas kleiner setzen, damit alles auf die Karte passt
   const lang = String(k.titel || '').length > 22 || String(k.titel || '').split(/\s+/).some(w => w.length > 13);
