@@ -46,7 +46,7 @@ export function rueckseiteHtml(k, { gross = false, info = '' } = {}) {
   const bild = RUECKSEITE_BILD ? safeUrl(RUECKSEITE_BILD) : '';
   // Mit Bild: das Fanwelt-Logo füllt die ganze Rückseite.
   // Im Album (info) bleibt die gemusterte Rückseite, damit der Text gut lesbar ist.
-  const hinter = bild && !info ? `<img class="sk-rueck-bild" src="${esc(bild)}" alt="" loading="lazy">` : '';
+  const hinter = bild && !info ? `<img class="sk-rueck-bild" src="${esc(bild)}" alt="" decoding="sync">` : '';
   const mitte = info
     ? `<div class="sk-rueck-info">${info}</div>`
     : bild ? ''

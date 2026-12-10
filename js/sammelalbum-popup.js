@@ -4,7 +4,7 @@
 // Nach Aktionen (Top-Liste gespeichert, Stimme abgegeben …) feuern die Seiten
 // das Ereignis „fanwelt:aktion“ – dann wird sofort erneut geprüft.
 import { supabase, esc } from './app.js';
-import { karteHtml, drehkarteHtml, sternenstaub } from './sammelkarte.js';
+import { karteHtml, drehkarteHtml, sternenstaub, RUECKSEITE_BILD } from './sammelkarte.js';
 
 let warteschlange = [], gezeigt = [], offen = false, name = '', letztePruefung = 0, laeuft = false;
 const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,10 +46,21 @@ function funkeln() {
   return `<div class="sp-funkeln" aria-hidden="true">${h}</div>`;
 }
 
-function zeigen() {
+// Bilder vorab laden, damit Rückseite und Motiv sofort komplett da sind (max. 2,5 Sekunden warten)
+function vorladen(urls) {
+  const eins = url => new Promise(ok => {
+    const img = new Image();
+    img.onload = img.onerror = () => (img.decode ? img.decode().catch(() => {}).then(ok) : ok());
+    img.src = url;
+  });
+  return Promise.race([Promise.all(urls.filter(Boolean).map(eins)), new Promise(ok => setTimeout(ok, 2500))]);
+}
+
+async function zeigen() {
   const g = warteschlange.shift();
   if (!g) { offen = false; return; }
   offen = true;
+  await vorladen([RUECKSEITE_BILD, ...g.karten.map(k => k.bild_url)]);
   const gruppe = g.karten;
   gezeigt.push(...gruppe.map(k => k.id));
   const vorher = document.activeElement;
@@ -157,6 +168,7 @@ function zeigen() {
 }
 
 export function starten() {
+  if (RUECKSEITE_BILD) vorladen([RUECKSEITE_BILD]);   // schon beim Seitenaufruf in den Speicher holen
   pruefen();
   let t;   // mehrere Aktionen kurz hintereinander (z. B. Top-Liste sortieren) = eine Prüfung
   window.addEventListener('fanwelt:aktion', () => { clearTimeout(t); t = setTimeout(pruefen, 1500); });
