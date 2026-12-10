@@ -76,7 +76,6 @@ root.innerHTML = `
     <h1>Hallo, ${esc(name)}!</h1>
     <p class="meta">${nummer ? `Mitglied ${nummer} · ` : ''}dabei seit ${datum(seit)}</p>
     ${ersteStunde ? '<p class="mb-band">★ Mitglied der ersten Stunde ★</p>' : ''}
-    ${SAMMELALBUM_FUER_ALLE || profile.is_admin ? '<p><a class="btn" href="sammelalbum.html">✦ Mein Sammelalbum</a></p>' : ''}
   </header>
   <div class="mb-raster">
     <section class="card mb-karte mb-breit">

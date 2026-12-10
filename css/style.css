@@ -1638,3 +1638,8 @@ html[data-theme] .sb-zeige h2 { margin: 0 0 .8rem; font-size: 1.1rem; }
 html[data-theme] .sb h2 { margin-top: 0; }
 .sb-vitrine { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
 .sb-vitrine .sk-untertitel { display: none; }
+.mein-tabs { margin-top: 0; }
+@media (max-width: 640px) {
+  .mein-tabs { flex-wrap: nowrap; overflow-x: auto; margin-left: -1rem; margin-right: -1rem; padding: 0 1rem .3rem; scrollbar-width: thin; }
+  .mein-tabs a { flex: 0 0 auto; white-space: nowrap; }
+}

@@ -309,7 +309,8 @@ export async function initLayout({ requireLogin = false } = {}) {
   }
 
   // Unterseiten, die im Menü unter einem gemeinsamen Punkt stehen
-  const MENUE_ALIAS = { 'auszeichnungen.html': 'charts.html', 'musikpreise.html': 'charts.html', 'erfolge.html': 'charts.html', 'mitglied.html': 'mitglieder.html' };
+  const MENUE_ALIAS = { 'auszeichnungen.html': 'charts.html', 'musikpreise.html': 'charts.html', 'erfolge.html': 'charts.html', 'mitglied.html': 'mitglieder.html',
+    'sammelalbum.html': 'mein-bereich.html', 'fanpass.html': 'mein-bereich.html', 'ranking.html': 'mein-bereich.html' };
   const menueSeite = MENUE_ALIAS[page] || page;
   const aktuell = h => h === menueSeite ? ' aria-current="page"' : '';
   const header = document.createElement('header');
@@ -318,11 +319,8 @@ export async function initLayout({ requireLogin = false } = {}) {
   if (user) {
     // Mitglieder sehen unter „Fans“ zusätzlich die Mitgliederliste
     const gruppen = [...MENUE.map(([n, l]) => n === 'Fans' ? [n, [...l, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]] : [n, l]), ['Mein Bereich', [
-      ['mein-bereich.html', 'Übersicht', 'Alles Persönliche auf einen Blick'],
-      ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', 'Mein Sammelalbum', 'Karten & Punkte sammeln']] : []),
-      ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],
-      ['fanpass.html', 'Mein Fanpass', 'Zum Ausdrucken & Teilen'],
-      ['ranking.html', 'Meine Top-Listen', 'Deine Lieblingssongs puzzeln'],
+      ['mein-bereich.html', 'Übersicht', (SAMMELALBUM_FUER_ALLE || profile?.is_admin ? 'Sammelalbum, ' : '') + 'Fanpass & Top-Listen'],
+      ['profil.html', profile?.username || 'Mein Profil', 'Profil, Steckbrief & Einstellungen'],
       ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
       ['#abmelden', 'Abmelden', 'Bis bald!'],
     ]]];
@@ -346,6 +344,23 @@ export async function initLayout({ requireLogin = false } = {}) {
         </div>
       </div>`;
     document.body.prepend(header);
+
+    // „Mein Bereich“: Reiter oben auf der Seite statt vieler Menüpunkte (wie bei „Erfolge“)
+    const MEIN_REITER = [
+      ['mein-bereich.html', '🏠', 'Übersicht'],
+      ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦', 'Sammelalbum']] : []),
+      ['fanpass.html', '🎫', 'Fanpass'],
+      ['ranking.html', '🎵', 'Top-Listen'],
+      ['profil.html#steckbrief', '📇', 'Steckbrief'],
+    ];
+    const hauptbereich = document.querySelector('main');
+    if (hauptbereich && MEIN_REITER.some(([h]) => h === page)) {
+      const nav = document.createElement('nav');
+      nav.className = 'erfolge-tabs mein-tabs';
+      nav.setAttribute('aria-label', 'Mein Bereich');
+      nav.innerHTML = MEIN_REITER.map(([h, i, l]) => `<a href="${h}"${h === page ? ' aria-current="page"' : ''}><span aria-hidden="true">${i}</span> ${l}</a>`).join('');
+      hauptbereich.prepend(nav);
+    }
 
     const knopf = header.querySelector('.menue-knopf');
     const panel = header.querySelector('.menue-panel');
