@@ -35,10 +35,12 @@ root.innerHTML = `
     <select id="hof-zeit" aria-label="Zeitraum wählen"></select>
   </div>
   <div id="hof-inhalt"><p class="meta">Lädt …</p></div>
-  <aside class="hof-regeln card">
-    <p><strong>So funktioniert's:</strong> Für jede Sammelkarte bekommst du Punkte. Die Monatsrangliste startet am 1. jedes Monats bei null, die Jahresrangliste am 1. Januar. In der ewigen Bestenliste zählt alles.</p>
+  <details class="hof-regeln card" open>
+    <summary><strong>So funktioniert's</strong></summary>
+    <p>Für jede Sammelkarte bekommst du Punkte. Die Monatsrangliste startet am 1. jedes Monats bei null, die Jahresrangliste am 1. Januar. In der ewigen Bestenliste zählt alles.</p>
     <p class="meta">Karten, die du zum Start rückwirkend geschenkt bekommen hast, zählen nur in der ewigen Bestenliste – so hat jeden Monat jeder die gleiche Chance. Das Team der Fanwelt läuft außer Konkurrenz. Du möchtest nicht in der Hall of Fame stehen? Das kannst du in deinem <a href="profil.html#steckbrief">Profil</a> ausschalten.</p>
-  </aside>`;
+  </details>`;
+if (matchMedia('(max-width: 640px)').matches) root.querySelector('.hof-regeln').open = false;
 
 const zeitWahl = document.getElementById('hof-zeit');
 function zeitOptionen() {

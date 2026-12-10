@@ -1,5 +1,5 @@
 import { zeigeMitglied } from '../mitglied.js';
-import { supabase, initLayout, esc, fmtDate, msgHtml, deFehler, deleteBerichtBilder, CONTACT_EMAIL } from '../app.js';
+import { supabase, initLayout, esc, fmtDate, msgHtml, deFehler, deleteBerichtBilder, CONTACT_EMAIL, klappbar } from '../app.js';
 import { studioalben } from '../album-songs.js';
 
 const { user, profile: p } = await initLayout({ requireLogin: true });
@@ -216,8 +216,9 @@ async function steckbriefZeigen() {
         ${sicht('zeige_konzerte', 'Diesen Abschnitt anderen Mitgliedern zeigen')}
       </fieldset>
       <fieldset class="sb-block">
-        <legend>✨ Sammelalbum &amp; Mitgliederliste</legend>
+        <legend>✨ Sammelalbum, Hall of Fame &amp; Mitgliederliste</legend>
         ${sicht('zeige_sammelalbum', 'Meine Punkte und schönsten Sammelkarten im Steckbrief zeigen')}
+        ${'in_hall_of_fame' in profile ? `<label class="check sb-sicht"><input type="checkbox" name="in_hall_of_fame"${profile.in_hall_of_fame !== false ? ' checked' : ''}> 🏆 In der Hall of Fame erscheinen (Benutzername &amp; Punkte)</label>` : ''}
         <label class="check sb-sicht"><input type="checkbox" name="in_mitgliederliste"${profile.in_mitgliederliste !== false ? ' checked' : ''}> 📇 In der Mitgliederliste erscheinen (Name auf dem Fanpass &amp; Mitgliedsnummer)</label>
       </fieldset>
       <div class="actions">
@@ -227,6 +228,7 @@ async function steckbriefZeigen() {
       <div class="msg" aria-live="polite"></div>
     </form>`;
   document.getElementById('profil').after(box);
+  klappbar(box.querySelectorAll('.sb-block'), 'legend');   // Handy: Abschnitte antippen statt scrollen
 
   const f = box.querySelector('#sb-form');
   f.addEventListener('submit', async e => {
@@ -240,7 +242,7 @@ async function steckbriefZeigen() {
       lieblingskonzert: el['lieblingskonzert'].value.trim() || null,
       helene_moment: el['helene_moment'].value.trim() || null,
     };
-    for (const k of ['zeige_lieblingssongs', 'zeige_fan', 'zeige_konzerte', 'zeige_sammelalbum', 'in_mitgliederliste']) felder[k] = el[k].checked;
+    for (const k of ['zeige_lieblingssongs', 'zeige_fan', 'zeige_konzerte', 'zeige_sammelalbum', 'in_mitgliederliste', 'in_hall_of_fame']) if (el[k]) felder[k] = el[k].checked;
     const { error } = await supabase.from('profiles').update(felder).eq('id', user.id);
     if (error) { msg.innerHTML = msgHtml(deFehler(error), 'error'); return; }
     // Lieblingssongs: neue speichern, abgewählte löschen

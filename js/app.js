@@ -497,3 +497,21 @@ export function wennGelesen(el, fn) {
   const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { io.disconnect(); fn(); } }, { threshold: .6 });
   io.observe(el);
 }
+
+// ---------- Handy: lange Seiten in aufklappbare Abschnitte teilen ----------
+// Jeder Abschnitt braucht eine Überschrift (titelSel). Auf großen Bildschirmen bleibt alles offen.
+export function klappbar(abschnitte, titelSel, { offen = 0 } = {}) {
+  if (!matchMedia('(max-width: 640px)').matches) return;
+  [...abschnitte].forEach((el, i) => {
+    const t = el.querySelector(titelSel);
+    if (!t) return;
+    el.classList.add('klapp');
+    if (i >= offen) el.classList.add('zu');
+    t.classList.add('klapp-titel');
+    t.setAttribute('role', 'button'); t.tabIndex = 0;
+    t.setAttribute('aria-expanded', String(i < offen));
+    const umschalten = () => { const zu = el.classList.toggle('zu'); t.setAttribute('aria-expanded', String(!zu)); };
+    t.addEventListener('click', umschalten);
+    t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); umschalten(); } });
+  });
+}

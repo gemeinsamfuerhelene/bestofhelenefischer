@@ -1,6 +1,6 @@
 // Steckbrief eines Mitglieds: mitglied.html?nr=0001 (oder ?id=…)
 // Zeigt nur, was das Mitglied selbst freigegeben hat – das entscheidet der Server.
-import { supabase, initLayout, esc, fmtDate, msgHtml, sammelEreignis } from '../app.js';
+import { supabase, initLayout, esc, fmtDate, msgHtml, sammelEreignis, klappbar } from '../app.js';
 import { karteHtml } from '../sammelkarte.js';
 
 const root = document.getElementById('mitglied');
@@ -58,3 +58,4 @@ root.innerHTML = `
     ${block('📸 Fan-Erlebnisse', erlebnisse)}
   </div>
   ${nichts ? `<p class="meta mg-leer">${m.eigenes ? 'Du hast noch nichts freigegeben. Im <a href="profil.html#steckbrief">Profil</a> kannst du deinen Steckbrief ausfüllen und selbst entscheiden, was andere sehen.' : `${esc(m.username || 'Dieses Mitglied')} hat noch nichts im Steckbrief freigegeben.`}</p>` : ''}`;
+klappbar(root.querySelectorAll('.sb-zeige'), 'h2', { offen: 1 });   // Handy: erster Abschnitt offen, Rest antippen

@@ -1716,3 +1716,17 @@ a.hof-pod:hover { transform: translateY(-3px); transition: transform .15s; }
   .sa-eintrag .sa-erhalten .sa-rueck { display: none; }
   .sa-naechste .sa-beschr { display: block; }
 }
+
+/* ---------- Handy: aufklappbare Abschnitte (Steckbrief, Profil, Hall of Fame) ---------- */
+.klapp-titel { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; }
+.klapp-titel::after { content: '▾'; font-size: .9rem; opacity: .7; transition: transform .2s; }
+.klapp.zu > .klapp-titel::after { transform: rotate(-90deg); }
+.klapp.zu > :not(.klapp-titel) { display: none !important; }
+html[data-theme] .klapp.zu > h2.klapp-titel { margin-bottom: 0; }
+.klapp.zu.sb-block { padding-bottom: .9rem; }
+.klapp.zu.sb-block legend { margin-bottom: 0; }
+.hof-regeln > summary { cursor: pointer; list-style: none; margin-bottom: .6rem; }
+.hof-regeln > summary::-webkit-details-marker { display: none; }
+.hof-regeln > summary::after { content: ' ▾'; opacity: .7; }
+.hof-regeln:not([open]) > summary { margin-bottom: 0; }
+.hof-regeln:not([open]) > summary::after { content: ' ▸'; }
