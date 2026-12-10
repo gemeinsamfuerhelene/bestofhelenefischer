@@ -274,7 +274,7 @@ export function socialHtml() {
 const SCHNELL = [['index.html', 'Start'], ['news.html', 'News'], ['chat.html', 'Fan-Chat']];
 // WIR SAMMELN: solange false, sehen nur Admins das Sammelalbum (Menü, Seite, Pop-ups).
 // Zum Freischalten für alle Fans einfach auf true setzen.
-export const SAMMELALBUM_FUER_ALLE = false;
+export const SAMMELALBUM_FUER_ALLE = true;
 
 const MENUE = [
   ['Helene', [
