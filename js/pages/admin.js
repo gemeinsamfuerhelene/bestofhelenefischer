@@ -959,13 +959,17 @@ async function sammelVerwaltung(body) {
         <div class="actions"><button class="btn btn-small btn-ghost" data-mitglied="${m.id}" data-name="${esc(m.username || '')}">Öffnen</button></div></div>`).join('')}</div>`
       : '<p class="meta">Niemand gefunden.</p>';
   }
-  async function oeffnen(id, name) {
+  async function oeffnen(id, name, springen = true) {
     gewaehlt = { id, name };
+    // Gewähltes Mitglied in der Liste markieren und die Details gleich darunter anzeigen
+    liste.querySelectorAll('.admin-row').forEach(r => r.classList.toggle('sv-gewaehlt', r.querySelector(`[data-mitglied="${id}"]`) !== null));
+    detail.innerHTML = '<p class="meta">Lade Karten …</p>';
+    if (springen) detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const { data, error: e } = await supabase.rpc('sammel_admin_karten_von', { p_user: id });
-    if (e) { detail.innerHTML = msgHtml(e.message, 'error'); return; }
+    if (e) { detail.innerHTML = msgHtml('Konnte die Karten nicht laden: ' + e.message, 'error'); return; }
     const hat = new Set(data.karten.map(k => k.id));
     const f = data.fortschritt || {};
-    detail.innerHTML = `<hr><h3>${esc(name || '(ohne Namen)')}</h3>
+    detail.innerHTML = `<hr><div class="sv-kopf"><h3>${esc(name || '(ohne Namen)')}</h3><button class="btn btn-small btn-ghost" type="button" data-sv="hoch">↑ Zur Mitgliederliste</button></div>
       <p class="meta">Besuchstage ${f.besuchstage ?? 0} · Serie ${f.besuch_serie ?? 0} · Top-Listen ${f.toplisten ?? 0} · Votings ${f.voting ?? 0} · Konzerte ${f.erlebnisse ?? 0} · Chat ${f.chat ?? 0} · Gästebuch ${f.gaestebuch ?? 0}</p>
       <div class="field"><label for="sv-karte">Sondertrophäe / Karte von Hand vergeben</label>
         <select id="sv-karte"><option value="">– Karte wählen –</option>${(alleKarten || []).filter(k => !hat.has(k.id)).map(k => `<option value="${k.id}">${esc(k.titel)} (${esc(k.seltenheit)}, ${k.punkte} P.)</option>`).join('')}</select></div>
@@ -994,22 +998,23 @@ async function sammelVerwaltung(body) {
       if (!confirm('Karte wirklich entziehen? Die Punkte gehen mit.')) return;
       const { error: x } = await supabase.rpc('sammel_admin_entziehen', { p_user: gewaehlt.id, p_karte: Number(ent.dataset.entziehen) });
       if (x) return alert(x.message);
-      return oeffnen(gewaehlt.id, gewaehlt.name);
+      return oeffnen(gewaehlt.id, gewaehlt.name, false);
     }
     const a = e.target.closest('[data-sv]')?.dataset.sv;
+    if (a === 'hoch') { body.querySelector('#sv-suche').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (a === 'vergeben') {
       const k = Number(detail.querySelector('#sv-karte').value);
       if (!k) return;
       const { error: x } = await supabase.rpc('sammel_admin_vergeben', { p_user: gewaehlt.id, p_karte: k });
       if (x) { msg().innerHTML = msgHtml(x.message, 'error'); return; }
-      await oeffnen(gewaehlt.id, gewaehlt.name);
+      await oeffnen(gewaehlt.id, gewaehlt.name, false);
       msg().innerHTML = msgHtml('Karte vergeben – das Mitglied sieht beim nächsten Besuch das Pop-up.', 'ok');
     } else if (a === 'korrektur') {
       const p = Number(detail.querySelector('#sv-punkte').value);
       if (!p) return;
       const { error: x } = await supabase.rpc('sammel_admin_korrektur', { p_user: gewaehlt.id, p_punkte: p, p_grund: detail.querySelector('#sv-grund').value.trim() });
       if (x) { msg().innerHTML = msgHtml(x.message, 'error'); return; }
-      await oeffnen(gewaehlt.id, gewaehlt.name);
+      await oeffnen(gewaehlt.id, gewaehlt.name, false);
       msg().innerHTML = msgHtml('Korrektur gespeichert.', 'ok');
     }
   });

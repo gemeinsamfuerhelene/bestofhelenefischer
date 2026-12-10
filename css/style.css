@@ -1561,3 +1561,8 @@ body.sp-offen { overflow: hidden; }
 .sk-rueck-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .sk-rueck-bild.ist-dunkel { filter: brightness(.38) saturate(.9); }
 .sk-rueck-mit-bild .sk-rueck-info { position: relative; z-index: 1; }
+
+/* Admin: Karten vergeben */
+.admin-row.sv-gewaehlt { border-color: #fff; background: rgba(255,255,255,.06); }
+.sv-kopf { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; scroll-margin-top: 90px; }
+#sv-detail { scroll-margin-top: 90px; }
