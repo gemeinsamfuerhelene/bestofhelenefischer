@@ -132,6 +132,9 @@ export function newsKnoepfe(n, klein = false) {
 
 // ---------- News: Thema erkennen & kleine Infografik ----------
 const NEWS_THEMEN = [
+  // Sammelalbum vor „Musik“ prüfen – sonst greift das Wort „Album“
+  { key: 'fanwelt', label: 'Neu in der Fanwelt', re: /sammelalbum|sammelkarte|steckbrief|mitgliederliste/i,
+    icon: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>' },
   { key: 'musik',   label: 'Musik',          re: /album|single|song|cd\b|vinyl|stream|tracklist|deluxe/i,
     icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
   { key: 'tv',      label: 'TV-Tipp',        re: /\btv\b|voice|show|sendung|fernseh|zdf|ard|sat\.?1|rtl|joyn|mediathek/i,
