@@ -30,6 +30,7 @@ const sa = m.sammelalbum;
 const sammel = sa ? `<div class="sb-sa-zahlen"><div><strong>${Number(sa.punkte).toLocaleString('de-DE')}</strong><span>Punkte</span></div>
     <div><strong>${sa.karten}<small> / ${sa.gesamt}</small></strong><span>Karten</span></div></div>
     ${sa.vitrine?.length ? `<p class="eyebrow">Die schönsten Karten</p><div class="sb-vitrine">${sa.vitrine.map(k => karteHtml(k)).join('')}</div>` : ''}` : '';
+m.rankings = (m.rankings || []).filter(r => r.album !== 'Alle Studioalben');
 const listen = m.rankings?.length ? `<div class="sb-listen">${m.rankings.map(r => `<div class="sb-liste"><h3>${esc(r.album)}</h3><ol>
     ${(r.plaetze || []).slice(0, 5).map(s => s ? `<li>${esc(s)}</li>` : '').join('')}</ol></div>`).join('')}</div>` : '';
 const erlebnisse = m.erlebnisse?.length ? `<ul class="mg-erlebnisse">${m.erlebnisse.map(b => `<li><a href="erlebnisse.html#bericht-${b.id}">${esc(b.titel)}</a> <span class="meta">${[b.stadt, b.datum && fmtDate(b.datum)].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul>` : '';

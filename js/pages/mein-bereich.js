@@ -32,7 +32,7 @@ let stimme = null;
 if (v) stimme = (await supabase.from('voting_stimmen').select('platz1,platz2,platz3').eq('voting_id', v.id).maybeSingle()).data;
 
 const gefuellt = l => Array.isArray(l.songs?.plaetze) && l.songs.plaetze.some(Boolean);
-const meine = listen.filter(gefuellt);
+const meine = listen.filter(r => r.album !== 'Alle Studioalben').filter(gefuellt);
 const fertigeAlben = new Set(meine.map(l => l.album));
 const offen = alben.filter(a => !fertigeAlben.has(a.titel));
 const albumLink = a => `ranking.html?album=${encodeURIComponent(a)}`;

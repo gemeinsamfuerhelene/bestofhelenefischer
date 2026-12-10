@@ -4,7 +4,7 @@
 // oder mit den Pfeilen sortieren; gespeichert wird automatisch.
 import { supabase, initLayout, getProfile, esc, msgHtml } from '../app.js';
 
-const TOP = 20;
+const TOP = 20;              // nur für „Alle Studioalben“ – einzelne Alben haben so viele Plätze wie Songs
 const ALLE = 'Alle Studioalben';
 const root = document.getElementById('ranking');
 
@@ -69,13 +69,13 @@ const FARBEN = [['WIR-Rot', '#b5121b'], ['Bordeaux', '#6d0f2a'], ['Rosé', '#c24
 const STANDARD_FARBE = '#b5121b';
 
 // ---------- Oberfläche ----------
-// 20 leere Plätze + alle Songs als „Puzzleteile“. Teile per Ziehen (Maus/Finger)
+// Leere Plätze (so viele wie Songs) + alle Songs als „Puzzleteile“. Teile per Ziehen (Maus/Finger)
 // auf einen Platz legen – oder antippen und dann den Platz antippen.
 const startAlbum = new URLSearchParams(location.search).get('album') || (() => { try { return localStorage.getItem('ranking-album'); } catch { return null; } })();
-const optionen = [...alben.map(a => a.titel), ...(alben.some(a => a.typ === 'Standard-Album') ? [ALLE] : [])];
+const optionen = alben.map(a => a.titel);   // „Alle Studioalben“ gibt es nicht mehr – jedes Album wird einzeln gerankt
 let album = optionen.includes(startAlbum) ? startAlbum : optionen[0];
 let alleSongs = [];
-let anzahl = TOP;           // Plätze = Anzahl Songs, höchstens 20
+let anzahl = TOP;           // Plätze = Anzahl Songs (bei „Alle Studioalben“ höchstens 20)
 let plaetze = Array(TOP).fill(null);
 let extra = { name: '', insta: '', text: '', sterne: 0, farbe: '', autor: '', autor_insta: '', autor_fuer: '' };
 let gewaehlt = null;   // angetipptes Teil: { song, von: 'pool' | Platzindex }
@@ -185,7 +185,7 @@ async function laden() {
   oeffentlich = !!data?.oeffentlich;
   sichtZeigen();
   const gespeichert = Array.isArray(data?.songs?.plaetze) ? data.songs.plaetze : [];
-  anzahl = Math.min(TOP, alleSongs.length);
+  anzahl = album === ALLE ? Math.min(TOP, alleSongs.length) : alleSongs.length;   // Live-/Deluxe-Alben: alle Songs rankbar
   extra = { name: data?.songs?.name ?? profile.username ?? '', insta: data?.songs?.insta ?? profile.instagram ?? '', text: data?.songs?.text ?? '', sterne: Number(data?.songs?.sterne) || 0, farbe: data?.songs?.farbe || '', autor: data?.songs?.autor ?? '', autor_insta: data?.songs?.autor_insta ?? '', autor_fuer: data?.songs?.autor_fuer ?? '' };
   formFuellen();
   plaetze = Array.from({ length: anzahl }, (_, i) => {
@@ -659,27 +659,28 @@ async function zeichneBild() {
   const rest = plaetze.slice(3);
   if (rest.length) {
     y += story ? 22 : 12;
-    const spalten = rest.length <= 6 ? 1 : 2;      // wenige Songs: eine breite Spalte
+    const spalten = rest.length <= 6 ? 1 : rest.length <= 24 ? 2 : 3;   // wenige Songs: eine breite Spalte, sehr lange Alben: drei
     const spalteW = (W - 2 * P - 40 * (spalten - 1)) / spalten, proSpalte = Math.ceil(rest.length / spalten);
     // Zeilenhöhe an den freien Platz anpassen (kurze Alben wirken nicht leer, lange passen trotzdem)
     const reserve = extra.text ? (story ? 240 : 175) : 40;
     const frei = H - fussH - 40 - y - reserve;
-    const zeileH = Math.max(story ? 46 : 34, Math.min(story ? 80 : 54, frei / proSpalte));
+    const zeileH = Math.max(spalten === 3 ? 22 : (story ? 46 : 34), Math.min(story ? 80 : 54, frei / proSpalte));
     // Schriftgröße so wählen, dass möglichst kein Titel gekürzt werden muss
     if (!extra.text) y += Math.max(0, (frei - proSpalte * zeileH) / 4);   // Restplatz: Liste etwas mittiger setzen
     let fs = Math.min(story ? 34 : 27, Math.round(zeileH * .55));
-    const minFs = story ? 28 : 23;
+    const minFs = spalten === 3 ? (story ? 22 : 18) : Math.min(story ? 28 : 23, Math.max(15, Math.round(zeileH * .62)));
     const laengster = rest.reduce((a, s) => (s && s.length > a.length ? s : a), '');
     ctx.font = `500 ${fs}px ${SANS}`;
-    while (fs > minFs && ctx.measureText(laengster).width > spalteW - 64) { fs--; ctx.font = `500 ${fs}px ${SANS}`; }
+    const nrW = spalten === 3 ? 50 : 64;
+    while (fs > minFs && ctx.measureText(laengster).width > spalteW - nrW) { fs--; ctx.font = `500 ${fs}px ${SANS}`; }
     rest.forEach((s, k) => {
       const sp = Math.floor(k / proSpalte), zi = k % proSpalte;
       const x = P + sp * (spalteW + 40), yy = y + zi * zeileH + zeileH * .66;
       ctx.fillStyle = 'rgba(255,255,255,.95)';
-      ctx.font = `500 ${fs}px ${SANS}`; ctx.textAlign = 'right'; ctx.fillText(String(k + 4), x + 44, yy); ctx.textAlign = 'left';
+      ctx.font = `500 ${fs}px ${SANS}`; ctx.textAlign = 'right'; ctx.fillText(String(k + 4), x + nrW - 20, yy); ctx.textAlign = 'left';
       ctx.font = `500 ${fs}px ${SANS}`;
       ctx.fillStyle = s ? '#ffffff' : 'rgba(255,255,255,.45)';
-      ctx.fillText(kuerzen(s || '—', spalteW - 64), x + 62, yy);
+      ctx.fillText(kuerzen(s || '—', spalteW - nrW), x + nrW - 2, yy);
       ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x, y + (zi + 1) * zeileH - 1.5, spalteW, 1.5);
     });
     y += proSpalte * zeileH;

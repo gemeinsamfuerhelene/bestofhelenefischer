@@ -43,7 +43,7 @@ export async function zeigeMitglied(id) {
     return;
   }
   m.username = m.username || 'Fan';
-  const listen = m.rankings || [];
+  const listen = (m.rankings || []).filter(r => r.album !== 'Alle Studioalben');
   const nichts = !m.lieblingssong && !m.bio && !m.instagram && !m.seit && !m.erlebnisse && !listen.length;
   const ig = m.instagram ? m.instagram.slice(1) : '';
   d.innerHTML = `<div class="mg-inhalt">
