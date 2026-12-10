@@ -95,3 +95,39 @@ export function sternenstaub(el, anzahl = 34) {
   }
   setTimeout(() => lage.remove(), 2000);
 }
+
+// ---------------------------------------------------------------------
+//  Kleiner Glitzer-Jingle beim Aufdecken (wird im Browser erzeugt, keine Datei)
+// ---------------------------------------------------------------------
+const TON_KEY = 'sammelalbum-ton';
+export function tonAn() { try { return localStorage.getItem(TON_KEY) !== 'aus'; } catch { return true; } }
+export function tonSetzen(an) { try { localStorage.setItem(TON_KEY, an ? 'an' : 'aus'); } catch { /* egal */ } }
+
+let audio;
+export function jingle(laut = 1) {
+  if (!tonAn()) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const jetzt = audio.currentTime + .02;
+    const gesamt = audio.createGain();
+    gesamt.gain.value = .22 * laut;
+    gesamt.connect(audio.destination);
+    // Glockenton: Grundton + leiser, „gläserner“ Oberton, weich ausklingend
+    const glocke = (freq, start, dauer = 1.1, staerke = 1) => {
+      for (const [faktor, anteil] of [[1, 1], [2.76, .28], [5.4, .08]]) {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sine'; o.frequency.value = freq * faktor;
+        g.gain.setValueAtTime(0, start);
+        g.gain.linearRampToValueAtTime(.5 * anteil * staerke, start + .012);
+        g.gain.exponentialRampToValueAtTime(.0001, start + dauer / faktor ** .3);
+        o.connect(g); g.connect(gesamt);
+        o.start(start); o.stop(start + dauer + .05);
+      }
+    };
+    // Aufsteigender Dur-Lauf (C – E – G – C) und zwei funkelnde Glitzertöne obendrauf
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => glocke(f, jetzt + i * .075, 1.0, .9));
+    glocke(1567.98, jetzt + .34, 1.3, .55);
+    glocke(2093.0, jetzt + .42, 1.4, .45);
+  } catch { /* ohne Ton geht es auch */ }
+}

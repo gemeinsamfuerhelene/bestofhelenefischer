@@ -1566,3 +1566,6 @@ body.sp-offen { overflow: hidden; }
 .admin-row.sv-gewaehlt { border-color: #fff; background: rgba(255,255,255,.06); }
 .sv-kopf { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; scroll-margin-top: 90px; }
 #sv-detail { scroll-margin-top: 90px; }
+
+.sp-ton { position: absolute; top: .55rem; left: .7rem; z-index: 2; background: none; border: 0; font-size: 1.1rem; line-height: 1; cursor: pointer; padding: .3rem; opacity: .75; }
+.sp-ton:hover { opacity: 1; }

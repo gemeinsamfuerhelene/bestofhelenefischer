@@ -4,7 +4,7 @@
 // Nach Aktionen (Top-Liste gespeichert, Stimme abgegeben …) feuern die Seiten
 // das Ereignis „fanwelt:aktion“ – dann wird sofort erneut geprüft.
 import { supabase, esc } from './app.js';
-import { karteHtml, drehkarteHtml, sternenstaub, RUECKSEITE_BILD } from './sammelkarte.js';
+import { karteHtml, drehkarteHtml, sternenstaub, RUECKSEITE_BILD, jingle, tonAn, tonSetzen } from './sammelkarte.js';
 
 let warteschlange = [], gezeigt = [], offen = false, name = '', letztePruefung = 0, laeuft = false;
 const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -106,6 +106,7 @@ async function zeigen() {
   el.innerHTML = `<div class="sp-fenster" role="dialog" aria-modal="true" aria-labelledby="sp-titel">
       ${funkeln()}
       <button class="sp-zu" type="button" aria-label="Schließen">×</button>
+      ${verdeckt ? `<button class="sp-ton" type="button" data-ton aria-pressed="${tonAn()}" title="Ton an/aus">${tonAn() ? '🔊' : '🔇'}</button>` : ''}
       <div class="sp-inhalt">${inhalt}
         <div class="sp-knoepfe">${verdeckt ? knoepfeVerdeckt : knoepfeFertig()}</div>
       </div>
@@ -121,6 +122,7 @@ async function zeigen() {
   const aufdecken = () => {
     if (aufgedeckt) return;
     aufgedeckt = true;
+    jingle();
     el.querySelectorAll('.sk-dreh.ist-verdeckt').forEach((d, i) => {
       d.classList.remove('ist-verdeckt');
       setTimeout(() => sternenstaub(d, viele ? 18 : 40), 260);   // mitten in der Drehung
@@ -160,6 +162,8 @@ async function zeigen() {
   };
   document.addEventListener('keydown', taste);
   el.addEventListener('click', e => {
+    const ton = e.target.closest('[data-ton]');
+    if (ton) { const an = !tonAn(); tonSetzen(an); ton.textContent = an ? '🔊' : '🔇'; ton.setAttribute('aria-pressed', an); return; }
     if (e.target.closest('[data-ueberspringen]')) return schliessen(true);
     if (e.target.closest('[data-aufdecken]') || e.target.closest('.sk-dreh')) return aufdecken();
     if (e.target === el || e.target.closest('.sp-zu,[data-zu]')) schliessen();
