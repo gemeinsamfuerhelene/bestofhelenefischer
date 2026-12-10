@@ -1,4 +1,4 @@
-import { supabase, initLayout, configured, esc, fmtDate, nl2p, safeUrl, newsCard, newsKnoepfe, msgHtml, getProfile } from '../app.js';
+import { sammelEreignis, wennGelesen, supabase, initLayout, configured, esc, fmtDate, nl2p, safeUrl, newsCard, newsKnoepfe, msgHtml, getProfile } from '../app.js';
 
 // Admins: Instagram-Bild zur News (Modul wird nur bei Bedarf geladen)
 async function instagramFuerAdmin(n, ziel) {
@@ -58,6 +58,7 @@ if (configured && !user) {
       ${newsKnoepfe(n)}
     </article>`;
     instagramFuerAdmin(n, inhalt);
+    wennGelesen(inhalt.querySelector('.article > :last-child'), () => sammelEreignis('news', n.id));   // Sammelalbum: News gelesen
   }
 } else if (configured) {
   const { data } = await supabase.from('news').select('*')

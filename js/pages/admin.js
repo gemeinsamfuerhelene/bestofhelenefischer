@@ -26,10 +26,12 @@ const TABLES = {
         opts: ['Registrierung', 'Tage Mitglied', 'Fanpass-Nummer bis …', 'Besuchstage (je Tag 1)', 'Besuchstage in Folge', 'Besuch im Aktionszeitraum',
                'Vollständige Top-Listen', 'Fan-Votings', 'Konzerterlebnisse (max. 2 je Tour)', 'Verschiedene Tourneen', 'Chat-Nachrichten', 'Gästebuch-Einträge',
                'Profil vollständig', 'Manuell durch den Admin',
-               'Album: vollständige Top-Liste', 'Album: Top-Liste geteilt', 'Album: Lieblingssong im Profil', 'Album: Fan-Voting', 'Tournee: Konzerterlebnis', 'Quiz (kommt mit Etappe 3)', 'Edition komplett (goldene Karte)'],
+               'Album: vollständige Top-Liste', 'Album: Top-Liste geteilt', 'Album: Lieblingssong im Profil', 'Album: Fan-Voting', 'Tournee: Konzerterlebnis', 'Quiz (kommt mit Etappe 3)', 'Edition komplett (goldene Karte)',
+               'Bereiche entdeckt', 'News gelesen', 'Hinter-den-Zeilen-Beiträge gelesen', 'Steckbriefe angeschaut', 'Fanpass gespeichert', 'Besuch nachts (0–4 Uhr)', 'Besuch früh (5–7 Uhr)', 'Wochenende (Sa + So)', 'Tage mit Chat-Nachrichten', 'Steckbrief komplett', 'Lieblingssongs gewählt', 'Hall of Fame: Monatsplatz bis …'],
         werte: ['registriert', 'mitglied_tage', 'fanpass_nummer', 'besuchstage', 'besuch_serie', 'besuch_im_zeitraum', 'toplisten', 'voting',
                 'erlebnisse', 'touren', 'chat', 'gaestebuch', 'profil', 'manuell',
-                'topliste_album', 'topliste_geteilt_album', 'lieblingssong_album', 'voting_album', 'tour', 'quiz', 'edition_komplett'] },
+                'topliste_album', 'topliste_geteilt_album', 'lieblingssong_album', 'voting_album', 'tour', 'quiz', 'edition_komplett',
+                'seiten', 'news', 'artikel', 'steckbriefe', 'fanpass', 'nachteule', 'fruehaufsteher', 'wochenende', 'chattage', 'steckbrief_komplett', 'lieblingssongs', 'hof_platz'] },
       { n: 'bedingung_text', l: 'Album / Tournee', hint: 'nur bei Album- und Tour-Bedingungen: genauer Albumtitel, z. B. Farbenspiel' },
       { n: 'bedingung_wert', l: 'Benötigte Anzahl', t: 'number', req: 1, def: 1, hint: 'z. B. 30 Tage, 3 Top-Listen; bei Fanpass: höchste Nummer' },
       { n: 'punkte', l: 'Punkte', t: 'number', req: 1, def: 10 },
@@ -926,6 +928,7 @@ async function votingZeigen(body) {
 var BEDINGUNG = { registriert: 'Registrierung', mitglied_tage: 'Tage Mitglied', fanpass_nummer: 'Fanpass bis Nr.', besuchstage: 'Besuchstage',
   besuch_serie: 'Besuchstage in Folge', besuch_im_zeitraum: 'Besuch im Aktionszeitraum', toplisten: 'Top-Listen', voting: 'Fan-Votings',
   topliste_album: 'Top-Liste', topliste_geteilt_album: 'Liste geteilt', lieblingssong_album: 'Lieblingssong', voting_album: 'Album-Voting', tour: 'Tournee', quiz: 'Quiz', edition_komplett: 'Edition komplett',
+  seiten: 'Bereiche', news: 'News gelesen', artikel: 'Beiträge gelesen', steckbriefe: 'Steckbriefe', fanpass: 'Fanpass', nachteule: 'Nachteule', fruehaufsteher: 'Frühaufsteher', wochenende: 'Wochenende', chattage: 'Chat-Tage', steckbrief_komplett: 'Steckbrief komplett', lieblingssongs: 'Lieblingssongs', hof_platz: 'HoF-Platz bis',
   erlebnisse: 'Konzerterlebnisse', touren: 'Tourneen', chat: 'Chat-Nachrichten', gaestebuch: 'Gästebuch-Einträge', profil: 'Profil vollständig', manuell: 'manuell' };
 
 async function sammelVerwaltung(body) {

@@ -313,7 +313,8 @@ export async function initLayout({ requireLogin = false } = {}) {
 
   // Unterseiten, die im Menü unter einem gemeinsamen Punkt stehen
   const MENUE_ALIAS = { 'auszeichnungen.html': 'charts.html', 'musikpreise.html': 'charts.html', 'erfolge.html': 'charts.html', 'mitglied.html': 'mitglieder.html',
-    'sammelalbum.html': 'mein-bereich.html', 'fanpass.html': 'mein-bereich.html', 'ranking.html': 'mein-bereich.html' };
+    'sammelalbum.html': 'mein-bereich.html', 'fanpass.html': 'mein-bereich.html', 'ranking.html': 'mein-bereich.html',
+    'hall-of-fame.html': 'mein-bereich.html', 'urkunde.html': 'mein-bereich.html' };
   const menueSeite = MENUE_ALIAS[page] || page;
   const aktuell = h => h === menueSeite ? ' aria-current="page"' : '';
   const header = document.createElement('header');
@@ -351,7 +352,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     // „Mein Bereich“: Reiter oben auf der Seite statt vieler Menüpunkte (wie bei „Erfolge“)
     const MEIN_REITER = [
       ['mein-bereich.html', '🏠', 'Meine Fanwelt'],
-      ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦', 'Sammelalbum']] : []),
+      ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦', 'Sammelalbum'], ['hall-of-fame.html', '🏆', 'Hall of Fame']] : []),
       ['fanpass.html', '🎫', 'Fanpass'],
       ['ranking.html', '🎵', 'Top-Listen'],
       ['profil.html#steckbrief', '📇', 'Steckbrief'],
@@ -481,4 +482,18 @@ function mitgliederinfoFragen(profile) {
       : `<p>${ja ? 'Danke! Du bekommst ab jetzt die exklusive Mitgliederinfo. ❤️' : 'Alles klar – wir fragen nicht noch einmal.'}</p>`;
     setTimeout(() => box.remove(), 3500);
   });
+}
+
+// ---------- Sammelalbum: Ereignis melden (Server prüft alles selbst) ----------
+export function sammelEreignis(art, schluessel) {
+  if (!configured) return;
+  supabase.rpc('sammel_ereignis', { p_art: art, p_schluessel: String(schluessel) })
+    .then(({ error }) => { if (!error) window.dispatchEvent(new Event('fanwelt:aktion')); }, () => {});
+}
+// Erst melden, wenn das Ende eines Textes wirklich im Bild war (= gelesen)
+export function wennGelesen(el, fn) {
+  if (!el) return;
+  if (!('IntersectionObserver' in window)) { fn(); return; }
+  const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { io.disconnect(); fn(); } }, { threshold: .6 });
+  io.observe(el);
 }

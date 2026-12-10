@@ -20,12 +20,17 @@ const EINHEIT = {
   mitglied_tage: 'Tagen Mitgliedschaft', besuchstage: 'Besuchstagen', besuch_serie: 'Tagen in Folge (dein Rekord)',
   toplisten: 'vollständigen Top-Listen', voting: 'Fan-Votings', erlebnisse: 'gewerteten Konzerterlebnissen',
   touren: 'Tourneen', chat: 'Chat-Nachrichten', gaestebuch: 'Gästebuch-Einträgen',
+  seiten: 'Bereichen entdeckt', news: 'gelesenen News', artikel: 'gelesenen Beiträgen', steckbriefe: 'Steckbriefen angeschaut',
+  chattage: 'Chat-Tagen', lieblingssongs: 'Lieblingssongs gewählt',
 };
 const LINK = {
   toplisten: ['ranking.html', 'Zu den Top-Listen'], voting: ['voting.html', 'Zum Fan-Voting'], erlebnisse: ['erlebnisse.html', 'Erlebnis teilen'],
   touren: ['erlebnisse.html', 'Erlebnis teilen'], chat: ['chat.html', 'Zum Fan-Chat'], gaestebuch: ['gaestebuch.html', 'Zum Gästebuch'],
   profil: ['profil.html', 'Profil ergänzen'], lieblingssong_album: ['profil.html#steckbrief', 'Im Steckbrief wählen'],
   voting_album: ['voting.html', 'Zum Fan-Voting'], tour: ['erlebnisse.html', 'Erlebnis teilen'],
+  news: ['news.html', 'Zu den News'], artikel: ['hinter-den-zeilen.html', 'Hinter den Zeilen lesen'], steckbriefe: ['mitglieder.html', 'Zu den Mitgliedern'],
+  fanpass: ['fanpass.html', 'Zum Fanpass'], chattage: ['chat.html', 'Zum Fan-Chat'], steckbrief_komplett: ['profil.html#steckbrief', 'Steckbrief ausfüllen'],
+  lieblingssongs: ['profil.html#steckbrief', 'Lieblingssongs wählen'], hof_platz: ['hall-of-fame.html', 'Zur Hall of Fame'],
 };
 const linkVon = k => ['topliste_album', 'topliste_geteilt_album'].includes(k.bedingung) && k.bedingung_text
   ? [`ranking.html?album=${encodeURIComponent(k.bedingung_text)}`, k.bedingung === 'topliste_album' ? 'Top-Liste puzzeln' : 'Zur Top-Liste']
@@ -102,10 +107,10 @@ function editionenHtml(liste) {
     const l = liste.filter(k => k.edition_id === e.id);
     if (!l.length) return '';
     const n = l.filter(k => k.hat).length, p = Math.round(n / l.length * 100);
-    return `<div class="sa-edition" style="--kf:${/^#[0-9a-f]{6}$/i.test(e.farbe || '') ? e.farbe : '#b8121c'}">
-      <div class="sa-edition-kopf"><h3>„${esc(e.name)}“</h3><span>${n} von ${l.length}${n === l.length ? ' · komplett ✓' : ''}</span>
-        <div class="sa-balken" aria-hidden="true"><span style="width:${p}%"></span></div></div>
-      <ul class="sa-raster">${l.map(eintrag).join('')}</ul></div>`;
+    return `<details class="sa-edition" open style="--kf:${/^#[0-9a-f]{6}$/i.test(e.farbe || '') ? e.farbe : '#b8121c'}">
+      <summary class="sa-edition-kopf"><h3>„${esc(e.name)}“</h3><span>${n} von ${l.length}${n === l.length ? ' · komplett ✓' : ''}</span>
+        <div class="sa-balken" aria-hidden="true"><span style="width:${p}%"></span></div></summary>
+      <ul class="sa-raster">${l.map(eintrag).join('')}</ul></details>`;
   }).join('');
 }
 
@@ -129,7 +134,7 @@ root.innerHTML = `
       <h2>${esc(naechste.titel)}</h2>${infoHtml(naechste)}</div>
   </section>` : ''}
 
-  ${gesammelt.length ? '<p class="sa-tipp">✦ Tippe auf eine gesammelte Karte, um sie umzudrehen.</p>' : ''}
+  ${gesammelt.length ? '<p class="sa-tipp">✦ Tippe auf eine gesammelte Karte, um sie umzudrehen – und auf eine offene, um zu sehen, was du dafür tun musst.</p>' : ''}
   <div class="sa-filter" role="group" aria-label="Karten filtern">
     <div class="sa-chips">
       <button type="button" class="sa-chip aktiv" data-kat="">Alle</button>
@@ -143,11 +148,11 @@ root.innerHTML = `
 
   <div id="sa-album">
     ${[...mitKarten.map(c => [c, karten.filter(k => k.kategorie_id === c.id)]), ...(ohneKat.length ? [[katVon(null), ohneKat]] : [])].map(([c, liste]) => `
-      <section class="sa-gruppe" data-gruppe="${c.id ?? ''}">
-        <h2 class="sa-gruppe-titel"><span aria-hidden="true">${esc(c.icon || '✦')}</span> ${esc(c.name)}
-          <small>${liste.filter(k => k.hat).length} / ${liste.length}</small></h2>
+      <details class="sa-gruppe" open data-gruppe="${c.id ?? ''}">
+        <summary class="sa-gruppe-titel"><span aria-hidden="true">${esc(c.icon || '✦')}</span> ${esc(c.name)}
+          <small>${liste.filter(k => k.hat).length} / ${liste.length}</small></summary>
         ${liste.some(k => k.edition_id) ? editionenHtml(liste) : `<ul class="sa-raster">${liste.map(eintrag).join('')}</ul>`}
-      </section>`).join('')}
+      </details>`).join('')}
     <p class="meta sa-leer" hidden>Keine Karten für diese Auswahl.</p>
   </div>
 
@@ -181,6 +186,17 @@ root.querySelector('.sa-chips').addEventListener('click', e => {
   kat = b.dataset.kat;
   root.querySelectorAll('.sa-chip').forEach(x => x.classList.toggle('aktiv', x === b));
   filtern();
+  if (kat) root.querySelectorAll('.sa-gruppe:not([hidden])').forEach(g => { g.open = true; });   // gewählte Kategorie gleich aufklappen
+});
+
+// ---------- Handy: zugeklappt starten – antippen statt endlos scrollen ----------
+if (matchMedia('(max-width: 640px)').matches) {
+  root.querySelectorAll('.sa-gruppe, .sa-edition').forEach(d => { d.open = false; });
+}
+// Offene Karte antippen = Beschreibung ein-/ausblenden (auf dem Handy standardmäßig versteckt)
+root.addEventListener('click', e => {
+  const li = e.target.closest('.sa-eintrag:not(.sa-hat)');
+  if (li && !e.target.closest('a')) li.classList.toggle('info-offen');
 });
 document.getElementById('sa-selt').addEventListener('change', filtern);
 document.getElementById('sa-status').addEventListener('change', filtern);

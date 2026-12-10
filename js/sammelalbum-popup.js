@@ -14,7 +14,10 @@ async function pruefen() {
   laeuft = true;
   letztePruefung = Date.now();
   try {
-    const { data, error } = await supabase.rpc('sammelalbum_pruefen');
+    const datei = location.pathname.split('/').pop() || 'index.html';
+    const seite = datei === 'index.html' ? 'start' : datei.replace(/\.html$/, '');
+    let { data, error } = await supabase.rpc('sammelalbum_pruefen', { p_seite: seite });
+    if (error) ({ data, error } = await supabase.rpc('sammelalbum_pruefen'));   // ältere Datenbank ohne update-60
     if (error || !data) return;
     name = data.name || '';
     const bekannt = new Set(warteschlange.flatMap(g => g.karten).map(k => k.id).concat(gezeigt));

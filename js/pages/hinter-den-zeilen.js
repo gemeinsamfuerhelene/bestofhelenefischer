@@ -3,7 +3,7 @@
  * Übersicht: hinter-den-zeilen.html · Einzelner Beitrag: hinter-den-zeilen.html?id=…
  * Nur für angemeldete Mitglieder.
  */
-import { supabase, initLayout, configured, esc, nl2p, safeUrl, msgHtml, CONTACT_EMAIL } from '../app.js';
+import { supabase, initLayout, configured, esc, nl2p, safeUrl, msgHtml, CONTACT_EMAIL, sammelEreignis, wennGelesen } from '../app.js';
 
 await initLayout({ requireLogin: true });
 const inhalt = document.getElementById('inhalt');
@@ -78,6 +78,7 @@ else if (id) {
       <div class="hdz-interview">${interviewHtml(a.interview)}</div>
     </article>
     ${mitmachen}`;
+    if (a.veroeffentlicht) wennGelesen(inhalt.querySelector('.hdz-interview > :last-child') || inhalt.querySelector('.hdz-beitrag'), () => sammelEreignis('artikel', a.id));
   }
 } else {
   const { data, error } = await supabase.from('autoren').select('id,name,rolle,songs,bild_url,einleitung,veroeffentlicht')

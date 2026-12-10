@@ -1,6 +1,6 @@
 // Steckbrief eines Mitglieds: mitglied.html?nr=0001 (oder ?id=…)
 // Zeigt nur, was das Mitglied selbst freigegeben hat – das entscheidet der Server.
-import { supabase, initLayout, esc, fmtDate, msgHtml } from '../app.js';
+import { supabase, initLayout, esc, fmtDate, msgHtml, sammelEreignis } from '../app.js';
 import { karteHtml } from '../sammelkarte.js';
 
 const root = document.getElementById('mitglied');
@@ -15,6 +15,7 @@ if (error || !m) {
   throw error || new Error('nicht gefunden');
 }
 document.title = `${m.username || 'Fan'} · Steckbrief · Helene Fischer Fanwelt`;
+if (!m.eigenes && m.nummer) sammelEreignis('steckbrief', m.nummer);   // Sammelalbum: Fans kennenlernen
 
 const nr = n => '#' + String(n).padStart(4, '0');
 const ig = m.instagram ? m.instagram.slice(1) : '';

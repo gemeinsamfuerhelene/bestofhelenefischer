@@ -1,6 +1,6 @@
 // „Mein Fanpass“ – persönlicher Mitgliedsausweis im „WIR“-Stil.
 // Entsteht komplett im Browser: zum Ausdrucken (9 × 13 cm) und als Instagram-Story.
-import { supabase, initLayout, getProfile, esc, msgHtml } from '../app.js';
+import { supabase, initLayout, getProfile, esc, msgHtml, sammelEreignis } from '../app.js';
 import { FANWELT_INSTAGRAM } from '../config.js';
 
 const root = document.getElementById('fanpass');
@@ -208,6 +208,7 @@ function storyCanvas() {
 // ---------- Herunterladen, Teilen, Drucken ----------
 const dateiname = art => `Fanpass ${pass.username}${art ? ' ' + art : ''}.png`.replace(/[^\p{L}\p{N} ._-]/gu, '');
 function speichern(c, name, teilen) {
+  sammelEreignis('fanpass', 'gespeichert');   // Sammelalbum
   c.toBlob(async blob => {
     if (!blob) return;
     const datei = new File([blob], name, { type: 'image/png' });
