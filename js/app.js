@@ -319,7 +319,7 @@ export async function initLayout({ requireLogin = false } = {}) {
   if (user) {
     // Mitglieder sehen unter „Fans“ zusätzlich die Mitgliederliste
     const gruppen = [...MENUE.map(([n, l]) => n === 'Fans' ? [n, [...l, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]] : [n, l]), ['Mein Bereich', [
-      ['mein-bereich.html', 'Übersicht', (SAMMELALBUM_FUER_ALLE || profile?.is_admin ? 'Sammelalbum, ' : '') + 'Fanpass & Top-Listen'],
+      ['mein-bereich.html', 'Meine Fanwelt', (SAMMELALBUM_FUER_ALLE || profile?.is_admin ? 'Sammelalbum, ' : '') + 'Fanpass & Top-Listen'],
       ['profil.html', profile?.username || 'Mein Profil', 'Profil, Steckbrief & Einstellungen'],
       ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
       ['#abmelden', 'Abmelden', 'Bis bald!'],
@@ -347,7 +347,7 @@ export async function initLayout({ requireLogin = false } = {}) {
 
     // „Mein Bereich“: Reiter oben auf der Seite statt vieler Menüpunkte (wie bei „Erfolge“)
     const MEIN_REITER = [
-      ['mein-bereich.html', '🏠', 'Übersicht'],
+      ['mein-bereich.html', '🏠', 'Meine Fanwelt'],
       ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦', 'Sammelalbum']] : []),
       ['fanpass.html', '🎫', 'Fanpass'],
       ['ranking.html', '🎵', 'Top-Listen'],
