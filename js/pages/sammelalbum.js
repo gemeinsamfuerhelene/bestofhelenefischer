@@ -24,7 +24,7 @@ const EINHEIT = {
 const LINK = {
   toplisten: ['ranking.html', 'Zu den Top-Listen'], voting: ['voting.html', 'Zum Fan-Voting'], erlebnisse: ['erlebnisse.html', 'Erlebnis teilen'],
   touren: ['erlebnisse.html', 'Erlebnis teilen'], chat: ['chat.html', 'Zum Fan-Chat'], gaestebuch: ['gaestebuch.html', 'Zum Gästebuch'],
-  profil: ['profil.html', 'Profil ergänzen'], lieblingssong_album: ['profil.html', 'Lieblingssong eintragen'],
+  profil: ['profil.html', 'Profil ergänzen'], lieblingssong_album: ['profil.html#steckbrief', 'Im Steckbrief wählen'],
   voting_album: ['voting.html', 'Zum Fan-Voting'], tour: ['erlebnisse.html', 'Erlebnis teilen'],
 };
 const linkVon = k => ['topliste_album', 'topliste_geteilt_album'].includes(k.bedingung) && k.bedingung_text

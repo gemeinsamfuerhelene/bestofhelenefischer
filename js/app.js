@@ -309,14 +309,15 @@ export async function initLayout({ requireLogin = false } = {}) {
   }
 
   // Unterseiten, die im Menü unter einem gemeinsamen Punkt stehen
-  const MENUE_ALIAS = { 'auszeichnungen.html': 'charts.html', 'musikpreise.html': 'charts.html', 'erfolge.html': 'charts.html' };
+  const MENUE_ALIAS = { 'auszeichnungen.html': 'charts.html', 'musikpreise.html': 'charts.html', 'erfolge.html': 'charts.html', 'mitglied.html': 'mitglieder.html' };
   const menueSeite = MENUE_ALIAS[page] || page;
   const aktuell = h => h === menueSeite ? ' aria-current="page"' : '';
   const header = document.createElement('header');
   header.className = 'site-header' + (user ? ' mitglied' : '');
 
   if (user) {
-    const gruppen = [...MENUE, ['Mein Bereich', [
+    // Mitglieder sehen unter „Fans“ zusätzlich die Mitgliederliste
+    const gruppen = [...MENUE.map(([n, l]) => n === 'Fans' ? [n, [...l, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]] : [n, l]), ['Mein Bereich', [
       ['mein-bereich.html', 'Übersicht', 'Alles Persönliche auf einen Blick'],
       ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', 'Mein Sammelalbum', 'Karten & Punkte sammeln']] : []),
       ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],

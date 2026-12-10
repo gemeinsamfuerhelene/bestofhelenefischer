@@ -58,6 +58,7 @@ export async function zeigeMitglied(id) {
           ${esc(m.instagram)}</a>` : ''}
       </div>
     </header>
+    <p class="mg-ganz"><a href="mitglied.html?id=${encodeURIComponent(m.id)}">Ganzen Steckbrief ansehen →</a></p>
     ${m.eigenes ? '<p class="mg-hinweis">So sehen andere Mitglieder dein Profil. Ändern kannst du das unter <a href="profil.html">Profil &amp; Einstellungen</a>.</p>' : ''}
     ${m.lieblingssong ? `<p class="mg-song"><span class="eyebrow">Lieblingssong</span>${esc(m.lieblingssong)}</p>` : ''}
     ${m.bio ? `<p class="mg-bio">${esc(m.bio).replace(/\n/g, '<br>')}</p>` : ''}

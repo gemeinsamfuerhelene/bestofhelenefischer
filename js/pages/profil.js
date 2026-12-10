@@ -1,5 +1,6 @@
 import { zeigeMitglied } from '../mitglied.js';
 import { supabase, initLayout, esc, fmtDate, msgHtml, deFehler, deleteBerichtBilder, CONTACT_EMAIL } from '../app.js';
+import { studioalben } from '../album-songs.js';
 
 const { user, profile: p } = await initLayout({ requireLogin: true });
 const profile = p || {};
@@ -103,7 +104,9 @@ document.getElementById('export').addEventListener('click', async () => {
   const daten = {
     exportiert_am: new Date().toISOString(),
     konto: { email: user.email, registriert_am: user.created_at, letzte_anmeldung: user.last_sign_in_at },
-    profil: prof.data, top_listen: (await supabase.from('rankings').select('album,songs,oeffentlich,updated_at')).data || [], konzerterlebnisse: berichte.data || [], gaestebuch: gb.data || [], chat_nachrichten: chat.data || [],
+    profil: prof.data, lieblingssongs: (await supabase.from('profil_lieblingssongs').select('album,song,updated_at')).data || [],
+    sammelkarten: (await supabase.from('sammel_freischaltungen').select('karte_id,punkte,freigeschaltet_am,rueckwirkend')).data || [],
+    top_listen: (await supabase.from('rankings').select('album,songs,oeffentlich,updated_at')).data || [], konzerterlebnisse: berichte.data || [], gaestebuch: gb.data || [], chat_nachrichten: chat.data || [],
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' }));
@@ -155,3 +158,111 @@ laden();
 // „So sehen dich andere“: erst speichern, dann Vorschau zeigen
 vorschauNachSpeichern = false;
 document.getElementById('vorschau-profil')?.addEventListener('click', () => { vorschauNachSpeichern = true; pf.requestSubmit(); });
+
+
+// =====================================================================
+//  MEIN STECKBRIEF (update-56) – für die Mitgliederliste und das Sammelalbum
+// =====================================================================
+if ('in_mitgliederliste' in profile) steckbriefZeigen();
+
+async function steckbriefZeigen() {
+  const [alben, { data: songs }] = await Promise.all([
+    studioalben(),
+    supabase.from('profil_lieblingssongs').select('album,song'),
+  ]);
+  const meine = Object.fromEntries((songs || []).map(r => [r.album, r.song]));
+  const jahre = [];
+  for (let j = new Date().getFullYear(); j >= 2005; j--) jahre.push(j);
+  const sicht = (name, text) => `<label class="check sb-sicht"><input type="checkbox" name="${name}"${profile[name] ? ' checked' : ''}> 👁 ${text}</label>`;
+
+  const box = document.createElement('section');
+  box.id = 'steckbrief';
+  box.className = 'sb';
+  box.innerHTML = `
+    <h2>Mein Steckbrief</h2>
+    <div class="sb-hinweis">
+      <strong>🏆 Wichtig für dein Sammelalbum:</strong> Viele Trophäen gibt es nur, wenn dein Steckbrief ausgefüllt ist –
+      zum Beispiel die Album-Karten für deinen <strong>Lieblingssong je Album</strong>. Was andere Mitglieder davon sehen,
+      entscheidest du bei jedem Abschnitt selbst (👁). Für die Trophäen zählt es immer – auch wenn du es nicht zeigst.
+    </div>
+    <form class="card form" id="sb-form">
+      <fieldset class="sb-block">
+        <legend>🎵 Meine Lieblingssongs je Album</legend>
+        ${alben.length ? `<div class="sb-songs">${alben.map((a, i) => `<div class="field">
+            <label for="sb_song_${i}">${esc(a.titel)}${a.jahr ? ` <small>(${a.jahr})</small>` : ''}${meine[a.titel] ? ' <span class="sb-ok" title="Zählt fürs Sammelalbum">✓</span>' : ''}</label>
+            <select id="sb_song_${i}" data-album="${esc(a.titel)}"><option value="">– noch nicht gewählt –</option>
+              ${a.songs.map(s => `<option${(meine[a.titel] || '').toLowerCase() === s.toLowerCase() ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
+          </div>`).join('')}</div>` : '<p class="meta">Die Titellisten der Alben werden gerade eingerichtet.</p>'}
+        ${sicht('zeige_lieblingssongs', 'Meine Lieblingssongs anderen Mitgliedern zeigen')}
+      </fieldset>
+      <fieldset class="sb-block">
+        <legend>💖 Ich als Fan</legend>
+        <div class="sb-reihe">
+          <div class="field"><label for="sb_seit">Fan seit</label><select id="sb_seit" name="fan_seit"><option value="">–</option>
+            ${jahre.map(j => `<option${Number(profile.fan_seit) === j ? ' selected' : ''}>${j}</option>`).join('')}</select></div>
+          <div class="field"><label for="sb_album">Lieblingsalbum</label><select id="sb_album" name="lieblingsalbum"><option value="">–</option>
+            ${alben.map(a => `<option${profile.lieblingsalbum === a.titel ? ' selected' : ''}>${esc(a.titel)}</option>`).join('')}</select></div>
+        </div>
+        <div class="field"><label for="sb_aera">Lieblings-Ära <small>(z. B. die Farbenspiel-Zeit)</small></label><input id="sb_aera" name="lieblings_aera" maxlength="100" value="${esc(profile.lieblings_aera)}"></div>
+        ${sicht('zeige_fan', 'Diesen Abschnitt anderen Mitgliedern zeigen')}
+      </fieldset>
+      <fieldset class="sb-block">
+        <legend>🎤 Konzerte &amp; Momente</legend>
+        <div class="sb-reihe">
+          <div class="field"><label for="sb_erstes">Mein erstes Konzert</label><input id="sb_erstes" name="erstes_konzert" maxlength="150" placeholder="z. B. Farbenspiel-Tour 2014, Köln" value="${esc(profile.erstes_konzert)}"></div>
+          <div class="field"><label for="sb_liebstes">Mein Lieblingskonzert</label><input id="sb_liebstes" name="lieblingskonzert" maxlength="150" value="${esc(profile.lieblingskonzert)}"></div>
+        </div>
+        <div class="field"><label for="sb_moment">Mein schönster Helene-Moment</label><textarea id="sb_moment" name="helene_moment" rows="3" maxlength="800">${esc(profile.helene_moment)}</textarea></div>
+        ${sicht('zeige_konzerte', 'Diesen Abschnitt anderen Mitgliedern zeigen')}
+      </fieldset>
+      <fieldset class="sb-block">
+        <legend>✨ Sammelalbum &amp; Mitgliederliste</legend>
+        ${sicht('zeige_sammelalbum', 'Meine Punkte und schönsten Sammelkarten im Steckbrief zeigen')}
+        <label class="check sb-sicht"><input type="checkbox" name="in_mitgliederliste"${profile.in_mitgliederliste !== false ? ' checked' : ''}> 📇 In der Mitgliederliste erscheinen (Name auf dem Fanpass &amp; Mitgliedsnummer)</label>
+      </fieldset>
+      <div class="actions">
+        <button class="btn" type="submit">Steckbrief speichern</button>
+        ${profile.mitgliedsnummer ? `<a class="btn btn-ghost" href="mitglied.html?nr=${profile.mitgliedsnummer}">So sehen mich andere →</a>` : ''}
+      </div>
+      <div class="msg" aria-live="polite"></div>
+    </form>`;
+  document.getElementById('profil').after(box);
+
+  const f = box.querySelector('#sb-form');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const el = f.elements, msg = f.querySelector('.msg');
+    const felder = {
+      fan_seit: el['fan_seit'].value ? Number(el['fan_seit'].value) : null,
+      lieblingsalbum: el['lieblingsalbum'].value || null,
+      lieblings_aera: el['lieblings_aera'].value.trim() || null,
+      erstes_konzert: el['erstes_konzert'].value.trim() || null,
+      lieblingskonzert: el['lieblingskonzert'].value.trim() || null,
+      helene_moment: el['helene_moment'].value.trim() || null,
+    };
+    for (const k of ['zeige_lieblingssongs', 'zeige_fan', 'zeige_konzerte', 'zeige_sammelalbum', 'in_mitgliederliste']) felder[k] = el[k].checked;
+    const { error } = await supabase.from('profiles').update(felder).eq('id', user.id);
+    if (error) { msg.innerHTML = msgHtml(deFehler(error), 'error'); return; }
+    // Lieblingssongs: neue speichern, abgewählte löschen
+    const neu = [], weg = [];
+    f.querySelectorAll('select[data-album]').forEach(s => {
+      const album = s.dataset.album;
+      if (s.value && s.value !== meine[album]) neu.push({ album, song: s.value });
+      if (!s.value && meine[album]) weg.push(album);
+    });
+    const fehler = [];
+    if (neu.length) { const r = await supabase.from('profil_lieblingssongs').upsert(neu, { onConflict: 'user_id,album' }); if (r.error) fehler.push(r.error); }
+    if (weg.length) { const r = await supabase.from('profil_lieblingssongs').delete().in('album', weg); if (r.error) fehler.push(r.error); }
+    if (fehler.length) { msg.innerHTML = msgHtml(deFehler(fehler[0]), 'error'); return; }
+    neu.forEach(n => { meine[n.album] = n.song; }); weg.forEach(a => delete meine[a]);
+    Object.assign(profile, felder);
+    f.querySelectorAll('select[data-album]').forEach(s => {
+      const lab = f.querySelector(`label[for="${s.id}"]`);
+      lab.querySelector('.sb-ok')?.remove();
+      if (s.value) lab.insertAdjacentHTML('beforeend', ' <span class="sb-ok" title="Zählt fürs Sammelalbum">✓</span>');
+    });
+    msg.innerHTML = msgHtml('Dein Steckbrief wurde gespeichert.', 'ok');
+    window.dispatchEvent(new Event('fanwelt:aktion'));   // Sammelalbum: neue Karten?
+  });
+  if (location.hash === '#steckbrief') box.scrollIntoView({ behavior: 'smooth' });
+}
