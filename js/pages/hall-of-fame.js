@@ -72,20 +72,26 @@ async function laden() {
   const vorbei = art === 'monat' && new Date(stichtag) < new Date(heute.getFullYear(), heute.getMonth(), 1);
   const ich = data.ich;
   let meins;
-  if (data.team) meins = 'Als Team läufst du außer Konkurrenz. 😊 <a href="urkunde.html?monat=' + stichtag.slice(0, 7) + '">Urkunde ansehen (Vorschau) →</a>';
+  const joker = data.joker || [];
+  const meinJoker = joker.find(j => j.eigenes);
+  if (data.ich_joker) meins = meinJoker ? `Du bist der Joker 🃏 – du stehst mit <strong>${zahl(meinJoker.punkte)} Punkten</strong> in der Liste, aber die Plätze gehen an die Fans. Wer hinter dir steht, rückt nach.` : 'Du bist der Joker 🃏 – sobald du in diesem Zeitraum Punkte hast, stehst du in der Liste.';
+  else if (data.team) meins = 'Als Team läufst du außer Konkurrenz. 😊 <a href="urkunde.html?monat=' + stichtag.slice(0, 7) + '">Urkunde ansehen (Vorschau) →</a>';
   else if (data.ausgetragen) meins = 'Du hast dich aus der Hall of Fame ausgetragen. <a href="profil.html#steckbrief">Wieder mitmachen →</a>';
   else if (ich) meins = `Dein Platz: <strong>${ich.platz}.</strong> mit <strong>${zahl(ich.punkte)} Punkten</strong>`
     + (URKUNDE_AKTIV && vorbei && ich.platz <= 3 ? ` <a class="btn btn-small" href="urkunde.html?monat=${stichtag.slice(0, 7)}">🏆 Meine Urkunde</a>` : '');
   else meins = art === 'ewig' ? 'Sammle Karten, um in die Bestenliste zu kommen!' : `Du hast in diesem Zeitraum noch keine Punkte – <a href="sammelalbum.html">jetzt Karten sammeln →</a>`;
 
+  // Fans ab Platz 4 und der Joker – nach Punkten einsortiert
+  const rest = [...l.slice(3), ...joker].sort((a, b) => b.punkte - a.punkte);
   box.innerHTML = `
     <h2 class="hof-titel">${esc(titel)} <small>${data.teilnehmer} ${data.teilnehmer === 1 ? 'Sammler' : 'Sammler:innen'}</small></h2>
     <p class="hof-ich">${meins}</p>
     ${l.length ? podest(l) : `<p class="meta hof-leer">${art === 'monat' && !vorbei ? 'Der Monat hat gerade erst begonnen – wer holt sich Platz 1? ✨' : 'Hier ist noch niemand.'}</p>`}
-    ${l.length > 3 ? `<ol class="hof-liste">${l.slice(3).map(e => `<li${e.eigenes ? ' class="hof-ich"' : ''}>
-        <span class="hof-platz">${e.platz}.</span>
-        <a href="mitglied.html?nr=${e.nummer}">${esc(e.username)}</a> <span class="ml-nr">${nr(e.nummer)}</span>
+    ${rest.length ? `<ol class="hof-liste">${rest.map(e => `<li class="${e.joker ? 'hof-joker' : ''}${e.eigenes ? ' hof-ich' : ''}">
+        <span class="hof-platz">${e.joker ? '<span title="Joker – läuft außer Konkurrenz">🃏</span>' : e.platz + '.'}</span>
+        <a href="mitglied.html?nr=${e.nummer}">${esc(e.username)}</a> <span class="ml-nr">${nr(e.nummer)}</span>${e.joker ? ' <span class="hof-joker-label">Joker</span>' : ''}
         <span class="hof-pkt">${zahl(e.punkte)} Punkte</span></li>`).join('')}</ol>` : ''}
+    ${joker.length ? '<p class="meta hof-joker-info">🃏 Der Joker steht mit seinen Punkten in der Liste, läuft aber außer Konkurrenz – die Plätze gehen an die Fans.</p>' : ''}
     ${art === 'monat' && !vorbei ? `<p class="meta hof-hinweis">🏆 Am 1. des nächsten Monats stehen die Gewinner fest${URKUNDE_AKTIV ? ' – die Top 3 finden dann hier ihre Urkunde.' : '. <br>✨ Für die Top 3 ist gerade eine kleine Überraschung <strong>im Aufbau</strong> – bleib gespannt!'}</p>` : ''}`;
 }
 
