@@ -1,5 +1,6 @@
 import { supabase, initLayout, configured, esc, msgHtml, deFehler, fmtDate } from '../app.js';
 import { kugelZeichnen, FARBEN, MUSTER, VERZIERUNGEN, KAPPEN, STANDARD, zeilen } from '../weihnachtskugel.js';
+import { silhouetteHtml, silhouetteAktualisieren } from '../weihnachts-silhouette.js';
 
 const { user, profile } = await initLayout();
 const root = document.getElementById('weihnachten');
@@ -66,6 +67,8 @@ setInterval(async () => {
   if (await statusLaden() && status.anzahl !== alt) {
     const z = document.querySelector('.wn-zaehler-z');
     if (z) { z.textContent = Number(status.anzahl).toLocaleString('de-DE'); z.classList.remove('wn-hupf'); void z.offsetWidth; z.classList.add('wn-hupf'); }
+    silhouetteAktualisieren(document.querySelector('.ws-baum'), Number(status.anzahl));
+    const lp = document.querySelector('.wn-lp-z'); if (lp) lp.textContent = Number(status.anzahl).toLocaleString('de-DE');
   }
 }, 20000);
 
@@ -325,11 +328,8 @@ window.addEventListener('fanwelt:baum-bereit', () => setTimeout(() => einfuehrun
 // ---------- Der geheime Baum (vor der Enthüllung) ----------
 function geheimHtml() {
   return `<section class="wn-geheim" aria-label="Der Weihnachtsbaum ist noch geheim">
-    <svg viewBox="0 0 200 240" aria-hidden="true" class="wn-silhouette">
-      <path d="M100 18 L148 92 L128 92 L168 150 L144 150 L186 214 L14 214 L56 150 L32 150 L72 92 L52 92 Z"/>
-      <rect x="88" y="214" width="24" height="20" rx="3"/>
-      <path class="wn-stern" d="m100 2 4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5-9.4-5-9.4 5 1.8-10.5-7.7-7.5 10.6-1.5z"/>
-    </svg>
+    ${silhouetteHtml(Number(status.anzahl || 0), { klasse: 'wn-silhouette' })}
+    <p class="wn-lichtpunkte">Jeder Lichtpunkt ist eine Kugel – <strong class="wn-lp-z">${Number(status.anzahl || 0).toLocaleString('de-DE')}</strong> leuchten schon.</p>
     <div class="wn-schloss">
       <p class="wn-schloss-icon" aria-hidden="true">🔒</p>
       <p><strong>Pssst – noch ist unser Baum ein Geheimnis.</strong><br>Am 24. Dezember um ${uhrzeit(status.enthuellung)} Uhr gehen die Lichter an – mit allen Kugeln der Fanwelt.</p>
