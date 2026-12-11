@@ -3,7 +3,7 @@ import { supabase, initLayout, configured, esc, fmtDate, msgHtml, safeUrl } from
 await initLayout({ requireLogin: true });
 
 const $ = id => document.getElementById(id);
-let daten = [], typ = 'Album';
+let daten = [], typ = 'Album', covers = { id: {}, titel: {} };
 
 // Chartbewegung: genau das, was im Adminbereich eingetragen wurde – nichts wird berechnet
 const BEWEGUNG = {
@@ -20,6 +20,15 @@ const QUELLEN = {
 };
 const datumKurz = d => fmtDate(d, { day: '2-digit', month: '2-digit', year: 'numeric' });
 const schluessel = r => `${r.titel.trim().toLowerCase()}|${r.typ}|${r.land}`;
+
+// Kleines Cover aus der Diskografie (über die Verknüpfung oder den gleichen Titel)
+function coverHtml(r) {
+  const url = covers.id[r.release_id] || covers.titel[r.titel.trim().toLowerCase()];
+  const sicher = url && safeUrl(url);
+  return sicher
+    ? `<img class="cw-cover" src="${esc(sicher)}" alt="" loading="lazy" decoding="async" width="44" height="44">`
+    : `<span class="cw-cover cw-cover-leer" aria-hidden="true">${esc(r.titel.trim().charAt(0).toUpperCase())}</span>`;
+}
 
 function symbol(b, klein) {
   const m = BEWEGUNG[b];
@@ -69,7 +78,7 @@ function anzeigen() {
         <tbody>${rows.map(r => `<tr class="cw-zeile">
           <td class="cw-sp-bew">${symbol(r.bewegung)}</td>
           <td><span class="cw-platz${r.position === 1 ? ' cw-p1' : ''}">${r.position}</span></td>
-          <td class="wrap"><strong>${esc(r.titel)}</strong><span class="cw-mobil-zahlen">VW ${r.vorwoche ?? '–'} · Peak ${r.peak ?? '–'} · ${r.wochen ?? '–'} ${r.wochen === 1 ? 'Woche' : 'Wochen'}</span>${r.hinweis ? `<span class="meta cw-hinweis">${esc(r.hinweis)}</span>` : ''}${r.quelle_url && safeUrl(r.quelle_url) ? ` <a class="cw-link" href="${esc(safeUrl(r.quelle_url))}" target="_blank" rel="noopener" aria-label="${esc(r.titel)} bei den offiziellen Charts">↗</a>` : ''}</td>
+          <td class="wrap"><div class="cw-titel">${coverHtml(r)}<div class="cw-titel-text"><strong>${esc(r.titel)}</strong><span class="cw-mobil-zahlen">VW ${r.vorwoche ?? '–'} · Peak ${r.peak ?? '–'} · ${r.wochen ?? '–'} ${r.wochen === 1 ? 'Woche' : 'Wochen'}</span>${r.hinweis ? `<span class="meta cw-hinweis">${esc(r.hinweis)}</span>` : ''}${r.quelle_url && safeUrl(r.quelle_url) ? ` <a class="cw-link" href="${esc(safeUrl(r.quelle_url))}" target="_blank" rel="noopener" aria-label="${esc(r.titel)} bei den offiziellen Charts">↗</a>` : ''}</div></div></td>
           <td class="cw-zahl cw-n">${r.vorwoche ?? '–'}</td><td class="cw-zahl cw-n">${r.peak ?? '–'}</td><td class="cw-zahl cw-n">${r.wochen ?? '–'}</td>
           <td><button type="button" class="cw-auf" data-id="${r.id}" aria-expanded="false" title="Chartverlauf">Verlauf <span aria-hidden="true">▾</span></button></td>
         </tr>`).join('')}</tbody></table></div>
@@ -93,6 +102,8 @@ if (configured) {
   const { data, error } = await supabase.from('chartplatzierungen').select('*').order('datum', { ascending: false });
   if (error) $('tabelle').innerHTML = msgHtml(error.message, 'error');
   daten = data || [];
+  const { data: rel } = await supabase.from('releases').select('id,titel,cover_url');
+  for (const x of (rel || []).filter(x => x.cover_url)) { covers.id[x.id] = x.cover_url; covers.titel[x.titel.trim().toLowerCase()] ??= x.cover_url; }
   const laender = [...new Set(daten.map(r => r.land))].sort((a, b) => (a === 'DE' ? -1 : b === 'DE' ? 1 : a.localeCompare(b)));
   const NAMEN = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
   $('land').innerHTML = (laender.length ? laender : ['DE']).map(l => `<option value="${esc(l)}">${esc(NAMEN[l] || l)}</option>`).join('');
