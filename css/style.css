@@ -1940,3 +1940,23 @@ html[data-theme] .wb-musik-wahl input { width: auto; }
 .hof-liste li.hof-joker { background: linear-gradient(90deg, rgba(212,175,55,.16), rgba(212,175,55,0)); border-radius: 12px; }
 .hof-joker-label { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; padding: .15rem .5rem; border-radius: 999px; border: 1px solid rgba(212,175,55,.7); color: #f1d98a; margin-left: .3rem; }
 .hof-joker-info { margin-top: .6rem; font-size: .85rem; }
+/* 3D-Zimmer: Infos zu den Dingen */
+.wb-karte-ding { text-align: left; }
+.wb-ding-icon { font-size: 2.2rem; margin: 0 0 .3rem; line-height: 1; }
+.wb-ding-titel { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 .3rem; }
+.wb-ding-text { font-size: .92rem; line-height: 1.5; margin: 0 0 .7rem; opacity: .92; }
+.wb-ding-link { display: inline-block; }
+@media (max-width: 760px) {
+  .wb-karte-ding { grid-template-columns: 52px 1fr; }
+  .wb-ding-icon { font-size: 2rem; text-align: center; margin: 0; }
+}
+/* Weihnachten: Einführung + Testmodus */
+.wn-intro-icon { font-size: 3rem; margin: .2rem 0 .4rem; line-height: 1; }
+.wn-intro .sp-text { max-width: 28rem; margin-left: auto; margin-right: auto; }
+.wn-intro-punkte { display: flex; justify-content: center; gap: .45rem; margin: 1rem 0 .4rem; }
+.wn-intro-punkte span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3); }
+.wn-intro-punkte span.an { background: #fff; transform: scale(1.25); }
+.wn-hilfe { text-align: center; margin: .2rem 0 1rem; }
+.wn-hilfe-knopf { border: 1px solid rgba(255,255,255,.3); background: none; color: inherit; font: inherit; font-size: .85rem; padding: .4rem .95rem; border-radius: 999px; cursor: pointer; }
+.wn-hilfe-knopf:hover { background: rgba(255,255,255,.1); }
+.wn-testmodus { margin: 0 auto 1rem; max-width: 46rem; padding: .8rem 1rem; border: 1px dashed rgba(255,255,255,.4); border-radius: 14px; font-size: .9rem; text-align: center; background: rgba(255,255,255,.04); }
