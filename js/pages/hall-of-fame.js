@@ -38,7 +38,7 @@ root.innerHTML = `
   <details class="hof-regeln card" open>
     <summary><strong>So funktioniert's</strong></summary>
     <p>Für jede Sammelkarte bekommst du Punkte. Die Monatsrangliste startet am 1. jedes Monats bei null, die Jahresrangliste am 1. Januar. In der ewigen Bestenliste zählt alles.</p>
-    <p class="meta">Karten, die du zum Start rückwirkend geschenkt bekommen hast, zählen nur in der ewigen Bestenliste – so hat jeden Monat jeder die gleiche Chance. Das Team der Fanwelt läuft außer Konkurrenz. Du möchtest nicht in der Hall of Fame stehen? Das kannst du in deinem <a href="profil.html#steckbrief">Profil</a> ausschalten.</p>
+    <p class="meta">Jede Karte zählt in dem Monat, in dem sie in dein Album kam – auch geschenkte und rückwirkend vergebene. In der ewigen Bestenliste stehen alle deine Punkte, genau wie im Sammelalbum. Das Team der Fanwelt läuft außer Konkurrenz. Du möchtest nicht in der Hall of Fame stehen? Das kannst du in deinem <a href="profil.html#steckbrief">Profil</a> ausschalten.</p>
   </details>`;
 if (matchMedia('(max-width: 640px)').matches) root.querySelector('.hof-regeln').open = false;
 
