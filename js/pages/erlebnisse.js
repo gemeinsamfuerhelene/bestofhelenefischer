@@ -7,6 +7,8 @@ const $ = id => document.getElementById(id);
 const formWrap = $('form-wrap');
 const liste = $('liste');
 let alle = [], urls = {};
+let herzen = {};                       // bericht_id → { anzahl, meins }
+const ich = (await getUser())?.id;
 
 // ---------- Darstellung ----------
 function konzertInfo(b) {
@@ -17,6 +19,48 @@ function konzertInfo(b) {
   return `<p class="konzert-info-zeile"><span class="art-badge live">KONZERT</span>
     ${teile ? `<strong>${teile}</strong>` : ''}${d ? ` · ${fmtDate(d)}` : ''}${b.konzert_anlass ? ` · ${esc(b.konzert_anlass)}` : ''}</p>`;
 }
+
+// ---------- Herzen ❤️ ----------
+function herzKnopf(b) {
+  const h = herzen[b.id] || { anzahl: 0, meins: false };
+  const zahl = h.anzahl ? `<span class="herz-zahl">${h.anzahl}</span>` : '';
+  if (b.user_id === ich) {   // eigenes Erlebnis: nur anzeigen
+    return `<p class="herz-leiste"><span class="herz-knopf herz-eigen" title="Herzen für dein Erlebnis">❤️ ${h.anzahl ? `${h.anzahl} ${h.anzahl === 1 ? 'Herz' : 'Herzen'} für dein Erlebnis` : 'Noch keine Herzen'}</span></p>`;
+  }
+  return `<p class="herz-leiste"><button type="button" class="herz-knopf${h.meins ? ' ist-meins' : ''}" data-herz="${b.id}" aria-pressed="${h.meins}"
+      aria-label="${h.meins ? 'Herz zurücknehmen' : 'Herz schenken'}${h.anzahl ? ` – ${h.anzahl} ${h.anzahl === 1 ? 'Herz' : 'Herzen'}` : ''}">
+      <span class="herz-symbol" aria-hidden="true">${h.meins ? '❤️' : '🤍'}</span>${zahl}</button>
+    ${h.meins ? '' : '<span class="meta herz-tipp">Hat dich berührt? Schenk ein Herz.</span>'}</p>`;
+}
+
+async function herzenLaden(ids) {
+  herzen = {};
+  if (!ids.length) return;
+  const { data } = await supabase.from('bericht_herzen').select('bericht_id,user_id').in('bericht_id', ids);
+  for (const r of data || []) {
+    const h = herzen[r.bericht_id] ??= { anzahl: 0, meins: false };
+    h.anzahl++; if (r.user_id === ich) h.meins = true;
+  }
+}
+
+liste.addEventListener('click', async e => {
+  const k = e.target.closest('[data-herz]');
+  if (!k || k.disabled) return;
+  const id = Number(k.dataset.herz), h = herzen[id] ??= { anzahl: 0, meins: false };
+  k.disabled = true;
+  const vorher = { ...h };
+  h.meins = !h.meins; h.anzahl += h.meins ? 1 : -1;                 // sofort anzeigen …
+  const neu = (() => { const t = document.createElement('div'); t.innerHTML = herzKnopf(alle.find(b => b.id === id)); return t.firstElementChild; })();
+  k.closest('.herz-leiste').replaceWith(neu);
+  if (h.meins) neu.querySelector('.herz-knopf')?.classList.add('herz-puls');
+  const { error } = h.meins
+    ? await supabase.from('bericht_herzen').insert({ bericht_id: id })
+    : await supabase.from('bericht_herzen').delete().eq('bericht_id', id).eq('user_id', ich);
+  if (error && !/duplicate/i.test(error.message || '')) {          // … und bei Fehler zurückdrehen
+    Object.assign(h, vorher);
+    neu.replaceWith((() => { const t = document.createElement('div'); t.innerHTML = herzKnopf(alle.find(b => b.id === id)); return t.firstElementChild; })());
+  }
+});
 
 function berichtCard(b) {
   const bilder = b.berichte_bilder || [];
@@ -29,6 +73,7 @@ function berichtCard(b) {
       const u = esc(urls[i.pfad] || '');
       return u ? `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Fanfoto" loading="lazy"></a>` : '';
     }).join('')}</div>` : ''}
+    ${herzKnopf(b)}
   </article>`;
 }
 
@@ -49,10 +94,11 @@ async function laden() {
   if (!configured) return;
   liste.innerHTML = '<p class="meta">Lade Erlebnisse …</p>';
   const { data, error } = await supabase.from('konzert_berichte')
-    .select('id,titel,text,bewertung,created_at,konzert_datum,konzert_stadt,konzert_location,konzert_anlass,profiles(username),konzerte(datum,stadt,location),berichte_bilder(pfad)')
+    .select('id,user_id,titel,text,bewertung,created_at,konzert_datum,konzert_stadt,konzert_location,konzert_anlass,profiles(username),konzerte(datum,stadt,location),berichte_bilder(pfad)')
     .eq('freigegeben', true).order('created_at', { ascending: false }).limit(200);
   if (error) { liste.innerHTML = msgHtml(deFehler(error), 'error'); return; }
   alle = data;
+  await herzenLaden(data.map(b => b.id)).catch(() => {});
   urls = await fanbildUrls(data.flatMap(b => (b.berichte_bilder || []).map(i => i.pfad)));
   const jahre = [...new Set(data.map(b => (b.konzert_datum || b.konzerte?.datum || '').slice(0, 4)).filter(Boolean))].sort().reverse();
   const sel = $('jahr'), alt = sel.value;

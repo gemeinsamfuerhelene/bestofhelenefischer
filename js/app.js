@@ -457,6 +457,7 @@ export async function initLayout({ requireLogin = false } = {}) {
   if (user && configured) {
     if (SAMMELALBUM_FUER_ALLE || profile?.is_admin) import('./sammelalbum-popup.js').then(m => m.starten()).catch(() => {});
     else supabase.rpc('sammel_besuch').then(() => {}, () => {});   // still: nur Besuchstage mitzählen
+    setTimeout(() => import('./herzen-hinweis.js').then(m => m.starten()).catch(() => {}), 1500);   // neue Herzen für eigene Erlebnisse
   }
 
   return { user, profile };
