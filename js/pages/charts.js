@@ -1,39 +1,109 @@
-import { supabase, initLayout, configured, esc, fmtDate, msgHtml } from '../app.js';
+import { supabase, initLayout, configured, esc, fmtDate, msgHtml, safeUrl } from '../app.js';
 
 await initLayout({ requireLogin: true });
 
 const $ = id => document.getElementById(id);
-let daten = [];
+let daten = [], typ = 'Album';
+
+// Chartbewegung: genau das, was im Adminbereich eingetragen wurde – nichts wird berechnet
+const BEWEGUNG = {
+  'Aufgestiegen':   { kl: 'auf',    farbe: '#22A068', svg: '<path d="M8 3.5 13 11H3z"/>' },
+  'Abgestiegen':    { kl: 'ab',     farbe: '#DC3545', svg: '<path d="M8 12.5 3 5h10z"/>' },
+  'Unverändert':    { kl: 'gleich', farbe: '#9CA3AF', svg: '<rect x="3.5" y="6.5" width="9" height="3" rx="1"/>' },
+  'Neueinstieg':    { kl: 'neu',    farbe: '#D4AF37', svg: '<path d="m8 2.5 1.7 3.6 3.9.5-2.9 2.7.8 3.9L8 11.3l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/>' },
+  'Wiedereinstieg': { kl: 'wieder', farbe: '#3B82F6', svg: '<path d="M12.6 6.2A5 5 0 1 0 13 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 2.8v4.1H9.5z"/>' },
+};
+const QUELLEN = {
+  DE: ['Offizielle Deutsche Charts · ermittelt von GfK Entertainment', 'https://www.offiziellecharts.de'],
+  AT: ['Ö3 Austria Top 40', 'https://oe3.orf.at/charts'],
+  CH: ['Schweizer Hitparade', 'https://hitparade.ch'],
+};
+const datumKurz = d => fmtDate(d, { day: '2-digit', month: '2-digit', year: 'numeric' });
+const schluessel = r => `${r.titel.trim().toLowerCase()}|${r.typ}|${r.land}`;
+
+function symbol(b, klein) {
+  const m = BEWEGUNG[b];
+  if (!m) return `<span class="cw-bew cw-leer" aria-hidden="true"></span>`;
+  return `<span class="cw-bew cw-b-${m.kl}${klein ? ' cw-klein' : ''}" style="--bf:${m.farbe}" title="${esc(b)}" role="img" aria-label="${esc(b)}"><svg viewBox="0 0 16 16" aria-hidden="true">${m.svg}</svg></span>`;
+}
+
+// ---------- Historischer Verlauf: kleine Linie + alle eingetragenen Wochen ----------
+function verlaufHtml(r) {
+  const liste = daten.filter(x => schluessel(x) === schluessel(r)).sort((a, b) => a.datum.localeCompare(b.datum));
+  const W = 560, H = 150, pl = 34, pr = 14, pt = 14, pb = 26;
+  const max = Math.max(10, ...liste.map(x => x.position));
+  const xs = i => liste.length === 1 ? (pl + W - pr) / 2 : pl + i * (W - pl - pr) / (liste.length - 1);
+  const ys = p => pt + (p - 1) * (H - pt - pb) / (max - 1);
+  const ticks = [1, Math.round(max / 2), max].filter((v, i, a) => a.indexOf(v) === i);
+  const svg = liste.length < 2 ? '' : `<svg class="cw-linie" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chartverlauf von ${esc(r.titel)}">
+      ${ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${ys(t)}" y2="${ys(t)}" class="cw-gitter"/><text x="${pl - 8}" y="${ys(t) + 4}" text-anchor="end" class="cw-achse">${t}</text>`).join('')}
+      <polyline points="${liste.map((x, i) => `${xs(i)},${ys(x.position)}`).join(' ')}" class="cw-pfad"/>
+      ${liste.map((x, i) => `<circle cx="${xs(i)}" cy="${ys(x.position)}" r="4.5" class="cw-punkt${x.position === 1 ? ' cw-eins' : ''}"><title>${datumKurz(x.datum)}: Platz ${x.position}</title></circle>`).join('')}
+      <text x="${xs(0)}" y="${H - 6}" text-anchor="start" class="cw-achse">${fmtDate(liste[0].datum, { day: '2-digit', month: '2-digit', year: '2-digit' })}</text>
+      <text x="${xs(liste.length - 1)}" y="${H - 6}" text-anchor="end" class="cw-achse">${fmtDate(liste.at(-1).datum, { day: '2-digit', month: '2-digit', year: '2-digit' })}</text>
+    </svg>`;
+  return `<div class="cw-verlauf">
+      ${svg}
+      <ol class="cw-wochen">${liste.slice().reverse().map(x => `<li>${symbol(x.bewegung, true)}<span class="cw-wd">${datumKurz(x.datum)}</span><strong>Platz ${x.position}</strong></li>`).join('')}</ol>
+      ${liste.length < 2 ? '<p class="meta cw-hinweis-klein">Der Verlauf wächst mit jeder weiteren Chartwoche.</p>' : ''}
+    </div>`;
+}
 
 function anzeigen() {
-  const suche = $('suche').value.trim().toLowerCase();
-  const land = $('land').value, typ = $('typ').value;
-  const rows = daten.filter(r =>
-    (!land || r.land === land) && (!typ || r.typ === typ) && (!suche || r.titel.toLowerCase().includes(suche)));
+  const land = $('land').value;
+  const imLand = daten.filter(r => r.typ === typ && r.land === land);
+  const wochen = [...new Set(imLand.map(r => r.datum))].sort().reverse();
+  const altWoche = $('woche').value;
+  $('woche').innerHTML = wochen.map((w, i) => `<option value="${w}">${i === 0 ? 'Aktuell · ' : ''}${datumKurz(w)}</option>`).join('');
+  if (wochen.includes(altWoche)) $('woche').value = altWoche;
+  const woche = $('woche').value;
+  const rows = imLand.filter(r => r.datum === woche).sort((a, b) => a.position - b.position);
+  const [qName, qUrl] = QUELLEN[land] || [rows[0]?.chart || 'Offizielle Charts', ''];
 
-  $('stats').innerHTML = [
-    [rows.length, 'Chart-Einträge'],
-    [rows.filter(r => r.position === 1).length, 'Platz 1'],
-    [rows.filter(r => r.position <= 10).length, 'Top 10'],
-  ].map(([z, l]) => `<div class="stat"><div class="zahl">${z}</div><div class="label">${l}</div></div>`).join('');
-
-  $('tabelle').innerHTML = rows.length ? `<div class="table-wrap"><table>
-    <thead><tr><th>Platz</th><th>Titel</th><th>Typ</th><th>Land</th><th>Chart</th><th>Chartwoche</th><th>Wochen</th></tr></thead>
-    <tbody>${rows.map(r => `<tr>
-      <td><span class="pos ${r.position === 1 ? 'p1' : r.position <= 10 ? 'top10' : ''}">${r.position}</span></td>
-      <td class="wrap"><strong>${esc(r.titel)}</strong>${r.hinweis ? `<br><span class="meta">${esc(r.hinweis)}</span>` : ''}</td>
-      <td>${esc(r.typ)}</td><td>${esc(r.land)}</td><td>${esc(r.chart || '')}</td>
-      <td>${fmtDate(r.datum, { day: '2-digit', month: '2-digit', year: 'numeric' })}</td>
-      <td>${r.wochen ?? '–'}</td></tr>`).join('')}</tbody></table></div>`
-    : '<p class="meta">Keine Chartplatzierungen gefunden.</p>';
+  $('tabelle').innerHTML = rows.length ? `
+    <div class="cw-karte">
+      <div class="cw-kopf"><span>${esc(rows[0].chart || qName)} · ${typ === 'Album' ? 'Album-Charts' : 'Single-Charts'}</span><span>Chartwoche vom ${datumKurz(woche)}</span></div>
+      <div class="table-wrap cw-wrap"><table class="cw-tabelle">
+        <thead><tr><th class="cw-sp-bew"><span class="sr-only">Bewegung</span></th><th>Platz</th><th>Titel</th>
+          <th class="cw-n" title="Vorwoche">VW</th><th class="cw-n" title="Höchstplatzierung">Peak</th><th class="cw-n" title="Wochen in den Charts">Wo.</th><th><span class="sr-only">Verlauf</span></th></tr></thead>
+        <tbody>${rows.map(r => `<tr class="cw-zeile">
+          <td class="cw-sp-bew">${symbol(r.bewegung)}</td>
+          <td><span class="cw-platz${r.position === 1 ? ' cw-p1' : ''}">${r.position}</span></td>
+          <td class="wrap"><strong>${esc(r.titel)}</strong><span class="cw-mobil-zahlen">VW ${r.vorwoche ?? '–'} · Peak ${r.peak ?? '–'} · ${r.wochen ?? '–'} ${r.wochen === 1 ? 'Woche' : 'Wochen'}</span>${r.hinweis ? `<span class="meta cw-hinweis">${esc(r.hinweis)}</span>` : ''}${r.quelle_url && safeUrl(r.quelle_url) ? ` <a class="cw-link" href="${esc(safeUrl(r.quelle_url))}" target="_blank" rel="noopener" aria-label="${esc(r.titel)} bei den offiziellen Charts">↗</a>` : ''}</td>
+          <td class="cw-zahl cw-n">${r.vorwoche ?? '–'}</td><td class="cw-zahl cw-n">${r.peak ?? '–'}</td><td class="cw-zahl cw-n">${r.wochen ?? '–'}</td>
+          <td><button type="button" class="cw-auf" data-id="${r.id}" aria-expanded="false" title="Chartverlauf">Verlauf <span aria-hidden="true">▾</span></button></td>
+        </tr>`).join('')}</tbody></table></div>
+      <ul class="cw-legende" aria-label="Legende">${Object.keys(BEWEGUNG).map(b => `<li>${symbol(b, true)} ${b}</li>`).join('')}</ul>
+      <p class="cw-quelle">Quelle: ${qUrl ? `<a href="${qUrl}" target="_blank" rel="noopener">${esc(qName)} ↗</a>` : esc(qName)}</p>
+    </div>`
+    : `<p class="meta">Für ${typ === 'Album' ? 'Alben' : 'Singles'} in diesem Land ist noch keine Chartwoche eingetragen.</p>`;
 }
+
+$('tabelle').addEventListener('click', e => {
+  const k = e.target.closest('.cw-auf');
+  if (!k) return;
+  const zeile = k.closest('tr'), offen = zeile.nextElementSibling?.classList.contains('cw-detail');
+  if (offen) { zeile.nextElementSibling.remove(); k.setAttribute('aria-expanded', 'false'); zeile.classList.remove('cw-offen'); return; }
+  const r = daten.find(x => x.id === Number(k.dataset.id));
+  zeile.insertAdjacentHTML('afterend', `<tr class="cw-detail"><td colspan="7">${verlaufHtml(r)}</td></tr>`);
+  k.setAttribute('aria-expanded', 'true'); zeile.classList.add('cw-offen');
+});
 
 if (configured) {
   const { data, error } = await supabase.from('chartplatzierungen').select('*').order('datum', { ascending: false });
   if (error) $('tabelle').innerHTML = msgHtml(error.message, 'error');
   daten = data || [];
-  const laender = [...new Set(daten.map(r => r.land))].sort();
-  $('land').innerHTML = `<option value="">Alle Länder</option>` + laender.map(l => `<option>${esc(l)}</option>`).join('');
-  ['suche', 'land', 'typ'].forEach(id => $(id).addEventListener('input', anzeigen));
+  const laender = [...new Set(daten.map(r => r.land))].sort((a, b) => (a === 'DE' ? -1 : b === 'DE' ? 1 : a.localeCompare(b)));
+  const NAMEN = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
+  $('land').innerHTML = (laender.length ? laender : ['DE']).map(l => `<option value="${esc(l)}">${esc(NAMEN[l] || l)}</option>`).join('');
+  if (!daten.some(r => r.typ === 'Album') && daten.some(r => r.typ === 'Single')) typ = 'Single';
+  document.querySelectorAll('[data-typ]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.typ === typ)));
+  document.querySelector('.cw-typen').addEventListener('click', e => {
+    const b = e.target.closest('[data-typ]'); if (!b) return;
+    typ = b.dataset.typ;
+    document.querySelectorAll('[data-typ]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    anzeigen();
+  });
+  ['land', 'woche'].forEach(id => $(id).addEventListener('input', anzeigen));
   anzeigen();
 }

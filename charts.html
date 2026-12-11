@@ -23,12 +23,14 @@
   <a href="musikpreise.html"><span aria-hidden="true">🏆</span> Musikpreise</a>
 </nav>
 <h2 class="erfolge-titel">Chartplatzierungen</h2>
-<p class="lead">Alben und Singles in den Charts – durchsuchbar und filterbar.</p>
-<div id="stats" class="stats"></div>
-<div class="filters">
-  <input id="suche" type="search" placeholder="Titel suchen …" aria-label="Titel suchen">
+<p class="lead">Helenes Platzierungen in den offiziellen Charts – Woche für Woche.</p>
+<div class="cw-steuer">
+  <div class="cw-typen" role="group" aria-label="Alben oder Singles">
+    <button type="button" data-typ="Album" aria-pressed="true">Alben</button>
+    <button type="button" data-typ="Single" aria-pressed="false">Singles</button>
+  </div>
   <select id="land" aria-label="Land"></select>
-  <select id="typ" aria-label="Typ"><option value="">Alben &amp; Singles</option><option>Album</option><option>Single</option></select>
+  <select id="woche" aria-label="Chartwoche"></select>
 </div>
 <div id="tabelle"></div>
 <div class="ad-slot" data-ad-slot="unten"></div>
