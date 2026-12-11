@@ -23,7 +23,7 @@ const schluessel = r => `${r.titel.trim().toLowerCase()}|${r.typ}|${r.land}`;
 
 // Kleines Cover aus der Diskografie (über die Verknüpfung oder den gleichen Titel)
 function coverHtml(r) {
-  const url = covers.id[r.release_id] || covers.titel[r.titel.trim().toLowerCase()];
+  const url = r.cover_url || covers.id[r.release_id] || covers.titel[r.titel.trim().toLowerCase()];
   const sicher = url && safeUrl(url);
   return sicher
     ? `<img class="cw-cover" src="${esc(sicher)}" alt="" loading="lazy" decoding="async" width="44" height="44">`

@@ -135,6 +135,7 @@ const TABLES = {
       { n: 'typ', l: 'Album oder Single', t: 'select', req: 1, opts: ['Album', 'Single'], def: 'Album' },
       { n: 'release_id', l: 'Veröffentlichung', t: 'ref', hint: 'optional – verknüpft mit der Diskografie' },
       { n: 'titel', l: 'Titel', req: 1, hint: 'immer gleich schreiben, damit der Verlauf zusammenpasst' },
+      { n: 'cover_url', l: 'Cover', t: 'image', hint: 'optional – ohne eigenes Cover wird das Cover aus der Diskografie genommen' },
       { n: 'position', l: 'Aktuelle Platzierung', t: 'number', req: 1 },
       { n: 'vorwoche', l: 'Vorwoche', t: 'number', hint: 'leer lassen bei Neu- oder Wiedereinstieg' },
       { n: 'peak', l: 'Höchstplatzierung (Peak)', t: 'number' },
@@ -199,6 +200,7 @@ const TABLES = {
     row: r => `<strong>${esc(r.autor)}</strong> ${r.instagram ? `<span class="meta">${esc(r.instagram)}</span>` : ''} <span class="meta">· ${String(r.songs || '').split('\n').filter(s => s.trim()).length} Songs</span>`,
   },
   einladungen: { label: 'Fragebogen-Links', custom: true, zeigen: body => einladungenZeigen(body) },
+  weihnachtskugeln: { label: 'Weihnachtskugeln', custom: true, zeigen: body => weihnachtenZeigen(body) },
   voting: { label: 'Voting', custom: true, zeigen: body => votingZeigen(body) },
   sicherung: { label: 'Datensicherung', custom: true, zeigen: body => sicherungZeigen(body) },
   werbung: {
@@ -1026,4 +1028,57 @@ async function sammelVerwaltung(body) {
     }
   });
   suchen();
+}
+
+// ---------------------------------------------------------------------
+//  FANWELT-WEIHNACHT – Kugeln ansehen und moderieren
+// ---------------------------------------------------------------------
+async function weihnachtenZeigen(body) {
+  const { kugelCanvas } = await import('../weihnachtskugel.js');
+  const { data: zeitplan } = await supabase.from('weihnachten').select('*').order('jahr', { ascending: false });
+  const jahr = zeitplan?.[0]?.jahr;
+  if (!jahr) { body.innerHTML = msgHtml('Bitte zuerst update-67-weihnachten.sql in Supabase ausführen.', 'error'); return; }
+  const w = zeitplan[0], uhr = d => new Date(d).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+  let filter = 'alle';
+  async function laden() {
+    const { data, error } = await supabase.from('weihnachtskugeln').select('*').eq('jahr', jahr).order('created_at', { ascending: false });
+    if (error) { body.innerHTML = msgHtml(error.message, 'error'); return; }
+    const ids = [...new Set((data || []).map(k => k.user_id))];
+    const { data: profile } = ids.length ? await supabase.from('profiles').select('id,username,mitgliedsnummer').in('id', ids) : { data: [] };
+    const wer = Object.fromEntries((profile || []).map(p => [p.id, p]));
+    const liste = (data || []).filter(k => filter === 'alle' || (filter === 'aus' ? k.ausgeblendet : !k.ausgeblendet));
+    const aus = (data || []).filter(k => k.ausgeblendet).length;
+    body.innerHTML = `<div class="card">
+        <h2 class="form-title">Fanwelt-Weihnacht ${jahr}</h2>
+        <p class="meta">Gestalten: ${uhr(w.start)} bis ${uhr(w.einsendeschluss)} · Enthüllung: <strong>${uhr(w.enthuellung)} Uhr</strong> · Archiv ab ${uhr(w.archiv_ab)}</p>
+        <p><strong>${(data || []).length}</strong> Kugeln gestaltet${aus ? ` · ${aus} ausgeblendet` : ''}. Ausgeblendete Kugeln hängen nicht am Baum und werden nicht mitgezählt.</p>
+        <p class="meta">Bitte vor der Enthüllung einmal alle Botschaften durchsehen. Die Vorschau des Baums findest du auf der Weihnachtsseite unter „Nur fürs Team“.</p>
+        <div class="chips">${[['alle', 'Alle'], ['an', 'Sichtbar'], ['aus', 'Ausgeblendet']].map(([k, l]) => `<button class="chip${filter === k ? ' active' : ''}" data-filter="${k}">${l}</button>`).join('')}</div>
+      </div>
+      <div class="wk-liste">${liste.map(k => `<article class="admin-row wk-zeile${k.ausgeblendet ? ' wk-aus' : ''}" data-id="${k.id}">
+          <span class="wk-bild" data-kugel='${esc(JSON.stringify({ farbe: k.farbe, farbe2: k.farbe2, muster: k.muster, verzierung: k.verzierung, kappe: k.kappe }))}'></span>
+          <div class="admin-row-main"><strong>${esc(wer[k.user_id]?.username || '?')}</strong>
+            <span class="meta">#${String(wer[k.user_id]?.mitgliedsnummer ?? '').padStart(4, '0')} · ${k.name_zeigen ? `Name am Baum: „${esc(k.name || wer[k.user_id]?.username || '')}“` : 'anonym am Baum'} · ${uhr(k.updated_at)}${k.ausgeblendet ? ' · <span class="badge-off">ausgeblendet</span>' : ''}</span>
+            <p class="wk-text">„${esc(k.botschaft)}“</p></div>
+          <div class="admin-row-actions">
+            <button class="btn btn-small btn-ghost" data-wk="toggle">${k.ausgeblendet ? 'Wieder einblenden' : 'Ausblenden'}</button>
+            <button class="btn btn-small btn-ghost" data-wk="loeschen">Löschen</button>
+          </div></article>`).join('') || '<p class="meta">Keine Kugeln in dieser Ansicht.</p>'}</div>`;
+    body.querySelectorAll('.wk-bild').forEach(el => { const c = kugelCanvas(JSON.parse(el.dataset.kugel), 96); el.append(c); });
+    body.querySelector('.chips').onclick = e => { const b = e.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; laden(); } };
+    body.querySelector('.wk-liste').onclick = async e => {
+      const b = e.target.closest('[data-wk]'); if (!b) return;
+      const id = Number(b.closest('[data-id]').dataset.id), k = data.find(x => x.id === id);
+      if (b.dataset.wk === 'toggle') {
+        const { error } = await supabase.from('weihnachtskugeln').update({ ausgeblendet: !k.ausgeblendet }).eq('id', id);
+        if (error) return alert(error.message);
+      } else {
+        if (!confirm('Diese Kugel endgültig löschen? Das Mitglied kann danach (bis zum Einsendeschluss) eine neue gestalten.')) return;
+        const { error } = await supabase.from('weihnachtskugeln').delete().eq('id', id);
+        if (error) return alert(error.message);
+      }
+      laden();
+    };
+  }
+  laden();
 }
