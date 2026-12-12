@@ -130,8 +130,8 @@ const TABLES = {
     label: 'Charts', order: 'datum', desc: true,
     fields: [
       { n: 'datum', l: 'Chartwoche', t: 'date', req: 1, hint: 'der Freitag, an dem die Charts veröffentlicht wurden' },
-      { n: 'land', l: 'Land', t: 'select', req: 1, opts: ['Deutschland', 'Österreich', 'Schweiz'], werte: ['DE', 'AT', 'CH'], def: 'Deutschland' },
-      { n: 'chart', l: 'Chart', def: 'Offizielle Deutsche Charts', hint: 'bei Österreich z. B. „Ö3 Austria Top 40“, bei der Schweiz „Schweizer Hitparade“' },
+      { n: 'land', l: 'Land', t: 'select', req: 1, opts: ["Deutschland", "Österreich", "Schweiz", "Niederlande", "Belgien (Flandern)", "Belgien (Wallonie)", "Luxemburg", "Dänemark", "Schweden", "Norwegen", "Polen", "Tschechien", "Ungarn", "Italien", "Frankreich", "Großbritannien", "Europa / weitere"], werte: ["DE", "AT", "CH", "NL", "BE-VL", "BE-WA", "LU", "DK", "SE", "NO", "PL", "CZ", "HU", "IT", "FR", "UK", "EU"], def: 'Deutschland' },
+      { n: 'chart', l: 'Chart', def: 'Offizielle Deutsche Charts', hint: 'Name der Charts, z. B. „Ö3 Austria Top 40“, „Dutch Charts“, „Ultratop Flandern“ – wird über der Tabelle angezeigt' },
       { n: 'typ', l: 'Album oder Single', t: 'select', req: 1, opts: ['Album', 'Single'], def: 'Album' },
       { n: 'release_id', l: 'Veröffentlichung', t: 'ref', hint: 'optional – verknüpft mit der Diskografie' },
       { n: 'titel', l: 'Titel', req: 1, hint: 'immer gleich schreiben, damit der Verlauf zusammenpasst' },
