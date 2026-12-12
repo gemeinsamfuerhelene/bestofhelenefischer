@@ -111,7 +111,7 @@ function erfolgeHtml(land) {
     return { r: letzte, peak: Math.min(...e.map(x => x.peak ?? x.position), ...e.map(x => x.position)),
       wochen: Math.max(e.length, ...e.map(x => x.wochen || 0)), von: e[0].datum, bis: letzte.datum, aktuell: letzte.datum === neuesteWoche };
   }).sort((a, b) => a.peak - b.peak || b.wochen - a.wochen || b.bis.localeCompare(a.bis));
-  const [qName] = QUELLEN[land] || [imLand[0]?.chart || 'Offizielle Charts'];
+  const [qName, qUrl] = QUELLEN[land] || [imLand[0]?.chart || 'Offizielle Charts', ''];
   const nr1 = liste.filter(x => x.peak === 1).length;
   return `<div class="cw-karte">
       <div class="cw-kopf"><span>${flagge(land)} ${esc(LANDNAMEN[land] || land)} · ${esc(imLand[0].chart || qName)} · ${typ === 'Album' ? 'Album-Charts' : 'Single-Charts'}</span>
@@ -127,7 +127,8 @@ function erfolgeHtml(land) {
           <td class="cw-n cw-zeitraum">${zeitraum(x)}</td>
           <td><button type="button" class="cw-auf" data-id="${x.r.id}" aria-expanded="false" title="Chartverlauf">Verlauf <span aria-hidden="true">▾</span></button></td>
         </tr>`).join('')}</tbody></table></div>
-      <p class="cw-quelle">Sortiert nach Höchstplatzierung. Zusammengestellt aus allen eingetragenen Chartwochen.</p>
+      <p class="cw-quelle">Sortiert nach Höchstplatzierung. Erfasst sind alle Chartwochen seit dem Album „WIR“.<br>
+        Alle früheren Platzierungen findet ihr bei ${qUrl ? `<a href="${qUrl}" target="_blank" rel="noopener">${esc(qName)} ↗</a>` : esc(qName)}.</p>
     </div>`;
 }
 const zeitraum = x => x.von === x.bis ? datumKurz(x.von) : `${datumKurz(x.von)} – ${datumKurz(x.bis)}`;

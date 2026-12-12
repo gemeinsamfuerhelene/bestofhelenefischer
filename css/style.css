@@ -2054,3 +2054,5 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .cw-status-an::before { content: '●'; margin-right: .3rem; font-size: .65rem; vertical-align: 1px; }
 .cw-zeitraum { white-space: nowrap; font-size: .88rem; color: var(--muted); }
 @media (max-width: 640px) { .cw-erfolge .cw-zeitraum { display: none; } .cw-ansicht button { font-size: .92rem; padding: .7rem .5rem; } }
+.cw-ab-wir { font-size: .9rem; color: var(--muted); background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 12px; padding: .65rem .9rem; margin: .4rem 0 0; max-width: 760px; line-height: 1.5; }
+.cw-ab-wir strong { color: var(--text); }
