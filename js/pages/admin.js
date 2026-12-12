@@ -143,8 +143,10 @@ const TABLES = {
       { n: 'bewegung', l: 'Chartbewegung', t: 'select', opts: ['Aufgestiegen', 'Abgestiegen', 'Unverändert', 'Neueinstieg', 'Wiedereinstieg'] },
       { n: 'quelle_url', l: 'Link zur offiziellen Chartseite', t: 'url', hint: 'optional, z. B. die Seite des Albums auf offiziellecharts.de' },
       { n: 'hinweis', l: 'Hinweis', hint: 'optional, z. B. „erstes Nummer-1-Album seit Rausch“' },
+      { n: 'entwurf', l: 'Entwurf – noch nicht auf der Seite zeigen', t: 'checkbox' },
     ],
-    row: r => `<strong>#${r.position} – ${esc(r.titel)}</strong> <span class="meta">${esc(r.typ)} · ${esc(r.land)} · ${fmtDate(r.datum)}${r.bewegung ? ' · ' + esc(r.bewegung) : ''}</span>`,
+    row: r => `${r.entwurf ? '<span class="badge-off">Entwurf</span> ' : ''}<strong>#${r.position} – ${esc(r.titel)}</strong> <span class="meta">${esc(r.typ)} · ${esc(r.land)}${r.bewegung ? ' · ' + esc(r.bewegung) : ''}${r.vorwoche ? ' · VW ' + r.vorwoche : ''}${r.peak ? ' · Peak ' + r.peak : ''}${r.wochen ? ' · ' + r.wochen + ' Wo.' : ''}</span>`,
+    gruppe: r => r.datum,   // im Adminbereich nach Chartwoche gruppiert
   },
   musikpreise: {
     label: 'Musikpreise', order: 'jahr', desc: true,
@@ -327,6 +329,7 @@ async function tabOeffnen(key) {
       .order(cfg.order, { ascending: !cfg.desc, nullsFirst: false }).limit(300);
     if (error) { list.innerHTML = msgHtml(error.message, 'error'); return; }
     rows = data;
+    if (cfg.gruppe && rows.length) { gruppiertZeigen(); return; }
     list.innerHTML = rows.length ? rows.map((r, i) => `<div class="admin-row" data-i="${i}">
         <div class="admin-row-main">${cfg.row(r)}</div>
         <div class="actions">
@@ -337,10 +340,75 @@ async function tabOeffnen(key) {
       : '<p class="meta">Noch keine Einträge.</p>';
   }
 
+  // Charts: nach Chartwoche gruppiert, neueste Woche offen, ältere eingeklappt
+  function zeileHtml(r, i) {
+    return `<div class="admin-row" data-i="${i}">
+        <div class="admin-row-main">${cfg.row(r)}</div>
+        <div class="actions">
+          <button class="btn btn-small btn-ghost" data-act="edit">Bearbeiten</button>
+          <button class="btn btn-small btn-ghost" data-act="naechste" title="Formular mit diesem Titel für die nächste Woche vorausfüllen">→ Nächste Woche</button>
+          <button class="btn btn-small btn-danger" data-act="del">Löschen</button>
+        </div></div>`;
+  }
+  let offeneWochen = null;
+  function gruppiertZeigen() {
+    const gruppen = new Map();
+    rows.forEach((r, i) => { const g = cfg.gruppe(r); if (!gruppen.has(g)) gruppen.set(g, []); gruppen.get(g).push([r, i]); });
+    const neueste = [...gruppen.keys()][0];
+    offeneWochen ??= new Set([neueste]);
+    list.innerHTML = [...gruppen].map(([datum, eintraege]) => {
+      const entwuerfe = eintraege.filter(([r]) => r.entwurf).length;
+      const reihe = cfg.fields.find(f => f.n === 'land')?.werte || [];
+      const lr = l => (reihe.indexOf(l) + 1) || 99;
+      eintraege.sort(([a], [b]) => lr(a.land) - lr(b.land) || a.typ.localeCompare(b.typ) || a.position - b.position);
+      return `<details class="aw-woche" data-woche="${datum}" ${offeneWochen.has(datum) ? 'open' : ''}>
+        <summary><strong>Chartwoche ${fmtDate(datum, { day: '2-digit', month: '2-digit', year: 'numeric' })}</strong>
+          <span class="meta">${eintraege.length} ${eintraege.length === 1 ? 'Eintrag' : 'Einträge'}${entwuerfe ? ` · <span class="badge-off">${entwuerfe} Entwurf${entwuerfe > 1 ? 'e' : ''}</span>` : ''}</span></summary>
+        <div class="aw-aktionen">
+          <button class="btn btn-small" data-act="woche-kopieren" data-datum="${datum}">📋 Ganze Woche für nächste Woche kopieren</button>
+          ${entwuerfe ? `<button class="btn btn-small btn-ghost" data-act="woche-frei" data-datum="${datum}">✓ Alle Entwürfe dieser Woche veröffentlichen</button>` : ''}
+        </div>
+        ${eintraege.map(([r, i]) => zeileHtml(r, i)).join('')}
+      </details>`;
+    }).join('');
+    list.querySelectorAll('.aw-woche').forEach(d => d.addEventListener('toggle', () => { d.open ? offeneWochen.add(d.dataset.woche) : offeneWochen.delete(d.dataset.woche); }));
+  }
+  const plusWoche = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + 7); return x.toISOString().slice(0, 10); };
+  const vorlage = r => ({ datum: plusWoche(r.datum), land: r.land, chart: r.chart, typ: r.typ, release_id: r.release_id, titel: r.titel, cover_url: r.cover_url,
+    quelle_url: r.quelle_url, vorwoche: r.position, peak: r.peak ?? r.position, wochen: (r.wochen || 0) + 1 });
+
   list.addEventListener('click', async e => {
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
+    if (btn.dataset.act === 'woche-kopieren') {
+      const datum = btn.dataset.datum, ziel = plusWoche(datum);
+      const quelle = rows.filter(r => r.datum === datum);
+      const schon = new Set(rows.filter(r => r.datum === ziel).map(r => `${r.titel}|${r.land}|${r.typ}`));
+      const neu = quelle.filter(r => !schon.has(`${r.titel}|${r.land}|${r.typ}`)).map(r => ({ ...vorlage(r), position: r.position, entwurf: true }));
+      if (!neu.length) { alert('Für die nächste Woche gibt es diese Einträge schon.'); return; }
+      if (!confirm(`${neu.length} ${neu.length === 1 ? 'Eintrag' : 'Einträge'} als Entwurf für die Chartwoche ${fmtDate(ziel)} anlegen?\n\nDie Entwürfe sind für die Fans noch unsichtbar. Trag dann bei jedem den neuen Platz und die Bewegung ein und nimm den Haken „Entwurf“ heraus.`)) return;
+      btn.disabled = true;
+      const { error } = await supabase.from(key).insert(neu);
+      if (error) { alert(error.message); btn.disabled = false; return; }
+      offeneWochen = new Set([ziel]);
+      return laden();
+    }
+    if (btn.dataset.act === 'woche-frei') {
+      if (!confirm('Alle Entwürfe dieser Woche jetzt für die Fans sichtbar machen?\n\nBitte vorher prüfen, ob bei allen Platz und Bewegung stimmen.')) return;
+      const { error } = await supabase.from(key).update({ entwurf: false }).eq('datum', btn.dataset.datum).eq('entwurf', true);
+      if (error) alert(error.message);
+      return laden();
+    }
     const r = rows[btn.closest('.admin-row').dataset.i];
+    if (btn.dataset.act === 'naechste') {
+      editId = null; form.reset();
+      fuellen(form, cfg, { ...vorlage(r), position: '', bewegung: '', hinweis: '', entwurf: false });
+      form.querySelector('.form-title').textContent = `Neu: ${cfg.label} – nächste Woche für „${r.titel}“`;
+      form.querySelector('.msg').innerHTML = msgHtml('Vorausgefüllt: neues Datum, Vorwoche, Peak und Chartwochen +1. Trag jetzt den neuen Platz und die Bewegung ein.', 'info');
+      form.scrollIntoView({ behavior: 'smooth' });
+      form.querySelector('[name=position]')?.focus({ preventScroll: true });
+      return;
+    }
     if (btn.dataset.act === 'edit') {
       editId = r.id;
       fuellen(form, cfg, r);

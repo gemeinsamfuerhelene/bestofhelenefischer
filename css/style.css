@@ -2032,3 +2032,13 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
   .cw-tabelle td { padding: .75rem .45rem; }
   .cw-mobil-zahlen { font-size: .82rem; }
 }
+/* Admin: Charts nach Woche gruppiert */
+.aw-woche { border: 1px solid var(--border); border-radius: 14px; margin: 0 0 .8rem; background: rgba(255,255,255,.02); }
+.aw-woche > summary { cursor: pointer; padding: .85rem 1rem; display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; list-style: none; }
+.aw-woche > summary::-webkit-details-marker { display: none; }
+.aw-woche > summary::before { content: '▸'; opacity: .7; transition: transform .2s; }
+.aw-woche[open] > summary::before { transform: rotate(90deg); }
+.aw-woche[open] > summary { border-bottom: 1px solid var(--border); }
+.aw-aktionen { display: flex; flex-wrap: wrap; gap: .5rem; padding: .8rem 1rem .2rem; }
+.aw-woche .admin-row { margin: .5rem 1rem; }
+.aw-woche .admin-row:last-child { margin-bottom: 1rem; }

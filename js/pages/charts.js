@@ -132,7 +132,7 @@ $('tabelle').addEventListener('click', e => {
 if (configured) {
   const { data, error } = await supabase.from('chartplatzierungen').select('*').order('datum', { ascending: false });
   if (error) $('tabelle').innerHTML = msgHtml(error.message, 'error');
-  daten = data || [];
+  daten = (data || []).filter(r => !r.entwurf);   // Entwürfe sieht nur das Team im Adminbereich
   const { data: rel } = await supabase.from('releases').select('id,titel,cover_url');
   for (const x of (rel || []).filter(x => x.cover_url)) { covers.id[x.id] = x.cover_url; covers.titel[x.titel.trim().toLowerCase()] ??= x.cover_url; }
   const reihe = Object.keys(LANDNAMEN);
