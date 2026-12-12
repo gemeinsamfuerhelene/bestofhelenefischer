@@ -325,7 +325,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     // Weihnachtsbaum: ab 15. Dezember für alle (Team schon vorher), danach dauerhaft als Archiv
     const heute = heuteISO();
     const festzeit = heute < '2027-01-01' || heute.slice(5) >= '12-01';
-    const weihnacht = heute >= '2026-12-15' || profile?.is_admin
+    const weihnacht = heute >= '2026-12-12' || profile?.is_admin
       ? [['weihnachten.html', festzeit ? '🎄 Fanwelt-Weihnacht' : 'Weihnachtsarchiv', festzeit ? 'Gestalte deine Weihnachtskugel' : 'Unsere Weihnachtsbäume']] : [];
     const gruppen = [...MENUE.map(([n, l]) => n === 'Fans' ? [n, [...weihnacht, ...l, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]] : [n, l]), ['Mein Bereich', [
       ['mein-bereich.html', 'Meine Fanwelt', (SAMMELALBUM_FUER_ALLE || profile?.is_admin ? 'Sammelalbum, ' : '') + 'Fanpass & Top-Listen'],

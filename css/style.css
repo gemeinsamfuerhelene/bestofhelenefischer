@@ -2095,3 +2095,18 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 @keyframes wbGsNeu { 25% { transform: scale(1.12); box-shadow: 0 0 24px rgba(255,210,120,.7); } }
 @media (max-width: 640px) { .wb-geheim-schild { top: .6rem; left: .6rem; font-size: .8rem; padding: .35rem .8rem; } .wn-raum h2 { font-size: 1.35rem; } }
 .wn-designer.card { overflow: visible; }   /* sonst bleibt die Kugel-Vorschau beim Scrollen nicht stehen */
+/* Fanpass: Weihnachtsedition */
+.fp-edition { border-color: rgba(217,189,124,.55); background: linear-gradient(160deg, rgba(217,189,124,.14), rgba(255,255,255,.02)); }
+.fp-editionen { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .4rem 0 .9rem; }
+.fp-editionen button { border: 1px solid var(--border); background: rgba(255,255,255,.04); color: inherit; font: inherit; font-weight: 600; padding: .75rem .6rem; border-radius: 12px; cursor: pointer; }
+.fp-editionen button[aria-checked="true"] { background: linear-gradient(135deg, #f3e6c6, #d9bd7c); color: #7a0b17; border-color: #e2c98e; }
+.fp-w-felder { display: grid; gap: .5rem; }
+.fp-w-felder select, .fp-w-felder input { width: 100%; }
+.fp-w-felder .meta { margin: .2rem 0 0; }
+.xb-cd-titel { margin: .2rem 0 .4rem; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; opacity: .8; }
+/* Kugel teilen */
+.wn-teilen-titel { font-size: 1.15rem; font-weight: 700; margin: 0 0 .3rem; }
+.wn-insta { background: linear-gradient(45deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888) !important; color: #fff !important; border-color: transparent !important; }
+.wn-teilen-schritte { margin: .9rem 0 .4rem; padding-left: 1.2rem; line-height: 1.6; }
+.wn-teilen-neu { border-radius: 16px; padding: 1.2rem !important; background: rgba(255,255,255,.06); box-shadow: 0 0 0 2px rgba(255,215,140,.6); animation: wnTeilenNeu 2s ease 1s 2; }
+@keyframes wnTeilenNeu { 50% { box-shadow: 0 0 0 2px rgba(255,215,140,.6), 0 0 34px rgba(255,200,120,.55); } }

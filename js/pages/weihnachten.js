@@ -1,4 +1,5 @@
 import { supabase, initLayout, configured, esc, msgHtml, deFehler, fmtDate } from '../app.js';
+import { FANWELT_INSTAGRAM } from '../config.js';
 import { kugelZeichnen, motivZeichnen, FARBEN, MUSTER, VERZIERUNGEN, KAPPEN, STANDARD, AUFKLEBER, AUFKLEBER_FARBEN, AUFKLEBER_MAX, zeilen } from '../weihnachtskugel.js';
 import { silhouetteHtml, silhouetteAktualisieren } from '../weihnachts-silhouette.js';
 
@@ -150,12 +151,20 @@ function designerHtml() {
         </div>
       </form>
     </div>
-    <div class="wn-teilen" ${neu ? 'hidden' : ''}>
-      <p><strong>Zeig deine Kugel!</strong> Speichere sie als Bild oder teile sie direkt in deiner Instagram-Story.</p>
+    <div class="wn-teilen" id="wn-teilen" ${neu ? 'hidden' : ''}>
+      <p class="wn-teilen-titel">📸 Zeig deine Kugel auf Instagram!</p>
+      <p>Teile sie in deiner Story und <strong>markiere uns mit ${esc(FANWELT_INSTAGRAM)}</strong> – die schönsten Kugeln teilen wir in unserer Story! ❤️</p>
       <div class="wn-knoepfe">
+        <button type="button" class="btn wn-insta" data-bild="story">📲 In der Instagram-Story teilen</button>
         <button type="button" class="btn btn-ghost" data-bild="beitrag">⬇ Als Bild speichern</button>
-        <button type="button" class="btn btn-ghost" data-bild="story">📲 Für Instagram teilen</button>
+        <button type="button" class="btn btn-ghost" data-kopieren>📋 Text mit Markierung kopieren</button>
       </div>
+      <ol class="wn-teilen-schritte meta">
+        <li>Bild teilen bzw. speichern – unser Instagram-Name steht schon drauf.</li>
+        <li>In Instagram als Story oder Beitrag auswählen.</li>
+        <li>Mit dem Erwähnen-Sticker <strong>${esc(FANWELT_INSTAGRAM)}</strong> markieren – den Text dafür hast du mit „Text kopieren“ schon in der Zwischenablage.</li>
+      </ol>
+      <p class="meta"><a href="https://www.instagram.com/${esc(FANWELT_INSTAGRAM.replace('@', ''))}/" target="_blank" rel="noopener">Zu unserem Instagram-Profil ↗</a></p>
     </div>
   </section>`;
 }
@@ -225,7 +234,7 @@ function designerVerbinden() {
     knopf.disabled = false;
     if (error) {
       msg.innerHTML = msgHtml(/duplicate/i.test(error.message) ? 'Du hast schon eine Kugel gestaltet – lade die Seite neu, um sie zu ändern.'
-        : /row-level|policy/i.test(error.message) ? 'Kugeln können nur zwischen dem 15. und 23. Dezember gestaltet werden.' : deFehler(error), 'error');
+        : /row-level|policy/i.test(error.message) ? `Kugeln können nur vom ${fmtDate(status.start, { day: 'numeric', month: 'long' })} bis zum ${fmtDate(new Date(zeit('einsendeschluss') - 1), { day: 'numeric', month: 'long' })} gestaltet werden.` : deFehler(error), 'error');
       return;
     }
     const warNeu = !meine;
@@ -236,12 +245,17 @@ function designerVerbinden() {
       seiteBauen();
       document.querySelector('.wn-designer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       document.getElementById('wn-msg').innerHTML = msgHtml('🎄 Wunderschön! Deine Kugel hängt bereit – am 24. Dezember siehst du sie an unserem Baum.', 'success');
+      const t = document.getElementById('wn-teilen');      // direkt zum Teilen einladen
+      if (t) { t.classList.add('wn-teilen-neu'); setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'center' }), 900); }
     } else {
       msg.innerHTML = msgHtml('Gespeichert ✓', 'success');
     }
   });
 
-  document.querySelector('.wn-teilen')?.addEventListener('click', e => { const b = e.target.closest('[data-bild]'); if (b) bildTeilen(b.dataset.bild); });
+  document.querySelector('.wn-teilen')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-bild]'); if (b) bildTeilen(b.dataset.bild);
+    const k = e.target.closest('[data-kopieren]'); if (k) textKopieren(k);
+  });
   vorschauZeichnen();
   if (document.fonts?.load) document.fonts.load(`40px ${SCRIPT}`).then(vorschauZeichnen, () => {});
 }
@@ -404,10 +418,18 @@ function bildMalen(art) {
   if (meine?.name_zeigen) { ctx.font = `400 30px ${SANS}`; ctx.globalAlpha = .75; ctx.fillText(`– ${meine.name || profile?.username || ''}`, W / 2, ty + z.length * (story ? 60 : 52) + 20); ctx.globalAlpha = 1; }
   ctx.font = `500 28px ${SANS}`; ctx.globalAlpha = .8;
   ctx.fillText(`Am 24. Dezember erstrahlt unser gemeinsamer Baum 🎄`, W / 2, H - (story ? 230 : 150));
+  ctx.font = `600 30px ${SANS}`; ctx.globalAlpha = .9;
+  ctx.fillText(FANWELT_INSTAGRAM, W / 2, H - (story ? 165 : 98));
   ctx.font = `500 24px ${SANS}`; ctx.globalAlpha = .6;
-  ctx.fillText('helene-fanwelt.de', W / 2, H - (story ? 170 : 100));
+  ctx.fillText('helene-fanwelt.de', W / 2, H - (story ? 120 : 60));
   ctx.globalAlpha = 1;
   return c;
+}
+const TEILEN_TEXT = () => `Meine Kugel für den Fanwelt-Weihnachtsbaum 🎄✨ Am 24. Dezember gehen die Lichter an! ${FANWELT_INSTAGRAM} #Fanwelt #FanweltWeihnacht #HeleneFischer – helene-fanwelt.de`;
+async function textKopieren(knopf) {
+  try { await navigator.clipboard.writeText(TEILEN_TEXT()); knopf.textContent = '✓ Kopiert – jetzt in Instagram einfügen'; }
+  catch { prompt('Text zum Kopieren:', TEILEN_TEXT()); }
+  setTimeout(() => { knopf.textContent = '📋 Text mit Markierung kopieren'; }, 3500);
 }
 async function bildTeilen(art) {
   if (document.fonts?.load) await document.fonts.load(`40px ${SCRIPT}`).catch(() => {});
@@ -415,12 +437,13 @@ async function bildTeilen(art) {
   const blob = await new Promise(r => c.toBlob(r, 'image/png'));
   const datei = new File([blob], `Meine Weihnachtskugel ${art === 'story' ? 'Story' : ''}.png`.replace(' .', '.'), { type: 'image/png' });
   if (art === 'story' && navigator.canShare?.({ files: [datei] })) {
-    try { await navigator.share({ files: [datei], title: 'Meine Weihnachtskugel', text: 'Meine Kugel für den Fanwelt-Weihnachtsbaum 🎄 helene-fanwelt.de' }); return; }
+    try { navigator.clipboard?.writeText(TEILEN_TEXT()).catch(() => {}); } catch {}   // Instagram übernimmt keinen Text – darum schon in der Zwischenablage
+    try { await navigator.share({ files: [datei], title: 'Meine Weihnachtskugel', text: TEILEN_TEXT() }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = datei.name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  if (art === 'story') document.getElementById('wn-msg').innerHTML = msgHtml('Das Bild ist gespeichert – öffne Instagram und wähle es für deine Story aus. 📲', 'info');
+  if (art === 'story') document.getElementById('wn-msg').innerHTML = msgHtml(`Das Bild ist gespeichert – öffne Instagram, wähle es für deine Story aus und markiere uns mit ${esc(FANWELT_INSTAGRAM)}. 📲`, 'info');
 }
 
 // ---------- Einführung: kurz erklärt, was man hier machen kann ----------
