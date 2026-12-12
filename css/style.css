@@ -2056,3 +2056,42 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 @media (max-width: 640px) { .cw-erfolge .cw-zeitraum { display: none; } .cw-ansicht button { font-size: .92rem; padding: .7rem .5rem; } }
 .cw-ab-wir { font-size: .9rem; color: var(--muted); background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 12px; padding: .65rem .9rem; margin: .4rem 0 0; max-width: 760px; line-height: 1.5; }
 .cw-ab-wir strong { color: var(--text); }
+/* Weihnachtskugel: freier Schmuck */
+.wn-schmuck { background: rgba(255,255,255,.04); border: 1px solid var(--border) !important; border-radius: 16px; padding: .9rem 1rem 1rem !important; }
+.wn-schmuck legend { padding: 0 .3rem !important; }
+.wn-schmuck > .meta:first-of-type { margin: 0 0 .7rem; font-size: .85rem; }
+.wn-motive { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .45rem; }
+.wn-motiv { aspect-ratio: 1; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.05); cursor: grab; padding: .3rem; touch-action: none; transition: transform .15s, border-color .15s, background .15s; }
+.wn-motiv:hover { border-color: rgba(255,255,255,.6); background: rgba(255,255,255,.1); transform: translateY(-2px); }
+.wn-motiv:active { cursor: grabbing; }
+.wn-motiv canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
+.wn-schmuck-farben { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 .2rem; }
+.wn-schmuck-farben .wn-opt-farbe { width: 1.7rem; height: 1.7rem; }
+.wn-auswahl-steuer { margin-top: .8rem; padding: .75rem .85rem; border-radius: 12px; background: rgba(255,255,255,.06); display: grid; gap: .55rem; }
+.wn-auswahl-steuer label { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; font-size: .86rem; }
+.wn-auswahl-steuer input[type=range] { width: 100%; accent-color: #fff; }
+.wn-knoepfe-klein { display: flex; flex-wrap: wrap; gap: .4rem; }
+.wn-schmuck-info { margin: .7rem 0 0; font-size: .8rem; }
+.wn-link { background: none; border: 0; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; padding: 0; opacity: .85; }
+.wn-geist { position: fixed; left: 0; top: 0; width: 80px; height: 80px; pointer-events: none; z-index: 9999; }
+.wn-vorschau canvas { touch-action: pan-y; outline: none; }
+.wn-vorschau canvas:focus-visible { outline: 2px dashed rgba(255,255,255,.6); outline-offset: 4px; border-radius: 12px; }
+.wn-vorschau-tipp { margin: .2rem 0 0; font-size: .78rem; }
+@media (max-width: 760px) {
+  .wn-motive { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .35rem; }
+  .wn-vorschau-tipp { display: none; }
+  .wn-vorschau.wn-bearbeiten { max-height: 268px; overflow: hidden; }
+  .wn-vorschau.wn-bearbeiten canvas { max-width: 310px; }
+}
+/* Live-Weihnachtszimmer vor der Enthüllung */
+.wn-raum { margin: 2.6rem 0 1rem; text-align: center; }
+.wn-raum h2 { margin: .2rem 0 .5rem; font-size: 1.6rem; }
+.wn-raum-lead { max-width: 40rem; margin: 0 auto 1.1rem; opacity: .9; line-height: 1.55; }
+.wn-raum .wn-schloss { max-width: 34rem; margin: 1.2rem auto 0; }
+.wn-raum-buehne { text-align: left; }
+.wb-geheim-schild { position: absolute; top: 1rem; left: 1rem; margin: 0; z-index: 2; padding: .45rem 1rem; border-radius: 999px;
+  background: rgba(20,3,10,.72); border: 1px solid rgba(255,215,140,.45); color: #ffe7b0; font-weight: 600; font-size: .92rem; backdrop-filter: blur(4px); pointer-events: none; }
+.wb-gs-neu { animation: wbGsNeu 1.2s ease; }
+@keyframes wbGsNeu { 25% { transform: scale(1.12); box-shadow: 0 0 24px rgba(255,210,120,.7); } }
+@media (max-width: 640px) { .wb-geheim-schild { top: .6rem; left: .6rem; font-size: .8rem; padding: .35rem .8rem; } .wn-raum h2 { font-size: 1.35rem; } }
+.wn-designer.card { overflow: visible; }   /* sonst bleibt die Kugel-Vorschau beim Scrollen nicht stehen */

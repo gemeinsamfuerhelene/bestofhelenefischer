@@ -486,18 +486,22 @@ function kugelnAufhaengen(z, kugeln) {
   }
   // Muster-Atlas: jedes Design einmal als abgerollte Oberfläche
   const designs = new Map();
-  kugeln.forEach(k => { const key = [k.farbe, k.farbe2, k.muster, k.verzierung].join('|'); if (!designs.has(key)) designs.set(key, designs.size); });
-  const kw = HANDY ? 96 : 128, kh = kw / 2, spalten = 16, zeilenN = Math.max(1, Math.ceil(designs.size / spalten));
+  const schluessel = k => JSON.stringify([k.farbe, k.farbe2, k.muster, k.verzierung, k.aufkleber || []]);
+  const designListe = [];
+  kugeln.forEach(k => { const key = schluessel(k); if (!designs.has(key)) { designs.set(key, designs.size); designListe.push(k); } });
+  // Kachelgröße so wählen, dass der Schmuck scharf bleibt und die Textur nie größer als 4096 px wird
+  const spalten = 16, zeilenN = Math.max(1, Math.ceil(designs.size / spalten));
+  const kw = Math.max(64, Math.min(HANDY ? 160 : 256, Math.floor(8192 / zeilenN / 16) * 16)), kh = kw / 2;
   const atlas = document.createElement('canvas'); atlas.width = kw * spalten; atlas.height = kh * zeilenN;
   const actx = atlas.getContext('2d');
-  [...designs.keys()].forEach((key, i) => {
-    const [farbe, farbe2, muster, verzierung] = key.split('|');
-    musterKachel(actx, (i % spalten) * kw, Math.floor(i / spalten) * kh, kw, kh, { farbe, farbe2, muster, verzierung });
+  designListe.forEach((k, i) => {
+    musterKachel(actx, (i % spalten) * kw, Math.floor(i / spalten) * kh, kw, kh,
+      { farbe: k.farbe, farbe2: k.farbe2, muster: k.muster, verzierung: k.verzierung, aufkleber: k.aufkleber || [] });
   });
   const atlasTex = new THREE.CanvasTexture(atlas); atlasTex.colorSpace = THREE.SRGBColorSpace; atlasTex.anisotropy = 4;
   const kachel = new Float32Array(kugeln.length * 2);
   kugeln.forEach((k, i) => {
-    const d = designs.get([k.farbe, k.farbe2, k.muster, k.verzierung].join('|'));
+    const d = designs.get(schluessel(k));
     kachel[i * 2] = (d % spalten) / spalten; kachel[i * 2 + 1] = 1 - (Math.floor(d / spalten) + 1) / zeilenN;
   });
   const geo = new THREE.SphereGeometry(1, HANDY ? 20 : 28, HANDY ? 14 : 20);
@@ -520,7 +524,7 @@ function kugelnAufhaengen(z, kugeln) {
     const r = radiusBei(y) * 1.1 + groesse * .6;
     const pos = new THREE.Vector3(BAUM.x + Math.cos(a) * r, y - groesse * .3, BAUM.z + Math.sin(a) * r);
     kappen.setColorAt(i, new THREE.Color(KAPPE[k.kappe] || KAPPE.gold));
-    return { k, i, pos, dreh: R2(i) * 6.28, skala: 1 };
+    return { k, i, pos, dreh: -a + (R2(i) - .5) * .5, skala: 1 };   // Vorderseite (mit dem Schmuck) zeigt nach außen
   });
   function R2(i) { return ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1; }
   z.kugelMesh = mesh; z.kappen = kappen; z.kugelGroesse = groesse;
@@ -542,6 +546,22 @@ function kugelnAufhaengen(z, kugeln) {
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: leuchtTextur, color: '#ffd77a', blending: THREE.AdditiveBlending, depthWrite: false, opacity: .55 }));
     halo.scale.setScalar(groesse * 6); halo.position.copy(eig.pos); z.szene.add(halo); z.halo = halo;
   }
+}
+
+// ---------- Vor der Enthüllung: für jede Kugel ein Licht am Baum ----------
+function kugelLichterSetzen(z, n) {
+  if (z.kugelLichter) { z.szene.remove(z.kugelLichter); z.kugelLichter.geometry.dispose(); z.kugelLichter.material.dispose(); z.kugelLichter = null; }
+  if (!n) return;
+  const golden = Math.PI * (3 - Math.sqrt(5)), pos = [], far = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i + .5) / n, y = (BAUM.oben - .45) - Math.sqrt(t) * (BAUM.oben - .45 - BAUM.unten - .25), a = i * golden;
+    const r = radiusBei(y) * 1.08 + .08;
+    pos.push(BAUM.x + Math.cos(a) * r, y, BAUM.z + Math.sin(a) * r);
+    far.push(...(i % 9 === 4 ? [1, .6, .42] : i % 5 === 2 ? [1, .92, .75] : [1, .8, .5]));
+  }
+  const groesse = Math.max(2.2, Math.min(4.2, 4.2 * Math.sqrt(120 / Math.max(n, 1))));
+  z.kugelLichter = leuchtPunkte(pos, far, groesse, { kraft: 1.8 });
+  z.szene.add(z.kugelLichter);
 }
 
 // ---------- Musik: „O Tannenbaum“ als Spieluhr (traditionelle Melodie, gemeinfrei) ----------
@@ -579,7 +599,7 @@ function spieluhr() {
 // ---------- Start ----------
 
 // ---------- Start ----------
-export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuellung = false, vorschau = false } = {}) {
+export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuellung = false, vorschau = false, geheim = false, anzahl = 0, enthuellungText = '' } = {}) {
   const schonGesehen = (() => { try { return localStorage.getItem('fanwelt-baum-' + jahr) === '1'; } catch { return false; } })();
   const mitShow = enthuellung && !schonGesehen && !WENIG_BEWEGUNG;
   const anzahlText = n => `${n.toLocaleString('de-DE')} ${n === 1 ? 'Kugel' : 'Kugeln'}`;
@@ -592,6 +612,7 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
           <button type="button" class="btn wb-licht">✨ Lichter anschalten</button>
           <label class="wb-musik-wahl"><input type="checkbox" checked> mit Weihnachtsmusik</label>
         </div>
+        ${geheim ? `<p class="wb-geheim-schild" aria-live="polite">✨ <span class="wb-gs-z">${anzahl.toLocaleString('de-DE')}</span> <span class="wb-gs-t">${anzahl === 1 ? 'Licht' : 'Lichter'}</span> = <span class="wb-gs-k">${anzahlText(anzahl)}</span></p>` : ''}
         <p class="wb-zaehler" hidden aria-live="polite"><span class="wb-zaehler-z">0</span> von ${kugeln.length.toLocaleString('de-DE')} Kugeln</p>
         <div class="wb-botschaft" hidden>${botschaft.map(z => `<p>${esc(z)}</p>`).join('')}</div>
         <button type="button" class="wb-ueberspringen" hidden>Überspringen ›</button>
@@ -599,16 +620,19 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
       <div class="wb-karte" hidden role="dialog" aria-modal="false" aria-label="Weihnachtsbotschaft"></div>
     </div>
     <div class="wb-leiste" ${mitShow ? 'hidden' : ''}>
-      <p class="wb-info">🎄 ${anzahlText(kugeln.length)} · ${HANDY ? 'Wischen zum Drehen, mit zwei Fingern zoomen' : 'Ziehen zum Drehen, Mausrad zum Zoomen'} · ✦ Tipp auf die funkelnden Dinge im Zimmer!</p>
+      <p class="wb-info">${geheim
+        ? `🔒 Live-Vorschau · Jedes Licht am Baum ist eine Kugel – die Kugeln selbst bleiben bis Heiligabend geheim. ${HANDY ? 'Wischen zum Umschauen' : 'Ziehen zum Umschauen'} · ✦ Was hinter den funkelnden Dingen steckt, verraten wir ${esc(enthuellungText || 'an Heiligabend')}.`
+        : `🎄 ${anzahlText(kugeln.length)} · ${HANDY ? 'Wischen zum Drehen, mit zwei Fingern zoomen' : 'Ziehen zum Drehen, Mausrad zum Zoomen'} · ✦ Tipp auf die funkelnden Dinge im Zimmer!`}</p>
       <div class="wb-knoepfe">
         <button type="button" class="wb-knopf" data-akt="baum" hidden>🎄 Zurück zum Baum</button>
-        <button type="button" class="wb-knopf" data-akt="meine" ${kugeln.some(k => k.eigene) ? '' : 'hidden'}>🔍 Meine Kugel finden</button>
+        <button type="button" class="wb-knopf" data-akt="meine" ${kugeln.some(k => k.eigene) && !geheim ? '' : 'hidden'}>🔍 Meine Kugel finden</button>
         <button type="button" class="wb-knopf" data-akt="musik" aria-pressed="false">🎵 Musik</button>
-        <button type="button" class="wb-knopf" data-akt="nochmal" ${enthuellung || vorschau ? '' : 'hidden'}>✨ Enthüllung nochmal</button>
-        <button type="button" class="wb-knopf wb-knopf-foto" data-akt="foto">⬇ Unser Baum als Bild</button>
+        <button type="button" class="wb-knopf" data-akt="nochmal" ${(enthuellung || vorschau) && !geheim ? '' : 'hidden'}>✨ Enthüllung nochmal</button>
+        <button type="button" class="wb-knopf wb-knopf-foto" data-akt="foto" ${geheim ? 'hidden' : ''}>⬇ Unser Baum als Bild</button>
       </div>
     </div>
-    <div class="wb-unter">${botschaft.map(z => `<p>${esc(z)}</p>`).join('')}</div>`;
+    ${geheim ? '' : `<div class="wb-unter">${botschaft.map(z => `<p>${esc(z)}</p>`).join('')}</div>`}`;
+  if (geheim) ziel.classList.add('wb-ist-geheim');
 
   const buehne = ziel.querySelector('.wb-buehne'), canvas = ziel.querySelector('.wb-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !HANDY, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -644,6 +668,7 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
   fanweltDinge(szene, z);
   baumBauen(szene, z);
   kugelnAufhaengen(z, kugeln);
+  if (geheim) { z.baumLichter.visible = false; kugelLichterSetzen(z, anzahl); }
   z.geschenke.forEach(g => entdecken(z, g, { icon: '🎁', titel: 'Ein Geschenk für dich', text: 'Für jede Kugel am Baum gab es die limitierte Sammelkarte „Ein Licht am Baum“. Schau mal in dein Sammelalbum!', link: 'sammelalbum.html', linkText: 'Zum Sammelalbum' }));
   // Funkelnde Hinweise über allem, was man anklicken kann
   const funkelTextur = leinwand(64, 64, (ctx, w) => {
@@ -770,8 +795,9 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
     if (t > T.fertig) { const b = ziel.querySelector('.wb-botschaft'); b.classList.remove('wb-zeigen'); setTimeout(showEnde, 1600); show = null; }
   }
   if (mitShow) vorbereiten();
-  else if (!vorschau) { window.dispatchEvent(new Event('fanwelt:baum-bereit')); }
-  if (!mitShow) { z.stern.material.emissiveIntensity = 1.7; z.sternGlanz.material.opacity = .35; }
+  else if (!vorschau && !geheim) { window.dispatchEvent(new Event('fanwelt:baum-bereit')); }
+  if (!mitShow && !geheim) { z.stern.material.emissiveIntensity = 1.7; z.sternGlanz.material.opacity = .35; }
+  if (geheim) { baumLicht.intensity = 7; staub.visible = false; }   // Sternenstaub erst an Heiligabend – vorher zählen nur die Kugel-Lichter   // etwas gedämpfter – der Stern geht erst an Heiligabend an
 
   const musik = spieluhr();
   const musikKnopf = ziel.querySelector('[data-akt=musik]');
@@ -838,6 +864,15 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
   }
   function dingKarte(zi) {
     aktiv = null;
+    if (geheim) {
+      karte.innerHTML = `<button type="button" class="wb-zu" aria-label="Schließen">×</button>
+        <p class="wb-ding-icon" aria-hidden="true">🔒</p>
+        <div class="wb-karte-text"><p class="wb-ding-titel">Noch ein Geheimnis …</p>
+        <p class="wb-ding-text">Was sich hier versteckt, verraten wir ${esc(enthuellungText || 'an Heiligabend')}. Dann kannst du alles im Weihnachtszimmer anklicken und entdecken. ✨</p></div>`;
+      karte.classList.add('wb-karte-ding'); karte.hidden = false;
+      if (HANDY) karte.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
     karte.innerHTML = `<button type="button" class="wb-zu" aria-label="Schließen">×</button>
       <p class="wb-ding-icon" aria-hidden="true">${zi.icon}</p>
       <div class="wb-karte-text"><p class="wb-ding-titel">${esc(zi.titel)}</p><p class="wb-ding-text">${esc(zi.text)}</p>
@@ -912,7 +947,7 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
     requestAnimationFrame(bild);
     if (!sichtbar || document.hidden) return;
     const t = uhr.getElapsedTime();
-    [z.baumLichter, z.wandLichter, staub, z.schnee].forEach(p => { p.material.uniforms.zeit.value = t; });
+    [z.baumLichter, z.wandLichter, staub, z.schnee, z.kugelLichter].forEach(p => { if (p) p.material.uniforms.zeit.value = t; });
     const sp = z.schnee.geometry.attributes.position;
     for (let i = 0; i < sp.count; i++) { let y = sp.getY(i) - .006; if (y < 1.9) y = 4.7; sp.setY(i, y); sp.setX(i, sp.getX(i) + Math.sin(t + i) * .0008); }
     sp.needsUpdate = true;
@@ -939,5 +974,17 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
     composer.render();
   }
   requestAnimationFrame(bild);
-  return { enthuellen };
+  // Live: neue Kugeln = neue Lichter
+  function anzahlSetzen(n) {
+    if (!geheim || n === anzahl) return;
+    anzahl = n; kugelLichterSetzen(z, n);
+    const schild = ziel.querySelector('.wb-geheim-schild');
+    if (schild) {
+      schild.querySelector('.wb-gs-z').textContent = n.toLocaleString('de-DE');
+      schild.querySelector('.wb-gs-t').textContent = n === 1 ? 'Licht' : 'Lichter';
+      schild.querySelector('.wb-gs-k').textContent = anzahlText(n);
+      schild.classList.remove('wb-gs-neu'); void schild.offsetWidth; schild.classList.add('wb-gs-neu');
+    }
+  }
+  return { enthuellen, anzahlSetzen };
 }

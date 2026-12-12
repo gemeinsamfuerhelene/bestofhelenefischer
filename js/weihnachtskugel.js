@@ -14,7 +14,14 @@ export const VERZIERUNGEN = [
   ['keine', 'Keine'], ['glitzer', 'Glitzer'], ['goldrand', 'Goldband'], ['schleife', 'Schleife'], ['perlen', 'Perlenkette'],
 ];
 export const KAPPEN = [['gold', 'Gold'], ['silber', 'Silber'], ['rot', 'Rot']];
-export const STANDARD = { farbe: '#c8141f', farbe2: '#ffffff', muster: 'sterne', verzierung: 'glitzer', kappe: 'gold' };
+// Schmuck zum frei Aufsetzen (Reihenfolge = Auswahl im Designer)
+export const AUFKLEBER = [
+  ['stern', 'Stern'], ['herz', 'Herz'], ['flocke', 'Schneeflocke'], ['note', 'Note'], ['noten', 'Doppelnote'], ['funkel', 'Funkeln'],
+  ['glocke', 'Glocke'], ['tanne', 'Tannenbaum'], ['mond', 'Mond'], ['mikro', 'Mikrofon'], ['geschenk', 'Geschenk'], ['kristall', 'Kristall'],
+];
+export const AUFKLEBER_FARBEN = ['#ffffff', '#d4af37', '#c8141f', '#7a0b17', '#c0c6cf', '#1f6b45', '#1e3a8a', '#e8899a', '#1a1a1a'];
+export const AUFKLEBER_MAX = 40;
+export const STANDARD = { farbe: '#c8141f', farbe2: '#ffffff', muster: 'sterne', verzierung: 'glitzer', kappe: 'gold', aufkleber: [] };
 
 const KAPPE = { gold: ['#f6e3a0', '#b8892a'], silber: ['#f2f4f7', '#8b939e'], rot: ['#ff8a8a', '#8e0f1b'] };
 
@@ -53,6 +60,69 @@ function note(ctx, x, y, s) {
   ctx.fillRect(s * .3, -s * 1.35, s * .12, s * 1.35);
   ctx.beginPath(); ctx.moveTo(s * .42, -s * 1.35); ctx.quadraticCurveTo(s * 1.05, -s * 1, s * .8, -s * .45);
   ctx.quadraticCurveTo(s * .85, -s * .95, s * .42, -s * 1.05); ctx.fill();
+  ctx.restore();
+}
+
+/** Ein Motiv mit Mittelpunkt (0,0) und Größe s zeichnen – Farbe kommt von fillStyle/strokeStyle. */
+export function motivZeichnen(ctx, t, s) {
+  switch (t) {
+    case 'stern': stern(ctx, 0, 0, s); break;
+    case 'herz': herz(ctx, 0, s * .3, s * .95); break;
+    case 'flocke': flocke(ctx, 0, 0, s); break;
+    case 'note': note(ctx, -s * .25, s * .55, s * .85); break;
+    case 'noten': {
+      ctx.save(); ctx.rotate(-.12);
+      for (const x of [-s * .55, s * .45]) { ctx.beginPath(); ctx.ellipse(x, s * .6, s * .32, s * .23, -.3, 0, 7); ctx.fill(); ctx.fillRect(x + s * .22, -s * .65, s * .1, s * 1.25); }
+      ctx.beginPath(); ctx.moveTo(-s * .33, -s * .65); ctx.lineTo(s * .77, -s * .85); ctx.lineTo(s * .77, -s * .6); ctx.lineTo(-s * .33, -s * .4); ctx.fill();
+      ctx.restore(); break;
+    }
+    case 'funkel': ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? s * .18 : s; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      ctx.fill(); break;
+    case 'glocke': ctx.beginPath(); ctx.moveTo(-s * .8, s * .55);
+      ctx.quadraticCurveTo(-s * .55, s * .4, -s * .55, -s * .1); ctx.quadraticCurveTo(-s * .5, -s * .8, 0, -s * .8);
+      ctx.quadraticCurveTo(s * .5, -s * .8, s * .55, -s * .1); ctx.quadraticCurveTo(s * .55, s * .4, s * .8, s * .55); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, s * .68, s * .17, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -s * .9, s * .12, 0, 7); ctx.fill(); break;
+    case 'tanne': ctx.beginPath();
+      [[0, -1], [.45, -.35], [.25, -.35], [.65, .25], [.4, .25], [.85, .75], [-.85, .75], [-.4, .25], [-.65, .25], [-.25, -.35], [-.45, -.35]]
+        .forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x * s, y * s));
+      ctx.closePath(); ctx.fill(); ctx.fillRect(-s * .13, s * .75, s * .26, s * .25); break;
+    case 'mond': {   // Sichel: Kreis minus versetzter Kreis (ohne die Kugel darunter anzutasten)
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, s * .85, 0, 7); ctx.clip();
+      ctx.beginPath(); ctx.arc(0, 0, s * .85, 0, 7); ctx.arc(s * .42, -s * .18, s * .72, 0, 7); ctx.fill('evenodd');
+      ctx.restore(); break;
+    }
+    case 'mikro':
+      ctx.save(); ctx.rotate(.35);
+      ctx.beginPath(); ctx.arc(0, -s * .45, s * .42, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-s * .22, -s * .1); ctx.lineTo(s * .22, -s * .1); ctx.lineTo(s * .1, s * .95); ctx.lineTo(-s * .1, s * .95); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.shadowColor = 'transparent'; ctx.lineWidth = s * .06;
+      for (const y of [-.62, -.45, -.28]) { ctx.beginPath(); ctx.moveTo(-s * .38, y * s); ctx.lineTo(s * .38, y * s); ctx.stroke(); }
+      ctx.restore(); break;
+    case 'geschenk':
+      ctx.fillRect(-s * .75, -s * .3, s * 1.5, s * 1.1);
+      ctx.fillRect(-s * .85, -s * .55, s * 1.7, s * .3);
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.shadowColor = 'transparent'; ctx.fillRect(-s * .08, -s * .55, s * .16, s * 1.35); ctx.fillRect(-s * .75, s * .1, s * 1.5, s * .14); ctx.restore();
+      ctx.lineWidth = s * .14; ctx.beginPath(); ctx.ellipse(-s * .28, -s * .75, s * .28, s * .17, -.4, 0, 7); ctx.ellipse(s * .28, -s * .75, s * .28, s * .17, .4, 0, 7); ctx.stroke(); break;
+    case 'kristall': ctx.beginPath();
+      ctx.moveTo(0, -s); ctx.lineTo(s * .62, -s * .25); ctx.lineTo(0, s); ctx.lineTo(-s * .62, -s * .25); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.globalAlpha *= .35; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(-s * .62, -s * .25); ctx.lineTo(0, -s * .1); ctx.closePath(); ctx.fill(); ctx.restore(); break;
+  }
+}
+
+/** Ein frei gesetztes Motiv auf die gewölbte Kugel zeichnen (am Rand flacher = Kugelwirkung). */
+function aufkleberAufKugel(ctx, cx, cy, r, a) {
+  const x = Math.max(-1.2, Math.min(1.2, +a.x || 0)), y = Math.max(-1.2, Math.min(1.2, +a.y || 0));
+  const rho = Math.min(.98, Math.hypot(x, y)), winkel = Math.atan2(y, x);
+  const flach = Math.max(.3, Math.sqrt(1 - rho * rho));
+  ctx.save();
+  ctx.translate(cx + x * r, cy + y * r);
+  ctx.rotate(winkel); ctx.scale(flach, 1); ctx.rotate(-winkel);
+  ctx.rotate((+a.w || 0) * Math.PI / 180);
+  ctx.fillStyle = ctx.strokeStyle = /^#[0-9a-f]{6}$/i.test(a.f) ? a.f : '#ffffff';
+  ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = r * .02; ctx.shadowOffsetY = r * .008;
+  motivZeichnen(ctx, a.t, Math.max(.03, Math.min(.6, +a.g || .15)) * r);
   ctx.restore();
 }
 
@@ -131,6 +201,9 @@ export function kugelZeichnen(ctx, cx, cy, r, design, { aufhaenger = true, schat
       ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, r * (.006 + rnd() * .014), 0, Math.PI * 2); ctx.fill();
     }
   }
+
+  // frei gesetzter Schmuck
+  (Array.isArray(d.aufkleber) ? d.aufkleber : []).forEach(a => aufkleberAufKugel(ctx, cx, cy, r, a));
 
   // Licht und Schatten = Kugel
   const licht = ctx.createRadialGradient(cx - r * .38, cy - r * .42, r * .02, cx - r * .1, cy - r * .1, r * 1.15);
@@ -241,6 +314,18 @@ export function musterKachel(ctx, x0, y0, w, h, design) {
     for (let i = 0; i < 20; i++) { const x = x0 + (i + .5) * w / 20, y = y0 + h * (.5 + Math.sin(i / 20 * Math.PI * 4) * .12); ctx.beginPath(); ctx.arc(x, y, h * .035, 0, 7); ctx.fill(); }
   }
   if (d.verzierung === 'schleife') { ctx.fillStyle = '#d61f2c'; ctx.fillRect(x0 + w * .48, y0, w * .04, h); ctx.fillRect(x0 - w * .02, y0, w * .04, h); }
+  // frei gesetzter Schmuck: von der Vorderansicht auf die abgerollte Oberfläche übertragen (Vorderseite = Mitte der Kachel)
+  for (const a of (Array.isArray(d.aufkleber) ? d.aufkleber : [])) {
+    const x = Math.max(-.99, Math.min(.99, +a.x || 0)), y = Math.max(-.99, Math.min(.99, +a.y || 0));
+    const breite = Math.asin(-y), cosB = Math.max(.25, Math.cos(breite));
+    const laenge = Math.asin(Math.max(-1, Math.min(1, x / Math.cos(breite))));
+    const u = x0 + (.5 + laenge / (Math.PI * 2)) * w, v = y0 + (.5 - breite / Math.PI) * h;
+    ctx.save(); ctx.translate(u, v); ctx.scale(1 / cosB * (w / h) / 2, 1);
+    ctx.rotate((+a.w || 0) * Math.PI / 180);
+    ctx.fillStyle = ctx.strokeStyle = /^#[0-9a-f]{6}$/i.test(a.f) ? a.f : '#ffffff';
+    motivZeichnen(ctx, a.t, Math.max(.03, Math.min(.6, +a.g || .15)) * h / Math.PI);
+    ctx.restore();
+  }
   if (d.verzierung === 'glitzer') {
     for (let i = 0; i < 90; i++) { ctx.fillStyle = `rgba(255,255,255,${.4 + rnd() * .6})`; ctx.beginPath(); ctx.arc(x0 + rnd() * w, y0 + rnd() * h, h * (.006 + rnd() * .012), 0, 7); ctx.fill(); }
   }

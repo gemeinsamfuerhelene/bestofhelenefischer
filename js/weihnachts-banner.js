@@ -19,7 +19,7 @@ async function start() {
   const uhr = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }).format(new Date(st.enthuellung));
   const text = {
     vorher: ['Bald geht es los!', 'Gestalte deine eigene Weihnachtskugel – am Heiligabend schmücken alle Kugeln der Fanwelt gemeinsam unseren Baum.'],
-    gestalten: ['Gestalte deine Weihnachtskugel!', `Wähle Farben, Muster und deine persönliche Weihnachtsbotschaft – am 24. Dezember um ${uhr} Uhr gehen die Lichter an unserem gemeinsamen Baum an.`],
+    gestalten: ['Gestalte deine Weihnachtskugel!', `Wähle Farben, setz Noten, Herzen & Schneeflocken frei auf deine Kugel und schreib deine Weihnachtsbotschaft – am 24. Dezember um ${uhr} Uhr gehen die Lichter an unserem gemeinsamen Baum an.`],
     warten: ['Heute gehen die Lichter an!', `Alle Kugeln hängen bereit – um ${uhr} Uhr wird unser Weihnachtsbaum enthüllt. Bist du dabei?`],
     baum: ['Unser Weihnachtsbaum leuchtet! ✨', 'Alle Kugeln der Fanwelt hängen am Baum – entdecke die Weihnachtsbotschaften und finde deine Kugel.'],
   }[phase];

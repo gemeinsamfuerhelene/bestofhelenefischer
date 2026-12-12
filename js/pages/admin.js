@@ -1124,7 +1124,7 @@ async function weihnachtenZeigen(body) {
         <div class="chips">${[['alle', 'Alle'], ['an', 'Sichtbar'], ['aus', 'Ausgeblendet']].map(([k, l]) => `<button class="chip${filter === k ? ' active' : ''}" data-filter="${k}">${l}</button>`).join('')}</div>
       </div>
       <div class="wk-liste">${liste.map(k => `<article class="admin-row wk-zeile${k.ausgeblendet ? ' wk-aus' : ''}" data-id="${k.id}">
-          <span class="wk-bild" data-kugel='${esc(JSON.stringify({ farbe: k.farbe, farbe2: k.farbe2, muster: k.muster, verzierung: k.verzierung, kappe: k.kappe }))}'></span>
+          <span class="wk-bild" data-kugel='${esc(JSON.stringify({ farbe: k.farbe, farbe2: k.farbe2, muster: k.muster, verzierung: k.verzierung, kappe: k.kappe, aufkleber: k.aufkleber || [] }))}'></span>
           <div class="admin-row-main"><strong>${esc(wer[k.user_id]?.username || '?')}</strong>
             <span class="meta">#${String(wer[k.user_id]?.mitgliedsnummer ?? '').padStart(4, '0')} · ${k.name_zeigen ? `Name am Baum: „${esc(k.name || wer[k.user_id]?.username || '')}“` : 'anonym am Baum'} · ${uhr(k.updated_at)}${k.ausgeblendet ? ' · <span class="badge-off">ausgeblendet</span>' : ''}</span>
             <p class="wk-text">„${esc(k.botschaft)}“</p></div>

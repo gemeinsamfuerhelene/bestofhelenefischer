@@ -1,5 +1,5 @@
 import { supabase, initLayout, configured, esc, msgHtml, deFehler, fmtDate } from '../app.js';
-import { kugelZeichnen, FARBEN, MUSTER, VERZIERUNGEN, KAPPEN, STANDARD, zeilen } from '../weihnachtskugel.js';
+import { kugelZeichnen, motivZeichnen, FARBEN, MUSTER, VERZIERUNGEN, KAPPEN, STANDARD, AUFKLEBER, AUFKLEBER_FARBEN, AUFKLEBER_MAX, zeilen } from '../weihnachtskugel.js';
 import { silhouetteHtml, silhouetteAktualisieren } from '../weihnachts-silhouette.js';
 
 const { user, profile } = await initLayout();
@@ -68,6 +68,7 @@ setInterval(async () => {
     const z = document.querySelector('.wn-zaehler-z');
     if (z) { z.textContent = Number(status.anzahl).toLocaleString('de-DE'); z.classList.remove('wn-hupf'); void z.offsetWidth; z.classList.add('wn-hupf'); }
     silhouetteAktualisieren(document.querySelector('.ws-baum'), Number(status.anzahl));
+    raum?.anzahlSetzen?.(Number(status.anzahl));
     const lp = document.querySelector('.wn-lp-z'); if (lp) lp.textContent = Number(status.anzahl).toLocaleString('de-DE');
   }
 }, 20000);
@@ -89,7 +90,8 @@ function schneeStreuen() {
 }
 
 // ---------- Kugel-Designer ----------
-let design = { ...STANDARD }, nameText = '', nameZeigen = false, botschaft = '';
+let design = { ...STANDARD, aufkleber: [] }, nameText = '', nameZeigen = false, botschaft = '';
+let gewaehlt = -1, schmuckFarbe = '#ffffff';   // ausgewählter Schmuck auf der Kugel
 
 function auswahl(name, liste, wert, art) {
   return `<div class="wn-optionen" role="radiogroup" aria-label="${name}">${liste.map(([w, l]) => `
@@ -104,14 +106,31 @@ function designerHtml() {
     <p class="meta">${neu ? 'Jedes Mitglied gestaltet eine Kugel. Du kannst sie bis zum 23. Dezember noch ändern.' : `Sie hängt bereit für unseren Baum! Ändern kannst du sie noch bis zum 23. Dezember.`}</p>
     <div class="wn-d-raster">
       <div class="wn-vorschau">
-        <canvas id="wn-canvas" width="720" height="820" aria-label="Live-Vorschau deiner Weihnachtskugel" role="img"></canvas>
+        <canvas id="wn-canvas" width="720" height="820" tabindex="0" aria-label="Live-Vorschau deiner Weihnachtskugel. Ausgewählten Schmuck mit den Pfeiltasten verschieben, Entfernen-Taste löscht ihn."></canvas>
+        <p class="meta wn-vorschau-tipp">Schmuck antippen zum Auswählen · ziehen zum Verschieben</p>
       </div>
       <form id="wn-form" class="wn-steuer" novalidate>
         <fieldset><legend>Farbe der Kugel</legend>${auswahl('farbe', FARBEN, design.farbe, 'farbe')}
           <label class="wn-eigene">Eigene Farbe <input type="color" data-feld="farbe" value="${design.farbe}"></label></fieldset>
         <fieldset><legend>Farbe für Muster & Details</legend>${auswahl('farbe2', FARBEN, design.farbe2, 'farbe')}
           <label class="wn-eigene">Eigene Farbe <input type="color" data-feld="farbe2" value="${design.farbe2}"></label></fieldset>
-        <fieldset><legend>Muster</legend>${auswahl('muster', MUSTER, design.muster)}</fieldset>
+        <fieldset class="wn-schmuck"><legend>✨ Schmuck frei aufsetzen</legend>
+          <p class="meta">Zieh Noten, Herzen, Schneeflocken & Co. auf deine Kugel – oder tipp sie an. Auf der Kugel kannst du sie verschieben, drehen und größer machen. Mischen ausdrücklich erwünscht!</p>
+          <div class="wn-motive">${AUFKLEBER.map(([t, l]) => `<button type="button" class="wn-motiv" data-motiv="${t}" title="${l}" aria-label="${l} auf die Kugel setzen"><canvas width="64" height="64" aria-hidden="true"></canvas></button>`).join('')}</div>
+          <div class="wn-schmuck-farben" role="radiogroup" aria-label="Farbe des Schmucks">${AUFKLEBER_FARBEN.map(f => `<button type="button" role="radio" class="wn-opt wn-opt-farbe wn-sf" data-sf="${f}" style="--c:${f}" aria-checked="${f === schmuckFarbe}" aria-label="Schmuckfarbe ${f}"></button>`).join('')}</div>
+          <div class="wn-auswahl-steuer" hidden>
+            <label>Größe <input type="range" id="wn-s-groesse" min="0.05" max="0.45" step="0.01"></label>
+            <label>Drehen <input type="range" id="wn-s-drehen" min="-180" max="180" step="1"></label>
+            <div class="wn-knoepfe-klein">
+              <button type="button" class="btn btn-small btn-ghost" data-s="kopie">⧉ Verdoppeln</button>
+              <button type="button" class="btn btn-small btn-ghost" data-s="vorne">⬆ Nach vorne</button>
+              <button type="button" class="btn btn-small btn-danger" data-s="weg">🗑 Entfernen</button>
+            </div>
+          </div>
+          <p class="meta wn-schmuck-info"><span id="wn-s-anzahl">0</span> / ${AUFKLEBER_MAX} Schmuckstücke · <button type="button" class="wn-link" data-s="alle-weg">alles entfernen</button></p>
+        </fieldset>
+        <fieldset><legend>Muster</legend>${auswahl('muster', MUSTER, design.muster)}
+          <p class="meta">Tipp: Mit „Schlicht“ hast du die ganze Kugel frei für deinen eigenen Schmuck.</p></fieldset>
         <fieldset><legend>Verzierung</legend>${auswahl('verzierung', VERZIERUNGEN, design.verzierung)}</fieldset>
         <fieldset><legend>Aufhänger</legend>${auswahl('kappe', KAPPEN, design.kappe)}</fieldset>
         <fieldset><legend>Deine Weihnachtsbotschaft</legend>
@@ -150,6 +169,12 @@ function vorschauZeichnen() {
   ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(360, 0); ctx.lineTo(360, 105); ctx.stroke();
   kugelZeichnen(ctx, 360, 330, 200, design);
+  const a = design.aufkleber[gewaehlt];
+  if (a && c.dataset.auswahl !== 'aus') {                     // Auswahl sichtbar machen (nur in der Vorschau)
+    ctx.save(); ctx.setLineDash([8, 6]); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 4;
+    ctx.beginPath(); ctx.arc(360 + a.x * 200, 330 + a.y * 200, a.g * 200 * 1.25 + 6, 0, 7); ctx.stroke(); ctx.restore();
+  }
   // Botschaft darunter
   ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
   const text = (document.getElementById('wn-botschaft')?.value ?? botschaft).trim();
@@ -173,14 +198,15 @@ function designerVerbinden() {
     if (farbeIn && /^#[0-9a-f]{6}$/i.test(wert)) farbeIn.value = wert;
     vorschauZeichnen();
   };
-  form.addEventListener('click', e => { const b = e.target.closest('[role=radio]'); if (b) setzen(b.dataset.feld, b.dataset.wert); });
+  form.addEventListener('click', e => { const b = e.target.closest('[role=radio][data-feld]'); if (b) setzen(b.dataset.feld, b.dataset.wert); });
   form.addEventListener('keydown', e => {          // Pfeiltasten in den Auswahlgruppen
-    const b = e.target.closest('[role=radio]'); if (!b || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    const b = e.target.closest('[role=radio][data-feld]'); if (!b || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
     e.preventDefault();
     const alle = [...b.parentElement.children], i = alle.indexOf(b) + (['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : -1);
     const n = alle[(i + alle.length) % alle.length]; n.focus(); setzen(n.dataset.feld, n.dataset.wert);
   });
   form.querySelectorAll('input[type=color]').forEach(i => i.addEventListener('input', () => setzen(i.dataset.feld, i.value)));
+  schmuckVerbinden(form);
   const bot = document.getElementById('wn-botschaft');
   bot.addEventListener('input', () => { document.getElementById('wn-rest').textContent = BOTSCHAFT_MAX - bot.value.length; vorschauZeichnen(); });
   ['wn-name', 'wn-name-zeigen'].forEach(id => document.getElementById(id).addEventListener('input', vorschauZeichnen));
@@ -218,6 +244,133 @@ function designerVerbinden() {
   document.querySelector('.wn-teilen')?.addEventListener('click', e => { const b = e.target.closest('[data-bild]'); if (b) bildTeilen(b.dataset.bild); });
   vorschauZeichnen();
   if (document.fonts?.load) document.fonts.load(`40px ${SCRIPT}`).then(vorschauZeichnen, () => {});
+}
+
+// ---------- Freier Schmuck: aufsetzen, verschieben, drehen, vergrößern ----------
+const KX = 360, KY = 330, KR = 200;                 // Kugel in der Vorschau
+const rund = (v, n = 3) => Math.round(v * 10 ** n) / 10 ** n;
+function schmuckVerbinden(form) {
+  const c = document.getElementById('wn-canvas');
+  const steuer = form.querySelector('.wn-auswahl-steuer'), gr = document.getElementById('wn-s-groesse'), dr = document.getElementById('wn-s-drehen');
+  // kleine Vorschaubilder der Motive
+  form.querySelectorAll('.wn-motiv canvas').forEach(cv => {
+    const x = cv.getContext('2d'); x.translate(32, 32); x.fillStyle = x.strokeStyle = '#fff'; motivZeichnen(x, cv.parentElement.dataset.motiv, 22);
+  });
+  const aktualisieren = () => {
+    const a = design.aufkleber[gewaehlt];
+    steuer.hidden = !a;
+    c.closest('.wn-vorschau')?.classList.toggle('wn-bearbeiten', !!a);
+    if (a) { gr.value = a.g; dr.value = a.w; }
+    document.getElementById('wn-s-anzahl').textContent = design.aufkleber.length;
+    form.querySelectorAll('.wn-sf').forEach(b => b.setAttribute('aria-checked', String(b.dataset.sf === (a ? a.f : schmuckFarbe))));
+    vorschauZeichnen();
+  };
+  const voll = () => {
+    if (design.aufkleber.length < AUFKLEBER_MAX) return false;
+    document.getElementById('wn-msg').innerHTML = msgHtml(`Deine Kugel ist schon prächtig geschmückt – mehr als ${AUFKLEBER_MAX} Schmuckstücke passen nicht drauf.`, 'info');
+    return true;
+  };
+  const hinzufuegen = (t, x, y) => {
+    if (voll()) return;
+    if (x == null) {                                   // angetippt: freien Platz in der Mitte suchen
+      let best = [0, 0], weit = -1;
+      for (let i = 0; i < 40; i++) {
+        const w = i * 2.4, r = Math.sqrt(i / 40) * .7, px = Math.cos(w) * r, py = Math.sin(w) * r;
+        const d = Math.min(9, ...design.aufkleber.map(a => Math.hypot(a.x - px, a.y - py)));
+        if (d > weit + .05) { weit = d; best = [px, py]; }
+      }
+      [x, y] = best;
+    }
+    design.aufkleber.push({ t, x: rund(x), y: rund(y), g: .16, w: 0, f: schmuckFarbe });
+    gewaehlt = design.aufkleber.length - 1; aktualisieren();
+  };
+  // Position auf der Kugel aus einem Zeiger-Ereignis
+  const kugelPunkt = e => {
+    const r = c.getBoundingClientRect();
+    const cx = (e.clientX - r.left) * c.width / r.width, cy = (e.clientY - r.top) * c.height / r.height;
+    return { x: (cx - KX) / KR, y: (cy - KY) / KR, aufKugel: Math.hypot(cx - KX, cy - KY) <= KR * 1.02 };
+  };
+  const begrenzen = (x, y) => { const d = Math.hypot(x, y), m = .96; return d > m ? [x / d * m, y / d * m] : [x, y]; };
+  const trefferAuf = p => {
+    for (let i = design.aufkleber.length - 1; i >= 0; i--) {
+      const a = design.aufkleber[i];
+      if (Math.hypot(a.x - p.x, a.y - p.y) < Math.max(.08, a.g * 1.15)) return i;
+    }
+    return -1;
+  };
+
+  // Motive aus der Leiste auf die Kugel ziehen (oder antippen)
+  let geist = null;
+  form.querySelector('.wn-motive').addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-motiv]'); if (!b) return;
+    e.preventDefault();
+    const start = [e.clientX, e.clientY], t = b.dataset.motiv;
+    let gezogen = false;
+    const bewegen = ev => {
+      if (!gezogen && Math.hypot(ev.clientX - start[0], ev.clientY - start[1]) < 8) return;
+      if (!gezogen) {
+        gezogen = true;
+        geist = document.createElement('canvas'); geist.width = geist.height = 80; geist.className = 'wn-geist';
+        const x = geist.getContext('2d'); x.translate(40, 40); x.fillStyle = x.strokeStyle = schmuckFarbe; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 6; motivZeichnen(x, t, 30);
+        document.body.append(geist);
+      }
+      geist.style.transform = `translate(${ev.clientX - 40}px, ${ev.clientY - 40}px)`;
+    };
+    const los = ev => {
+      document.removeEventListener('pointermove', bewegen); document.removeEventListener('pointerup', los); document.removeEventListener('pointercancel', los);
+      geist?.remove(); geist = null;
+      if (!gezogen) { hinzufuegen(t); return; }
+      if (ev.type === 'pointercancel') return;
+      const p = kugelPunkt(ev);
+      if (p.aufKugel) { const [x, y] = begrenzen(p.x, p.y); hinzufuegen(t, x, y); }
+    };
+    document.addEventListener('pointermove', bewegen); document.addEventListener('pointerup', los); document.addEventListener('pointercancel', los);
+  });
+
+  // Auf der Kugel: auswählen und verschieben
+  let zug = null;
+  c.addEventListener('touchstart', e => {          // nur beim Schmuck nicht scrollen – sonst darf die Seite scrollen
+    const t = e.touches[0]; if (t && trefferAuf(kugelPunkt(t)) >= 0) e.preventDefault();
+  }, { passive: false });
+  c.addEventListener('pointerdown', e => {
+    const p = kugelPunkt(e), i = trefferAuf(p);
+    gewaehlt = i; aktualisieren();
+    if (i < 0) return;
+    const a = design.aufkleber[i];
+    zug = { id: e.pointerId, dx: a.x - p.x, dy: a.y - p.y };
+    c.setPointerCapture(e.pointerId); c.focus({ preventScroll: true });
+  });
+  c.addEventListener('pointermove', e => {
+    if (!zug || e.pointerId !== zug.id) { if (e.pointerType === 'mouse') c.style.cursor = trefferAuf(kugelPunkt(e)) >= 0 ? 'grab' : 'default'; return; }
+    const p = kugelPunkt(e), a = design.aufkleber[gewaehlt]; if (!a) return;
+    [a.x, a.y] = begrenzen(p.x + zug.dx, p.y + zug.dy).map(v => rund(v));
+    c.style.cursor = 'grabbing'; vorschauZeichnen();
+  });
+  const ende = () => { zug = null; c.style.cursor = ''; };
+  c.addEventListener('pointerup', ende); c.addEventListener('pointercancel', ende);
+  c.addEventListener('keydown', e => {
+    const a = design.aufkleber[gewaehlt]; if (!a) return;
+    const schritt = e.shiftKey ? .08 : .02, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (d) { e.preventDefault(); [a.x, a.y] = begrenzen(a.x + d[0] * schritt, a.y + d[1] * schritt).map(v => rund(v)); vorschauZeichnen(); }
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); design.aufkleber.splice(gewaehlt, 1); gewaehlt = -1; aktualisieren(); }
+  });
+
+  // Regler und Knöpfe für den ausgewählten Schmuck
+  gr.addEventListener('input', () => { const a = design.aufkleber[gewaehlt]; if (a) { a.g = rund(+gr.value); vorschauZeichnen(); } });
+  dr.addEventListener('input', () => { const a = design.aufkleber[gewaehlt]; if (a) { a.w = Math.round(+dr.value); vorschauZeichnen(); } });
+  form.querySelector('.wn-schmuck').addEventListener('click', e => {
+    const f = e.target.closest('[data-sf]');
+    if (f) { schmuckFarbe = f.dataset.sf; const a = design.aufkleber[gewaehlt]; if (a) a.f = schmuckFarbe; aktualisieren(); return; }
+    const s = e.target.closest('[data-s]')?.dataset.s; if (!s) return;
+    const a = design.aufkleber[gewaehlt];
+    if (s === 'alle-weg') { if (design.aufkleber.length && confirm('Allen Schmuck von der Kugel entfernen?')) { design.aufkleber = []; gewaehlt = -1; aktualisieren(); } return; }
+    if (!a) return;
+    if (s === 'weg') { design.aufkleber.splice(gewaehlt, 1); gewaehlt = -1; }
+    if (s === 'kopie' && !voll()) { const [x, y] = begrenzen(a.x + .14, a.y + .1); design.aufkleber.push({ ...a, x: rund(x), y: rund(y) }); gewaehlt = design.aufkleber.length - 1; }
+    if (s === 'vorne') { design.aufkleber.push(...design.aufkleber.splice(gewaehlt, 1)); gewaehlt = design.aufkleber.length - 1; }
+    aktualisieren();
+  });
+  aktualisieren();
 }
 
 // ---------- Bild zum Speichern / Teilen ----------
@@ -273,7 +426,7 @@ async function bildTeilen(art) {
 // ---------- Einführung: kurz erklärt, was man hier machen kann ----------
 const EINFUEHRUNG_KUGEL = [
   ['🎄', 'Willkommen zur Fanwelt-Weihnacht!', 'Dieses Jahr schmücken wir gemeinsam einen Weihnachtsbaum – und jede Kugel daran gestaltet ein Fan der Fanwelt.'],
-  ['🎨', 'Gestalte deine eigene Kugel', 'Wähle Farben, Muster und Verzierungen und schreib deine persönliche Weihnachtsbotschaft. Jedes Mitglied gestaltet eine Kugel – ändern kannst du sie bis zum 23. Dezember.'],
+  ['🎨', 'Gestalte deine eigene Kugel', 'Wähle Farben und Muster, setz Noten, Herzen, Schneeflocken & Co. frei auf deine Kugel und schreib deine persönliche Weihnachtsbotschaft. Jedes Mitglied gestaltet eine Kugel – ändern kannst du sie bis zum 23. Dezember.'],
   ['🔒', 'Der Baum bleibt ein Geheimnis', 'Bis Heiligabend sieht niemand den Baum. Der Countdown zählt runter, der Zähler zeigt, wie viele Kugeln schon bereithängen.'],
   ['✨', 'Am 24. Dezember gehen die Lichter an', 'Dann erstrahlt unser Baum mit allen Kugeln in einem gemütlichen Weihnachtszimmer. Du kannst jede Botschaft lesen, deine Kugel suchen und das Zimmer entdecken.'],
   ['🎁', 'Ein kleines Dankeschön', 'Für deine Kugel bekommst du die limitierte Sammelkarte „Ein Licht am Baum“. Und jetzt: viel Freude beim Gestalten!'],
@@ -337,6 +490,37 @@ function geheimHtml() {
   </section>`;
 }
 
+// ---------- Live aus dem Weihnachtszimmer (vor der Enthüllung, nur Mitglieder) ----------
+let raum = null;
+function raumHtml() {
+  return `<section class="wn-raum" aria-labelledby="wn-raum-titel">
+    <p class="wn-eyebrow">✦ Live ✦</p>
+    <h2 id="wn-raum-titel">Unser Weihnachtszimmer</h2>
+    <p class="wn-raum-lead">Hier entsteht gerade unser Baum: <strong>Jedes Licht ist eine Kugel</strong> – mit jeder neuen Kugel geht ein weiteres Licht an.
+      Die Kugeln selbst bleiben bis Heiligabend geheim. Schau ruhig öfter vorbei!</p>
+    <div id="wn-raum" class="wn-baum wn-raum-buehne"><div class="wn-baum-laden"><p class="meta">Das Weihnachtszimmer wird vorbereitet … 🎄</p></div></div>
+    <div class="wn-schloss">
+      <p class="wn-schloss-icon" aria-hidden="true">🔒</p>
+      <p><strong>Siehst du die funkelnden Sternchen im Zimmer?</strong><br>An Heiligabend um ${uhrzeit(status.enthuellung)} Uhr gehen die Lichter richtig an: Dann hängen alle Kugeln am Baum, und du kannst alles im Zimmer anklicken und entdecken.</p>
+    </div>
+  </section>`;
+}
+function raumStarten() {
+  const ziel = document.getElementById('wn-raum'); if (!ziel) return;
+  const los = async () => {
+    try {
+      const m = await import('../weihnachtsbaum3d.js');
+      raum = await m.baumStarten(ziel, [], { jahr: status.jahr, geheim: true, anzahl: Number(status.anzahl || 0), enthuellungText: `an Heiligabend um ${uhrzeit(status.enthuellung)} Uhr` });
+    } catch (e) {          // ohne 3D: der leuchtende Umriss
+      console.error(e);
+      ziel.innerHTML = silhouetteHtml(Number(status.anzahl || 0), { klasse: 'wn-silhouette' });
+    }
+  };
+  if (!('IntersectionObserver' in window)) return los();
+  const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { io.disconnect(); los(); } }, { rootMargin: '300px' });
+  io.observe(ziel);
+}
+
 // ---------- 3D-Baum (ab der Enthüllung) ----------
 async function baumZeigen(ziel, { vorschau = false } = {}) {
   ziel.innerHTML = `<div class="wn-baum-laden"><p class="meta">Der Baum wird geschmückt … 🎄</p></div>`;
@@ -378,8 +562,8 @@ async function seiteBauen() {
 
   const testmodus = istAdmin && p === 'vorher';
   if (testmodus) html += `<p class="wn-testmodus">🔧 <strong>Testmodus – nur für dich sichtbar.</strong> Die Fans können ab dem ${fmtDate(status.start, { day: 'numeric', month: 'long' })} Kugeln gestalten. Deine Testkugel kannst du später unter Admin → Weihnachtskugeln wieder löschen.</p>`;
-  if (p === 'gestalten' || testmodus) html += `<p class="wn-hilfe"><button type="button" class="wn-hilfe-knopf" data-einfuehrung="kugel">ℹ️ So funktioniert's</button></p>` + designerHtml() + geheimHtml();
-  else if (p === 'warten') html += (meine ? `<section class="card wn-meine"><h2>Deine Kugel ist dabei 🎄</h2><canvas id="wn-canvas" width="720" height="820"></canvas></section>` : '') + geheimHtml();
+  if (p === 'gestalten' || testmodus) html += `<p class="wn-hilfe"><button type="button" class="wn-hilfe-knopf" data-einfuehrung="kugel">ℹ️ So funktioniert's</button></p>` + designerHtml() + raumHtml();
+  else if (p === 'warten') html += (meine ? `<section class="card wn-meine"><h2>Deine Kugel ist dabei 🎄</h2><canvas id="wn-canvas" width="720" height="820"></canvas></section>` : '') + raumHtml();
   else if (p === 'vorher' && !testmodus) html += `<section class="card"><p>Bald kannst du hier deine Weihnachtskugel gestalten: Farbe, Muster, Verzierungen und deine persönliche Weihnachtsbotschaft. ✨</p></section>`;
   if (p === 'baum' || p === 'archiv') {
     html += `<p class="wn-hilfe"><button type="button" class="wn-hilfe-knopf" data-einfuehrung="baum">ℹ️ So funktioniert's</button></p><section class="wn-baum" id="wn-baum"></section>`;
@@ -397,6 +581,7 @@ async function seiteBauen() {
   countdownStarten(async () => { await statusLaden(); seiteBauen(); });
   if (p === 'gestalten' || testmodus) { designerVerbinden(); einfuehrung(EINFUEHRUNG_KUGEL, 'fanwelt-weihnacht-intro-' + status.jahr); }
   if (p === 'warten' && meine) vorschauZeichnen();
+  raum = null; raumStarten();
   if (p === 'baum' || p === 'archiv') baumZeigen(document.getElementById('wn-baum'));
   document.getElementById('wn-vorschau-los')?.addEventListener('click', e => { e.target.remove(); baumZeigen(document.getElementById('wn-baum-vorschau'), { vorschau: true }); });
 }
@@ -409,7 +594,7 @@ if (!configured || !(await statusLaden())) {
     const { data } = await supabase.from('weihnachtskugeln').select('*').eq('jahr', status.jahr).maybeSingle();
     if (data) {
       meine = data;
-      design = { farbe: data.farbe, farbe2: data.farbe2, muster: data.muster, verzierung: data.verzierung, kappe: data.kappe };
+      design = { farbe: data.farbe, farbe2: data.farbe2, muster: data.muster, verzierung: data.verzierung, kappe: data.kappe, aufkleber: Array.isArray(data.aufkleber) ? data.aufkleber : [] };
       botschaft = data.botschaft; nameText = data.name || ''; nameZeigen = data.name_zeigen;
     } else nameText = profile?.username || '';
   }
