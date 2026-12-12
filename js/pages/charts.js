@@ -97,8 +97,46 @@ function verlaufHtml(r) {
     </div>`;
 }
 
+// ---------- Alle Chart-Erfolge: jeder Titel, der je platziert war ----------
+let ansicht = 'woche';
+function erfolgeHtml(land) {
+  const imLand = daten.filter(r => r.typ === typ && r.land === land);
+  if (!imLand.length) return `<p class="meta">Für ${typ === 'Album' ? 'Alben' : 'Singles'} in diesem Land ist noch nichts eingetragen.</p>`;
+  const neuesteWoche = imLand.reduce((m, r) => r.datum > m ? r.datum : m, '');
+  const titel = new Map();
+  for (const r of imLand) { const k = schluessel(r); if (!titel.has(k)) titel.set(k, []); titel.get(k).push(r); }
+  const liste = [...titel.values()].map(e => {
+    e.sort((a, b) => a.datum.localeCompare(b.datum));
+    const letzte = e.at(-1);
+    return { r: letzte, peak: Math.min(...e.map(x => x.peak ?? x.position), ...e.map(x => x.position)),
+      wochen: Math.max(e.length, ...e.map(x => x.wochen || 0)), von: e[0].datum, bis: letzte.datum, aktuell: letzte.datum === neuesteWoche };
+  }).sort((a, b) => a.peak - b.peak || b.wochen - a.wochen || b.bis.localeCompare(a.bis));
+  const [qName] = QUELLEN[land] || [imLand[0]?.chart || 'Offizielle Charts'];
+  const nr1 = liste.filter(x => x.peak === 1).length;
+  return `<div class="cw-karte">
+      <div class="cw-kopf"><span>${flagge(land)} ${esc(LANDNAMEN[land] || land)} · ${esc(imLand[0].chart || qName)} · ${typ === 'Album' ? 'Album-Charts' : 'Single-Charts'}</span>
+        <span>${liste.length} ${liste.length === 1 ? 'Titel' : 'Titel'}${nr1 ? ` · ${nr1}× Nummer 1` : ''}</span></div>
+      <div class="table-wrap cw-wrap"><table class="cw-tabelle cw-erfolge">
+        <thead><tr><th>Peak</th><th>Titel</th><th class="cw-n" title="Wochen in den Charts">Wo.</th><th class="cw-n">Zeitraum</th><th><span class="sr-only">Verlauf</span></th></tr></thead>
+        <tbody>${liste.map(x => `<tr class="cw-zeile">
+          <td><span class="cw-platz${x.peak === 1 ? ' cw-p1' : ''}">${x.peak}</span></td>
+          <td class="wrap"><div class="cw-titel">${coverHtml(x.r)}<div class="cw-titel-text"><strong>${esc(x.r.titel)}</strong>
+            <span class="cw-status ${x.aktuell ? 'cw-status-an' : ''}">${x.aktuell ? `aktuell auf Platz ${x.r.position}` : 'nicht mehr platziert'}</span>
+            <span class="cw-mobil-zahlen">${x.wochen} ${x.wochen === 1 ? 'Woche' : 'Wochen'} · ${zeitraum(x)}</span></div></div></td>
+          <td class="cw-zahl cw-n">${x.wochen}</td>
+          <td class="cw-n cw-zeitraum">${zeitraum(x)}</td>
+          <td><button type="button" class="cw-auf" data-id="${x.r.id}" aria-expanded="false" title="Chartverlauf">Verlauf <span aria-hidden="true">▾</span></button></td>
+        </tr>`).join('')}</tbody></table></div>
+      <p class="cw-quelle">Sortiert nach Höchstplatzierung. Zusammengestellt aus allen eingetragenen Chartwochen.</p>
+    </div>`;
+}
+const zeitraum = x => x.von === x.bis ? datumKurz(x.von) : `${datumKurz(x.von)} – ${datumKurz(x.bis)}`;
+
 function anzeigen() {
   const land = $('land').value;
+  document.querySelectorAll('[data-ansicht]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ansicht === ansicht)));
+  $('woche').hidden = ansicht !== 'woche';
+  if (ansicht === 'erfolge') { $('tabelle').innerHTML = erfolgeHtml(land); return; }
   const imLand = daten.filter(r => r.typ === typ && r.land === land);
   const wochen = [...new Set(imLand.map(r => r.datum))].sort().reverse();
   const altWoche = $('woche').value;
@@ -122,18 +160,21 @@ function anzeigen() {
           <td><button type="button" class="cw-auf" data-id="${r.id}" aria-expanded="false" title="Chartverlauf">Verlauf <span aria-hidden="true">▾</span></button></td>
         </tr>`).join('')}</tbody></table></div>
       <ul class="cw-legende" aria-label="Legende">${Object.keys(BEWEGUNG).map(b => `<li>${symbol(b, true)} ${b}</li>`).join('')}</ul>
+      <button type="button" class="cw-zu-erfolgen" data-ansicht-wechsel="erfolge">🏆 Alle Chart-Erfolge ansehen – auch Titel, die nicht mehr platziert sind →</button>
       <p class="cw-quelle">Quelle: ${qUrl ? `<a href="${qUrl}" target="_blank" rel="noopener">${esc(qName)} ↗</a>` : esc(qName)}</p>
     </div>`
     : `<p class="meta">Für ${typ === 'Album' ? 'Alben' : 'Singles'} in diesem Land ist noch keine Chartwoche eingetragen.</p>`;
 }
 
 $('tabelle').addEventListener('click', e => {
+  const w = e.target.closest('[data-ansicht-wechsel]');
+  if (w) { ansicht = w.dataset.ansichtWechsel; anzeigen(); document.querySelector('.cw-steuer').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const k = e.target.closest('.cw-auf');
   if (!k) return;
   const zeile = k.closest('tr'), offen = zeile.nextElementSibling?.classList.contains('cw-detail');
   if (offen) { zeile.nextElementSibling.remove(); k.setAttribute('aria-expanded', 'false'); zeile.classList.remove('cw-offen'); return; }
   const r = daten.find(x => x.id === Number(k.dataset.id));
-  zeile.insertAdjacentHTML('afterend', `<tr class="cw-detail"><td colspan="7">${verlaufHtml(r)}</td></tr>`);
+  zeile.insertAdjacentHTML('afterend', `<tr class="cw-detail"><td colspan="${zeile.children.length}">${verlaufHtml(r)}</td></tr>`);
   k.setAttribute('aria-expanded', 'true'); zeile.classList.add('cw-offen');
 });
 
@@ -163,5 +204,10 @@ if (configured) {
     anzeigen();
   });
   $('woche').addEventListener('input', anzeigen);
+  document.querySelector('.cw-ansicht').addEventListener('click', e => {
+    const b = e.target.closest('[data-ansicht]'); if (!b) return;
+    ansicht = b.dataset.ansicht; anzeigen();
+  });
+  if (new URLSearchParams(location.search).get('ansicht') === 'erfolge') ansicht = 'erfolge';
   anzeigen();
 }
