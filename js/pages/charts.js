@@ -72,19 +72,27 @@ function verlaufHtml(r) {
   const liste = daten.filter(x => schluessel(x) === schluessel(r)).sort((a, b) => a.datum.localeCompare(b.datum));
   const W = 560, H = 150, pl = 34, pr = 14, pt = 14, pb = 26;
   const max = Math.max(10, ...liste.map(x => x.position));
-  const xs = i => liste.length === 1 ? (pl + W - pr) / 2 : pl + i * (W - pl - pr) / (liste.length - 1);
+  // x nach echtem Datum: nachgetragene Wochen landen an der richtigen Stelle, Lücken bleiben sichtbar
+  const t = liste.map(x => new Date(x.datum + 'T12:00:00').getTime());
+  const spanne = (t.at(-1) - t[0]) || 1;
+  const xs = i => liste.length === 1 ? (pl + W - pr) / 2 : pl + (t[i] - t[0]) * (W - pl - pr) / spanne;
+  // Datumsbeschriftung nur, wo Platz ist (erstes und letztes immer)
+  const zeigeDatum = liste.map(() => false);
+  if (liste.length) { zeigeDatum[0] = true; zeigeDatum[liste.length - 1] = true; }
+  for (let i = 1, letzte = xs(0); i < liste.length - 1; i++)
+    if (xs(i) - letzte >= (letzte === xs(0) ? 88 : 62) && xs(liste.length - 1) - xs(i) >= 88) { zeigeDatum[i] = true; letzte = xs(i); }
   const ys = p => pt + (p - 1) * (H - pt - pb) / (max - 1);
   const ticks = [1, Math.round(max / 2), max].filter((v, i, a) => a.indexOf(v) === i);
   const svg = liste.length < 2 ? '' : `<svg class="cw-linie" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chartverlauf von ${esc(r.titel)}">
       ${ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${ys(t)}" y2="${ys(t)}" class="cw-gitter"/><text x="${pl - 8}" y="${ys(t) + 4}" text-anchor="end" class="cw-achse">${t}</text>`).join('')}
       <polyline points="${liste.map((x, i) => `${xs(i)},${ys(x.position)}`).join(' ')}" class="cw-pfad"/>
       ${liste.map((x, i) => `<circle cx="${xs(i)}" cy="${ys(x.position)}" r="4.5" class="cw-punkt${x.position === 1 ? ' cw-eins' : ''}"><title>${datumKurz(x.datum)}: Platz ${x.position}</title></circle>`).join('')}
-      <text x="${xs(0)}" y="${H - 6}" text-anchor="start" class="cw-achse">${fmtDate(liste[0].datum, { day: '2-digit', month: '2-digit', year: '2-digit' })}</text>
-      <text x="${xs(liste.length - 1)}" y="${H - 6}" text-anchor="end" class="cw-achse">${fmtDate(liste.at(-1).datum, { day: '2-digit', month: '2-digit', year: '2-digit' })}</text>
+      ${liste.map((x, i) => zeigeDatum[i]
+        ? `<text x="${xs(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === liste.length - 1 ? 'end' : 'middle'}" class="cw-achse">${fmtDate(x.datum, { day: '2-digit', month: '2-digit', year: '2-digit' })}</text>` : '').join('')}
     </svg>`;
   return `<div class="cw-verlauf">
       ${svg}
-      <ol class="cw-wochen">${liste.slice().reverse().map(x => `<li>${symbol(x.bewegung, true)}<span class="cw-wd">${datumKurz(x.datum)}</span><strong>Platz ${x.position}</strong></li>`).join('')}</ol>
+      <ol class="cw-wochen">${liste.map(x => `<li>${symbol(x.bewegung, true)}<span class="cw-wd">${datumKurz(x.datum)}</span><strong>Platz ${x.position}</strong></li>`).join('')}</ol>
       ${liste.length < 2 ? '<p class="meta cw-hinweis-klein">Der Verlauf wächst mit jeder weiteren Chartwoche.</p>' : ''}
     </div>`;
 }
