@@ -1,12 +1,19 @@
 import { zeigeIntro } from '../intro.js';
 import { zeigeVotingIntro } from '../voting-intro.js';
 import { zeigeWeihnachtsIntro } from '../weihnachts-intro.js';
+import { gastVorteileHtml } from '../gast-vorteile.js';
 import { supabase, initLayout, configured, esc, newsCard, newsGelesenLaden, newsIstNeu, trustHtml, albumButtonsHtml } from '../app.js';
 
 zeigeIntro();
 const { user, profile } = await initLayout();
 
 if (configured) { vorseiten(); votingBanner(); }
+
+// Gäste: was sie als Mitglied erwartet
+if (!user) {
+  const alt = [...document.querySelectorAll('#gast h2')].find(h => h.textContent.includes('Das erwartet dich als Mitglied'));
+  if (alt) { alt.insertAdjacentHTML('beforebegin', gastVorteileHtml({ knopf: false })); alt.textContent = 'Außerdem in der Fanwelt'; }
+}
 
 // Vorschaltseiten: laufendes Voting zuerst, dann die Fanwelt-Weihnacht, sonst das Voting-Ergebnis
 async function vorseiten() {

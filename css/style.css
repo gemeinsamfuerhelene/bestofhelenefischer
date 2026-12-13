@@ -2373,3 +2373,31 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .gs-overlay .gs-vorteile li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 1.25rem; height: 1.25rem; border-radius: 50%; display: grid; place-items: center;
   background: #7a0b17; color: #f3dc8c; font-size: .72rem; font-weight: 800; }
 .gs-overlay .gs-seite .gs-gast { background: none !important; border: 0 !important; padding: 0; box-shadow: none; }
+/* =========================================================
+   Gast oder Mitglied?
+   ========================================================= */
+.gv { margin: 2.2rem 0; padding: clamp(1.4rem, 3vw, 2.2rem); border-radius: 22px; text-align: center;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(243,220,140,.12), transparent 60%), rgba(255,255,255,.03); border: 1px solid var(--border); }
+.gv .gv-oben { margin: 0; font-size: .78rem; letter-spacing: .3em; text-transform: uppercase; color: #f3dc8c; font-weight: 700; }
+.gv h2 { margin: .3rem 0 1.4rem; }
+.gv-tabelle { display: grid; gap: .45rem; max-width: 860px; margin: 0 auto; text-align: left; }
+.gv-zeile { display: grid; grid-template-columns: 1.1fr 1fr 1.5fr; gap: .8rem; align-items: center; padding: .75rem 1rem; border-radius: 14px; background: rgba(255,255,255,.04); }
+.gv-kopf { background: none; padding-top: 0; padding-bottom: .2rem; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; opacity: .85; }
+.gv-kopf .gv-m { color: #f3dc8c; }
+.gv-gratis { display: inline-block; margin-left: .4rem; padding: .1rem .5rem; border-radius: 999px; background: #f3dc8c; color: #7a0b17; font-size: .62rem; letter-spacing: .1em; vertical-align: 1px; }
+.gv-name { font-weight: 700; display: flex; align-items: center; gap: .6rem; }
+.gv-icon { font-size: 1.25rem; width: 1.6rem; text-align: center; }
+.gv-gast { opacity: .7; font-size: .92rem; }
+.gv-nein { font-size: 1.2rem; opacity: .6; }
+.gv-mitglied { display: flex; gap: .55rem; align-items: baseline; font-size: .95rem; padding: .45rem .7rem; margin: -.45rem -.7rem; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(243,220,140,.14), rgba(243,220,140,.04)); }
+.gv-ja { flex: 0 0 auto; display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #f3dc8c; color: #7a0b17; font-size: .72rem; font-weight: 900; transform: translateY(2px); }
+.gv .gv-extra { margin: 1.2rem 0 0; opacity: .85; }
+.gv-los { margin-top: 1.3rem; }
+.gv .gv-klein { margin: .55rem 0 0; font-size: .82rem; opacity: .7; }
+@media (max-width: 680px) {
+  .gv-kopf { display: none; }
+  .gv-zeile { grid-template-columns: 1fr; gap: .4rem; }
+  .gv-gast::before { content: 'Gast: '; font-weight: 700; }
+  .gv-mitglied { margin: 0; }
+}

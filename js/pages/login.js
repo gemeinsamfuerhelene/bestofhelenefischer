@@ -1,7 +1,10 @@
 import { captcha } from '../captcha.js';
+import { gastVorteileHtml } from '../gast-vorteile.js';
 import { supabase, initLayout, getUser, msgHtml, deFehler, trustHtml } from '../app.js';
 
 await initLayout();
+// Unter den Formularen: wofür lohnt sich die Anmeldung?
+document.getElementById('auth')?.insertAdjacentHTML('afterend', gastVorteileHtml({ knopf: false, titel: 'Was du als Mitglied bekommst' }));
 document.getElementById('trust').innerHTML = trustHtml();
 
 // Nur interne Seiten als Weiterleitungsziel erlauben
