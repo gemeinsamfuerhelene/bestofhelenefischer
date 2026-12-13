@@ -9,22 +9,22 @@ import { INTRO, SITE_NAME } from './config.js';
 
 const TAG = 864e5;
 
-export async function zeigeVotingIntro(user) {
-  if (document.querySelector('.intro')) return;                 // Album-Countdown hat Vorrang
+export async function zeigeVotingIntro(user, { ohneErgebnis = false } = {}) {
+  if (document.querySelector('.intro')) return false;                 // Album-Countdown hat Vorrang
   const vorschau = new URLSearchParams(location.search).get('voting') === 'vorschau';
   const { data } = await supabase.from('votings').select('id,titel,album,start_am,ende_am');
-  if (!data?.length) return;
+  if (!data?.length) return false;
   const jetzt = Date.now();
   const t = v => [new Date(v.start_am).getTime(), new Date(v.ende_am).getTime()];
   const v = data.find(x => t(x)[0] <= jetzt && jetzt < t(x)[1])
     || data.filter(x => t(x)[0] > jetzt && t(x)[0] - jetzt < 14 * TAG).sort((a, b) => t(a)[0] - t(b)[0])[0]
-    || data.filter(x => t(x)[1] <= jetzt && jetzt - t(x)[1] < 3 * TAG).sort((a, b) => t(b)[1] - t(a)[1])[0];
-  if (!v) return;
+    || (ohneErgebnis ? null : data.filter(x => t(x)[1] <= jetzt && jetzt - t(x)[1] < 3 * TAG).sort((a, b) => t(b)[1] - t(a)[1])[0]);
+  if (!v) return false;
   const [start, ende] = t(v);
   const phase = jetzt < start ? 'vor' : jetzt < ende ? 'laeuft' : 'vorbei';
 
   const key = `voting-intro-${v.id}-${phase}`;
-  try { if (!vorschau && sessionStorage.getItem(key)) return; } catch {}
+  try { if (!vorschau && sessionStorage.getItem(key)) return phase !== 'vorbei'; } catch {}   // laufendes Voting schon gesehen: trotzdem keine andere Vorseite
 
   const datum = ms => new Date(ms).toLocaleString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }) + ' Uhr';
   const text = {
@@ -100,4 +100,5 @@ export async function zeigeVotingIntro(user) {
   document.addEventListener('keydown', taste);
   el.querySelector('.vt-intro-los').focus();
   if (zahlen.length) { tick(); timer = setInterval(tick, 1000); }
+  return true;
 }

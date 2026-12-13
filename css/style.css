@@ -2112,3 +2112,67 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 @keyframes wnTeilenNeu { 50% { box-shadow: 0 0 0 2px rgba(255,215,140,.6), 0 0 34px rgba(255,200,120,.55); } }
 .wn-spoiler { margin: .8rem 0 .3rem; padding: .75rem .95rem; border-radius: 12px; background: rgba(255,215,140,.1); border: 1px solid rgba(255,215,140,.4); font-size: .9rem; line-height: 1.55; }
 .wn-check-klein { font-size: .85rem; opacity: .85; margin-bottom: .8rem; }
+/* =========================================================
+   Vorseite Fanwelt-Weihnacht (Stil Weihnachts-Fanpass)
+   ========================================================= */
+.wi-intro { color: #5a1a14; background: radial-gradient(1200px 900px at 50% 38%, #fbf6ec 0%, #eadcc0 45%, #cfb68a 80%, #a98a57 100%); }
+.wi-intro::after { opacity: .9; filter: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cpath d='M0 60 C 200 85, 380 20, 580 45 S 860 85, 1000 40 S 1160 20, 1200 30' fill='none' stroke='%23c8141f' stroke-width='2'/%3E%3C/svg%3E") no-repeat center / 100% 100%; }
+.wi-glanz { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.wi-glanz span { position: absolute; left: var(--x); top: var(--y); width: var(--g); height: var(--g); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.75), rgba(255,255,255,.25) 55%, transparent 72%); animation: wiGlanz 6s ease-in-out var(--d) infinite; }
+.wi-glanz span:nth-child(3n) { width: 6px; height: 6px; background: #fff; box-shadow: 0 0 10px #fff; }
+@keyframes wiGlanz { 50% { opacity: .35; transform: scale(.85); } }
+.wi-inner { gap: clamp(1.5rem, 5vw, 4rem); }
+/* Fenster zum Baum: Bordeaux wie das Weihnachtszimmer, mit Goldrahmen */
+.wi-fenster { flex: 0 0 auto; width: min(380px, 40vw); padding: 10px; border-radius: 200px 200px 28px 28px;
+  background: linear-gradient(145deg, #e2c98e, #a8823a 45%, #e8d3a0 60%, #9c7631); box-shadow: 0 30px 70px rgba(110,70,20,.35); animation: text-rein .9s ease-out .15s both; }
+.wi-fenster-innen { border-radius: 190px 190px 20px 20px; padding: 2.6rem 1.6rem 1.4rem; text-align: center;
+  background: radial-gradient(ellipse 90% 70% at 50% 40%, #8e0f1b 0%, #5c0811 55%, #2a0307 100%); color: #fff; }
+.wi-baum.ws-baum { width: 100%; max-width: 280px; margin: 0 auto; filter: drop-shadow(0 0 26px rgba(255,200,120,.3)); }
+.wi-live { margin: 1rem 0 0; font-size: .92rem; font-weight: 600; color: #ffe7b0; }
+.wi-punkt { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: #4ed39a; box-shadow: 0 0 0 0 rgba(78,211,154,.7); animation: wiLive 1.8s infinite; vertical-align: 1px; }
+@keyframes wiLive { 70% { box-shadow: 0 0 0 8px rgba(78,211,154,0); } 100% { box-shadow: 0 0 0 0 rgba(78,211,154,0); } }
+.wi-hupf { animation: wbGsNeu 1.2s ease; }
+.wi-text { min-width: 0; }
+.wi-oben { margin: 0 0 .5rem; text-transform: uppercase; letter-spacing: .38em; font-size: clamp(.78rem, 1.4vw, .95rem); font-weight: 600; color: #a8823a; }
+.wi-titel { margin: 0; font-weight: 300; text-transform: uppercase; letter-spacing: .12em; line-height: 1.05; font-size: clamp(2rem, 5.2vw, 3.8rem);
+  background: linear-gradient(90deg, #9c7631, #c9a45a 45%, #e2c98e 55%, #9c7631); -webkit-background-clip: text; background-clip: text; color: transparent; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wi-zeile { margin: .1rem 0 .4rem; font-family: var(--font-script, cursive); color: #c8141f; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.1; transform: rotate(-2deg); transform-origin: left; }
+.wi-unten { margin: .6rem 0 1.4rem; font-size: clamp(1rem, 1.8vw, 1.15rem); line-height: 1.6; color: #5a1a14; max-width: 34rem; }
+.wi-cd-titel { margin: 0 0 .5rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .22em; font-weight: 700; color: #a8823a; }
+.wi-countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; max-width: 460px; margin-bottom: 1.6rem; }
+.wi-countdown > div { display: grid; text-align: center; padding: .75rem .2rem; border-radius: 14px; background: rgba(255,255,255,.72); border: 1.5px solid rgba(168,130,58,.65); box-shadow: 0 8px 22px rgba(110,70,20,.12); }
+.wi-countdown .zahl { font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 300; color: #7a0b17; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.wi-countdown .label { font-size: .68rem; text-transform: uppercase; letter-spacing: .14em; color: #a8823a; font-weight: 600; }
+.wi-knoepfe { display: flex; flex-wrap: wrap; gap: .7rem; }
+.intro .btn.wi-los { background: #7a0b17; color: #fff; border-color: #7a0b17; box-shadow: 0 12px 30px rgba(122,11,23,.3); }
+.intro .btn.wi-los:hover { background: #8e0f1b; color: #fff; }
+.intro .btn.wi-spaeter { background: rgba(255,255,255,.55); color: #7a0b17; border: 1.5px solid rgba(168,130,58,.8); }
+.intro .btn.wi-spaeter:hover { background: #fff; color: #7a0b17; }
+.wi-hinweis { margin: 1rem 0 0; font-size: .88rem; color: #6b4a2a; }
+.wi-hinweis a { color: #7a0b17; font-weight: 600; }
+.wi-enthuellt .wi-baum .ws-stern { fill: #f3dc8c; }
+@media (max-width: 760px) {
+  .wi-inner { flex-direction: column; text-align: center; }
+  .wi-fenster { width: min(250px, 66vw); }
+  .wi-fenster-innen { padding: 1.8rem 1rem 1rem; }
+  .wi-baum.ws-baum { max-width: 170px; }
+  .wi-live { font-size: .8rem; }
+  .wi-zeile { transform-origin: center; }
+  .wi-unten { margin-left: auto; margin-right: auto; }
+  .wi-countdown { margin-left: auto; margin-right: auto; }
+  .wi-knoepfe { justify-content: center; }
+  .wi-knoepfe .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .wi-glanz span, .wi-punkt { animation: none; } }
+.wi-zeile { font-family: "Fanwelt Script", Sacramento, "Segoe Script", "Snell Roundhand", "Brush Script MT", cursive; font-size: clamp(2.4rem, 5.4vw, 3.8rem); }
+@media (max-width: 760px) { .wi-titel { font-size: 1.7rem; letter-spacing: .08em; } .wi-oben { letter-spacing: .25em; } }
+/* Schriftgrößen gegen die allgemeine Theme-Regel für Absätze absichern */
+.intro.wi-intro .wi-zeile { font-size: clamp(2.4rem, 5.4vw, 3.8rem); }
+.intro.wi-intro .wi-oben { font-size: clamp(.78rem, 1.4vw, .95rem); }
+.intro.wi-intro .wi-unten { font-size: clamp(1rem, 1.8vw, 1.15rem); }
+.intro.wi-intro .wi-cd-titel { font-size: .75rem; }
+.intro.wi-intro .wi-hinweis { font-size: .88rem; }
+.intro.wi-intro .wi-live { font-size: .92rem; }
+@media (max-width: 760px) { .intro.wi-intro .wi-live { font-size: .8rem; } }

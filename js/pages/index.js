@@ -1,11 +1,19 @@
 import { zeigeIntro } from '../intro.js';
 import { zeigeVotingIntro } from '../voting-intro.js';
+import { zeigeWeihnachtsIntro } from '../weihnachts-intro.js';
 import { supabase, initLayout, configured, esc, newsCard, trustHtml, albumButtonsHtml } from '../app.js';
 
 zeigeIntro();
 const { user, profile } = await initLayout();
 
-if (configured) { zeigeVotingIntro(user); votingBanner(); }
+if (configured) { vorseiten(); votingBanner(); }
+
+// Vorschaltseiten: laufendes Voting zuerst, dann die Fanwelt-Weihnacht, sonst das Voting-Ergebnis
+async function vorseiten() {
+  if (await zeigeVotingIntro(user, { ohneErgebnis: true })) return;
+  if (await zeigeWeihnachtsIntro(user).catch(() => false)) return;
+  zeigeVotingIntro(user);
+}
 
 // Album-Buttons (Spotify, Apple Music, Shop) für alle
 document.querySelectorAll('.album-band-buttons').forEach(el => { el.innerHTML = albumButtonsHtml(); });
