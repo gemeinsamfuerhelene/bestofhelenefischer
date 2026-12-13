@@ -2361,3 +2361,5 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .gs-schleife:focus:not(:focus-visible) { outline: none; }
 @media (max-width: 860px) { .gs-overlay .gs-brief .gs-anrede { font-size: 2rem; } .gs-overlay .gs-brief .gs-brief-text p { font-size: 1.04rem; } }
 @media (max-width: 600px) { .gs-overlay .gs-oben { letter-spacing: .22em; font-size: .75rem; } }
+.gs-overlay .gs-brief .gs-unterschrift .gs-unterschrift-zusatz { font-size: .55em; color: #a8823a; }
+@media (min-width: 861px) { .gs-seite { position: sticky; top: 2rem; } }

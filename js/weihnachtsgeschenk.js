@@ -61,7 +61,7 @@ async function geschenkOeffnen(user, st) {
     passBild = c;
   }
 
-  const absaetze = (brief.trim() || 'Hier steht an Heiligabend Mikes persönlicher Weihnachtsbrief an euch. 🎄')
+  const absaetze = (brief.trim() || 'Hier steht an Heiligabend Mikes persönlicher Weihnachtsbrief. 🎄')
     .split(/\n\s*\n/).map(p => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('');
   const ohneBewegung = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -99,21 +99,27 @@ async function geschenkOeffnen(user, st) {
       <p class="gs-tipp">Tipp auf die Schleife <span aria-hidden="true">✨</span></p>
     </div>
 
-    <div class="gs-inhalt" hidden>
-      <article class="gs-brief" aria-label="Weihnachtsbrief von Mike">
+    <div class="gs-inhalt${pass ? '' : ' gs-inhalt-gast'}" hidden>
+      ${pass ? '' : `<article class="gs-brief gs-brief-gast" aria-label="Weihnachtsgruß der Fanwelt"><div class="gs-brief-rand">
+          <header class="gs-brief-kopf"><p class="gs-brief-marke">Helene Fischer Fanwelt</p><p class="gs-brief-meta">Heiligabend ${st.jahr}</p></header>
+          <p class="gs-anrede">Frohe Weihnachten! 🎄</p>
+          <div class="gs-brief-text"><p>In diesem Geschenk liegt für jedes Mitglied unserer Fanwelt ein persönlicher Weihnachtsbrief von Mike – und der eigene Weihnachts-Fanpass mit Name und Mitgliedsnummer.</p>
+          <p>Werde kostenlos Mitglied und sei beim nächsten Mal dabei – wir freuen uns auf dich!</p></div>
+          <p class="gs-brief-fuss">✦ helene-fanwelt.de ✦</p></div></article>`}
+      ${pass ? `<article class="gs-brief" aria-label="Weihnachtsbrief von Mike">
         <div class="gs-brief-rand">
           <header class="gs-brief-kopf">
             <svg class="gs-ornament" viewBox="0 0 120 40" aria-hidden="true"><path d="M60 4 l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#c9a45a"/><path d="M8 28 C 30 20, 44 34, 60 28 C 76 34, 90 20, 112 28" fill="none" stroke="#c9a45a" stroke-width="1.5"/></svg>
             <p class="gs-brief-marke">Helene Fischer Fanwelt</p>
             <p class="gs-brief-meta">Heiligabend ${st.jahr}${nr ? ` · Mitglied Nr. ${nr}` : ''}</p>
           </header>
-          <p class="gs-anrede">${name ? `Hallo ${esc(name)},` : 'Hallo ihr Lieben,'}</p>
+          <p class="gs-anrede">Liebe(r) ${esc(name)},</p>
           <div class="gs-brief-text">${absaetze}</div>
-          <p class="gs-gruss">Frohe Weihnachten!</p>
-          <p class="gs-unterschrift">Euer Mike</p>
+          <p class="gs-gruss">Von Herzen alles Liebe,</p>
+          <p class="gs-unterschrift">Mike <span class="gs-unterschrift-zusatz">– Kogario</span></p>
           <p class="gs-brief-fuss">✦ helene-fanwelt.de ✦</p>
         </div>
-      </article>
+      </article>` : ''}
       <aside class="gs-seite">
         ${passBild ? `<div class="gs-pass"><img alt="Dein Weihnachts-Fanpass ${st.jahr}" class="gs-pass-bild"></div>
           <p class="gs-pass-titel">Dein Weihnachts-Fanpass ${st.jahr}</p>
