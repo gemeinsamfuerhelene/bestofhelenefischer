@@ -165,8 +165,24 @@ function newsKopf(n, th) {
 }
 
 /** News-Karte. Mit { gross: true } als breite Aufmacher-Karte (Bild links, Text rechts). */
+// ---------- News: gelesen / neu für dich ----------
+export const NEU_TAGE = 30;            // ältere News zählen nie als „neu“ – sie stehen direkt im Archiv
+export async function newsGelesenLaden() {
+  const { data, error } = await supabase.from('news_gelesen').select('news_id').limit(2000);
+  return error ? null : new Set((data || []).map(r => Number(r.news_id)));   // null = Funktion noch nicht eingerichtet
+}
+export function newsIstNeu(n, gelesen) {
+  return !!gelesen && !gelesen.has(Number(n.id)) && Date.now() - new Date(n.created_at).getTime() < NEU_TAGE * 864e5;
+}
+export async function newsAlsGelesen(ids) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !ids.length) return;
+  await supabase.from('news_gelesen').upsert(ids.map(id => ({ user_id: user.id, news_id: Number(id) })), { onConflict: 'user_id,news_id', ignoreDuplicates: true });
+}
+
 export function newsCard(n, opt) {
   const gross = typeof opt === 'object' && opt?.gross;
+  const neu = typeof opt === 'object' && opt?.neu;
   const gast = typeof opt === 'object' && opt?.gast;      // Leseprobe für Gäste
   const max = gross ? 420 : 160;
   const kurz = gast ? (n.auszug || '') : n.inhalt.length > max ? n.inhalt.slice(0, max).replace(/\s+\S*$/, '') + ' …' : n.inhalt;
@@ -175,7 +191,7 @@ export function newsCard(n, opt) {
   return `<article class="card news-karte${gross ? ' news-gross' : ''}">
     <a class="news-kopf-link" href="news.html?id=${n.id}" tabindex="-1" aria-hidden="true">${newsKopf(n, th)}</a>
     <div class="card-body">
-      <p class="meta">${fmtDate(n.created_at)}</p>
+      <p class="meta">${neu ? '<span class="news-neu">Neu</span> ' : ''}${fmtDate(n.created_at)}</p>
       <h3><a href="news.html?id=${n.id}">${esc(n.titel)}</a></h3>
       <p class="news-text${gast ? ' news-leseprobe' : ''}">${esc(kurz)}</p>
       <div class="news-fuss">

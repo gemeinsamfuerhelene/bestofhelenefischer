@@ -1,7 +1,7 @@
 import { zeigeIntro } from '../intro.js';
 import { zeigeVotingIntro } from '../voting-intro.js';
 import { zeigeWeihnachtsIntro } from '../weihnachts-intro.js';
-import { supabase, initLayout, configured, esc, newsCard, trustHtml, albumButtonsHtml } from '../app.js';
+import { supabase, initLayout, configured, esc, newsCard, newsGelesenLaden, newsIstNeu, trustHtml, albumButtonsHtml } from '../app.js';
 
 zeigeIntro();
 const { user, profile } = await initLayout();
@@ -31,10 +31,26 @@ if (!user) {
   if (profile?.username) document.getElementById('begruessung').innerHTML = `Hallo <span class="glitzer">${esc(profile.username)}</span>`;
 
   if (configured) {
-    const { data } = await supabase.from('news').select('*')
-      .eq('veroeffentlicht', true).order('created_at', { ascending: false }).limit(6);
-    document.getElementById('news').innerHTML = data?.length
-      ? data.map(n => newsCard(n)).join('') : '<p class="meta">Noch keine News veröffentlicht.</p>';
+    const [{ data }, gelesen] = await Promise.all([
+      supabase.from('news').select('*').eq('veroeffentlicht', true).order('created_at', { ascending: false }).limit(30),
+      newsGelesenLaden(),
+    ]);
+    const ziel = document.getElementById('news');
+    if (!data?.length) ziel.innerHTML = '<p class="meta">Noch keine News veröffentlicht.</p>';
+    else if (!gelesen) ziel.innerHTML = data.slice(0, 6).map(n => newsCard(n)).join('');
+    else {
+      // nur Ungelesenes – was schon gelesen ist, steht im Archiv auf der News-Seite
+      const neu = data.filter(n => newsIstNeu(n, gelesen));
+      const titel = ziel.closest('section')?.querySelector('h2');
+      if (titel) titel.textContent = neu.length ? 'Neu für dich' : 'News';
+      ziel.innerHTML = neu.length
+        ? neu.slice(0, 6).map(n => newsCard(n, { neu: true })).join('')
+          + (neu.length > 6 ? `<p class="meta na-mehr">… und ${neu.length - 6} weitere neue News</p>` : '')
+        : `<div class="na-aktuell card"><p class="na-haken" aria-hidden="true">✓</p><div><strong>Du bist auf dem neuesten Stand!</strong>
+            <p class="meta">Alle neuen News hast du gelesen. Ältere Beiträge findest du im <a href="news.html">News-Archiv</a>.</p></div></div>`;
+      const mehr = ziel.closest('section')?.querySelector('.more');
+      if (mehr) mehr.textContent = 'Alle News & Archiv →';
+    }
   }
 }
 

@@ -1,4 +1,4 @@
-import { sammelEreignis, wennGelesen, supabase, initLayout, configured, esc, fmtDate, nl2p, safeUrl, newsCard, newsKnoepfe, msgHtml, getProfile } from '../app.js';
+import { newsGelesenLaden, newsIstNeu, newsAlsGelesen, sammelEreignis, wennGelesen, supabase, initLayout, configured, esc, fmtDate, nl2p, safeUrl, newsCard, newsKnoepfe, msgHtml, getProfile } from '../app.js';
 
 // Admins: Instagram-Bild zur News (Modul wird nur bei Bedarf geladen)
 async function instagramFuerAdmin(n, ziel) {
@@ -58,18 +58,65 @@ if (configured && !user) {
       ${newsKnoepfe(n)}
     </article>`;
     instagramFuerAdmin(n, inhalt);
+    newsAlsGelesen([n.id]).catch(() => {});      // „Neu für dich“ → Archiv
     wennGelesen(inhalt.querySelector('.article > :last-child'), () => sammelEreignis('news', n.id));   // Sammelalbum: News gelesen
   }
 } else if (configured) {
-  const { data } = await supabase.from('news').select('*')
-    .eq('veroeffentlicht', true).order('created_at', { ascending: false }).limit(60);
-  // Die neueste News groß als Aufmacher, die übrigen im Raster darunter
-  document.getElementById('liste').innerHTML = data?.length
-    ? newsCard(data[0], { gross: true }) + data.slice(1).map(n => newsCard(n)).join('')
-    : '<p class="meta">Noch keine News veröffentlicht.</p>';
+  const [{ data }, gelesen] = await Promise.all([
+    supabase.from('news').select('*').eq('veroeffentlicht', true).order('created_at', { ascending: false }).limit(300),
+    newsGelesenLaden(),
+  ]);
+  const liste = document.getElementById('liste');
+  if (!data?.length) liste.innerHTML = '<p class="meta">Noch keine News veröffentlicht.</p>';
+  else if (!gelesen) {
+    // ohne „gelesen“-Speicher (SQL noch nicht ausgeführt): wie bisher
+    liste.innerHTML = newsCard(data[0], { gross: true }) + data.slice(1, 60).map(n => newsCard(n)).join('');
+  } else {
+    newsUebersicht(liste, data, gelesen);
+  }
   if (data?.length) {
     const box = document.createElement('div'); box.className = 'ig-liste';
     document.getElementById('liste').before(box);
     instagramFuerAdmin(data[0], box);
   }
+}
+
+// ---------- Neu für dich + Archiv ----------
+function newsUebersicht(liste, alle, gelesen) {
+  const neu = alle.filter(n => newsIstNeu(n, gelesen));
+  const archiv = alle.filter(n => !neu.includes(n));
+  const monat = d => new Date(d).toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
+  const gruppen = new Map();
+  for (const n of archiv) { const m = monat(n.created_at); if (!gruppen.has(m)) gruppen.set(m, []); gruppen.get(m).push(n); }
+  const kurzDatum = d => new Date(d).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' });
+
+  liste.classList.remove('cards');
+  liste.innerHTML = `
+    <section class="na-neu" aria-labelledby="na-neu-titel">
+      <div class="na-kopf"><h2 id="na-neu-titel">Neu für dich ${neu.length ? `<span class="na-zahl">${neu.length}</span>` : ''}</h2>
+        ${neu.length > 1 ? '<button type="button" class="btn btn-small btn-ghost" id="na-alle">✓ Alle als gelesen markieren</button>' : ''}</div>
+      ${neu.length
+        ? `<div class="cards news-liste">${newsCard(neu[0], { gross: true, neu: true })}${neu.slice(1).map(n => newsCard(n, { neu: true })).join('')}</div>`
+        : `<div class="na-aktuell card"><p class="na-haken" aria-hidden="true">✓</p><div><strong>Du bist auf dem neuesten Stand!</strong>
+            <p class="meta">Alle neuen News hast du gelesen. Ältere Beiträge findest du jederzeit im Archiv.</p></div></div>`}
+    </section>
+    ${archiv.length ? `<section class="na-archiv" aria-labelledby="na-archiv-titel">
+      <div class="na-kopf"><h2 id="na-archiv-titel">Archiv</h2><p class="meta">${archiv.length} ${archiv.length === 1 ? 'Beitrag' : 'Beiträge'}</p></div>
+      ${[...gruppen].map(([m, ns], i) => `<details class="na-monat" ${i === 0 ? 'open' : ''}>
+        <summary><span>${esc(m)}</span><span class="meta">${ns.length} ${ns.length === 1 ? 'News' : 'News'}</span></summary>
+        <ul class="na-liste">${ns.map(n => {
+          const bild = safeUrl(n.bild_url), gl = gelesen.has(Number(n.id));
+          return `<li><a href="news.html?id=${n.id}" class="na-eintrag${gl ? ' na-gelesen' : ''}">
+            <span class="na-bild">${bild ? `<img src="${esc(bild)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>
+            <span class="na-datum">${kurzDatum(n.created_at)}</span>
+            <span class="na-titel">${esc(n.titel)}</span>
+            <span class="na-status" ${gl ? 'title="Gelesen"' : 'title="Noch nicht gelesen"'}>${gl ? '✓' : '•'}</span></a></li>`;
+        }).join('')}</ul></details>`).join('')}
+    </section>` : ''}`;
+  liste.querySelector('#na-alle')?.addEventListener('click', async e => {
+    e.target.disabled = true;
+    await newsAlsGelesen(neu.map(n => n.id));
+    neu.forEach(n => gelesen.add(Number(n.id)));
+    newsUebersicht(liste, alle, gelesen);
+  });
 }
