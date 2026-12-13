@@ -1,6 +1,7 @@
 // „Mein Fanpass“ – persönlicher Mitgliedsausweis im „WIR“-Stil.
 // Entsteht komplett im Browser: zum Ausdrucken (9 × 13 cm) und als Instagram-Story.
 import { supabase, initLayout, getProfile, esc, msgHtml, sammelEreignis } from '../app.js';
+import { weihnachtspassZeichnen } from '../weihnachtspass.js';
 import { FANWELT_INSTAGRAM } from '../config.js';
 
 const root = document.getElementById('fanpass');
@@ -19,6 +20,36 @@ const datum = new Date(pass.seit).toLocaleDateString('de-DE', { day: 'numeric', 
 const nr = pass.nummer ? '#' + String(pass.nummer).padStart(4, '0') : '';
 const ersteStunde = pass.nummer && pass.nummer <= 100;
 
+// ---------- Weihnachtsedition (1. Dezember bis 6. Januar) ----------
+const heute = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());   // JJJJ-MM-TT
+const [hj, hm, ht] = heute.split('-').map(Number);
+// Für die Fans erst ab diesem Zeitpunkt sichtbar (Admins sehen sie immer) – zum Ändern einfach Datum/Uhrzeit anpassen
+const WEIHNACHTSPASS_AB = new Date('2026-12-24T18:00:00+01:00');
+const weihnachtszeit = ((hm === 12 && Date.now() >= WEIHNACHTSPASS_AB) || (hm === 1 && ht <= 6)) || profile.is_admin;
+const WJAHR = hm === 1 ? hj - 1 : hj;                // Edition 2026 gilt bis 6.1.2027
+let edition = weihnachtszeit && new URLSearchParams(location.search).get('edition') !== 'klassisch' ? 'weihnachten' : 'klassisch';
+const SONG_KEY = 'fanwelt-weihnachtssong';
+let wSong = (() => { try { return localStorage.getItem(SONG_KEY) || ''; } catch { return ''; } })();
+let wSongs = [], wKugel = null;
+if (weihnachtszeit) {
+  const KOPF = /^(cd|disc|disk|dvd|blu-?ray|bonus|bonustitel|bonustracks?|seite\s*[ab12])\s*[0-9]*\s*:?$/i;
+  const [{ data: rel }, { data: kugel }] = await Promise.all([
+    supabase.from('releases').select('titel,trackliste').ilike('titel', '%weihnacht%').not('trackliste', 'is', null),
+    supabase.from('weihnachtskugeln').select('farbe,farbe2,muster,verzierung,kappe,aufkleber').eq('jahr', WJAHR).maybeSingle(),
+  ]);
+  // Wie bei den Top-Listen: das Album „Weihnachten“ (42 Titel). Gibt es mehrere, nehmen wir die längste Trackliste.
+  const zeilenAnzahl = r => String(r.trackliste || '').split('\n').filter(x => x.trim()).length;
+  const genau = (rel || []).filter(r => r.titel.trim().toLowerCase() === 'weihnachten').sort((a, b) => zeilenAnzahl(b) - zeilenAnzahl(a));
+  const quelle = genau.length ? [genau[0]] : (rel || []);
+  const gesehen = new Set();
+  for (const r of quelle) for (let z of String(r.trackliste).split('\n')) {
+    z = z.trim(); if (!z || KOPF.test(z)) continue;
+    const song = z.replace(/^\s*\d{1,3}\s*[.):\-–]?\s*/, '').replace(/\s*[([]?\d{1,2}:\d{2}[)\]]?\s*$/, '').trim();
+    if (song && !gesehen.has(song.toLowerCase())) { gesehen.add(song.toLowerCase()); wSongs.push(song); }
+  }
+  wKugel = kugel || null;
+}
+
 root.innerHTML = `
   <header class="fp-kopf">
     <p class="eyebrow">Exklusiv für Mitglieder</p>
@@ -29,6 +60,22 @@ root.innerHTML = `
   <div class="fp-raster">
     <div class="fp-vorschau"><canvas id="fp-canvas" width="1080" height="1560" aria-label="Dein Fanpass"></canvas></div>
     <div class="fp-aktionen">
+      ${weihnachtszeit ? `<section class="card pad fp-edition">
+        <h2>Welche Edition?</h2>
+        <div class="fp-editionen" role="radiogroup" aria-label="Edition des Fanpasses">
+          <button type="button" role="radio" data-edition="weihnachten" aria-checked="${edition === 'weihnachten'}">🎄 Weihnachtsedition ${WJAHR}</button>
+          <button type="button" role="radio" data-edition="klassisch" aria-checked="${edition === 'klassisch'}">Klassisch</button>
+        </div>
+        <div class="fp-w-felder" ${edition === 'weihnachten' ? '' : 'hidden'}>
+          <label for="fp-song"><strong>Mein Lieblings-Weihnachtssong</strong></label>
+          ${wSongs.length ? `<select id="fp-song"><option value="">– bitte auswählen –</option>${wSongs.map(t => `<option ${t === wSong ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+            <option value="__eigen" ${wSong && !wSongs.includes(wSong) ? 'selected' : ''}>Ein anderer Song …</option></select>` : ''}
+          <input id="fp-song-eigen" maxlength="60" placeholder="Songtitel eingeben" value="${esc(wSong && !wSongs.includes(wSong) ? wSong : '')}" ${wSongs.length && !(wSong && !wSongs.includes(wSong)) ? 'hidden' : ''}>
+          <p class="meta">${wKugel ? '✨ Deine Weihnachtskugel vom Fanwelt-Baum hängt mit auf deinem Pass!'
+            : '💡 Tipp: Wenn du <a href="weihnachten.html">deine Weihnachtskugel gestaltest</a>, hängt sie danach auch auf deinem Pass.'}</p>
+          <p class="meta">Die Weihnachtsedition gibt es nur bis zum 6. Januar.</p>
+        </div>
+      </section>` : ''}
       <section class="card pad">
         <h2>Buchstabe oder Foto?</h2>
         <p>In der Mitte steht dein Anfangsbuchstabe. Wenn du magst, kannst du stattdessen ein eigenes Foto einsetzen.</p>
@@ -85,8 +132,31 @@ function passend(ctx, text, gewicht, start, min, maxW, familie = SANS) {
   return g;
 }
 
+// Foto oder Anfangsbuchstabe im runden Feld
+function monogramm(ctx, W, cy, r, farbe, gewicht = 300) {
+  if (foto.bild) {
+    const b = foto.bild, iw = b.width, ih = b.height;
+    const basis = Math.max(2 * r / iw, 2 * r / ih) * foto.zoom;
+    const w = iw * basis, h = ih * basis;
+    const maxX = Math.max(0, (w - 2 * r) / 2), maxY = Math.max(0, (h - 2 * r) / 2);
+    foto.x = Math.max(-maxX, Math.min(maxX, foto.x)); foto.y = Math.max(-maxY, Math.min(maxY, foto.y));
+    ctx.save(); ctx.beginPath(); ctx.arc(W / 2, cy, r, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(b, W / 2 - w / 2 + foto.x, cy - h / 2 + foto.y, w, h);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = farbe; ctx.font = `${gewicht} 170px ${SANS}`; ctx.textAlign = 'center';
+    ctx.fillText((pass.username || '?').slice(0, 1).toUpperCase(), W / 2, cy + 60);
+    ctx.textAlign = 'left';
+  }
+}
+
+function zeichneWeihnachtspass(ctx) {
+  weihnachtspassZeichnen(ctx, { username: pass.username, nr, datum, ersteStunde, kugel: wKugel, song: wSong, jahr: WJAHR, monogramm: (c, W, cy, r, f, g) => monogramm(c, W, cy, r, f, g) });
+}
+
 // Der Pass selbst – gezeichnet auf 1080 × 1560 (entspricht 9 × 13 cm bei 300 dpi)
 function zeichnePass(ctx) {
+  if (edition === 'weihnachten') { ctx.clearRect(0, 0, 1080, 1560); return zeichneWeihnachtspass(ctx); }
   const W = 1080, H = 1560, P = 90;
   ctx.save();
   ctx.beginPath(); ctx.roundRect(0, 0, W, H, 56); ctx.clip();
@@ -116,21 +186,7 @@ function zeichnePass(ctx) {
   const cy = 640;
   ctx.beginPath(); ctx.arc(W / 2, cy, 150, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
   ctx.beginPath(); ctx.arc(W / 2, cy, 172, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 3; ctx.stroke();
-  if (foto.bild) {
-    // eigenes Foto rund zuschneiden, „cover“ + Zoom + Verschiebung
-    const r = 146, b = foto.bild, iw = b.width, ih = b.height;
-    const basis = Math.max(2 * r / iw, 2 * r / ih) * foto.zoom;
-    const w = iw * basis, h = ih * basis;
-    const maxX = Math.max(0, (w - 2 * r) / 2), maxY = Math.max(0, (h - 2 * r) / 2);
-    foto.x = Math.max(-maxX, Math.min(maxX, foto.x)); foto.y = Math.max(-maxY, Math.min(maxY, foto.y));
-    ctx.save(); ctx.beginPath(); ctx.arc(W / 2, cy, r, 0, Math.PI * 2); ctx.clip();
-    ctx.drawImage(b, W / 2 - w / 2 + foto.x, cy - h / 2 + foto.y, w, h);
-    ctx.restore();
-  } else {
-    ctx.fillStyle = ROT; ctx.font = `300 170px ${SANS}`; ctx.textAlign = 'center';
-    ctx.fillText((pass.username || '?').slice(0, 1).toUpperCase(), W / 2, cy + 60);
-    ctx.textAlign = 'left';
-  }
+  monogramm(ctx, W, cy, 146, ROT);
 
   // Name
   ctx.fillStyle = '#ffffff';
@@ -190,7 +246,7 @@ function storyCanvas() {
   g.addColorStop(0, '#2a0508'); g.addColorStop(.5, '#5e050b'); g.addColorStop(1, '#1a0204');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
   ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
-  ctx.font = `400 96px ${SCRIPT}`; ctx.fillText('Mein Fanpass', 540, 210);
+  ctx.font = `400 96px ${SCRIPT}`; ctx.fillText(edition === 'weihnachten' ? 'Mein Weihnachts-Fanpass' : 'Mein Fanpass', 540, 210);
   ctx.font = `400 26px ${SANS}`; gesperrt(ctx, 'HELENE FISCHER FANWELT', 540, 270, 9, true);
   ctx.save();
   ctx.translate(540, 1020); ctx.rotate(-0.035); ctx.scale(.74, .74); ctx.translate(-540, -780);
@@ -206,7 +262,7 @@ function storyCanvas() {
 }
 
 // ---------- Herunterladen, Teilen, Drucken ----------
-const dateiname = art => `Fanpass ${pass.username}${art ? ' ' + art : ''}.png`.replace(/[^\p{L}\p{N} ._-]/gu, '');
+const dateiname = art => `Fanpass ${edition === 'weihnachten' ? 'Weihnachten ' : ''}${pass.username}${art ? ' ' + art : ''}.png`.replace(/[^\p{L}\p{N} ._-]/gu, '');
 function speichern(c, name, teilen) {
   sammelEreignis('fanpass', 'gespeichert');   // Sammelalbum
   c.toBlob(async blob => {
@@ -241,6 +297,23 @@ document.getElementById('fp-druck').addEventListener('click', () => {
   f.contentWindow.onafterprint = () => setTimeout(() => f.remove(), 500);
   d.querySelector('img').onload = () => { f.contentWindow.focus(); f.contentWindow.print(); };
 });
+
+// ---------- Edition und Lieblingssong ----------
+document.querySelector('.fp-edition')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-edition]'); if (!b) return;
+  edition = b.dataset.edition;
+  document.querySelectorAll('[data-edition]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+  document.querySelector('.fp-w-felder').hidden = edition !== 'weihnachten';
+  zeichnePass(canvas.getContext('2d'));
+});
+const songSetzen = t => { wSong = t.trim().slice(0, 60); try { localStorage.setItem(SONG_KEY, wSong); } catch {} zeichnePass(canvas.getContext('2d')); };
+const songWahl = document.getElementById('fp-song'), songEigen = document.getElementById('fp-song-eigen');
+songWahl?.addEventListener('change', () => {
+  const eigen = songWahl.value === '__eigen';
+  songEigen.hidden = !eigen;
+  if (eigen) { songEigen.focus(); songSetzen(songEigen.value); } else songSetzen(songWahl.value);
+});
+songEigen?.addEventListener('input', () => songSetzen(songEigen.value));
 
 // ---------- Eigenes Foto ----------
 const fotoInput = document.getElementById('fp-foto');

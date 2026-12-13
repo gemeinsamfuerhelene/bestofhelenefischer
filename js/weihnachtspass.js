@@ -122,12 +122,21 @@ export function weihnachtspassZeichnen(ctx, d) {
   ctx.fillText(d.nr || 'Mitglied', W / 2 + (W / 2 - P) / 2, fy + 116);
 
   // Lieblings-Weihnachtssong
-  ctx.fillStyle = GOLD; ctx.font = `600 21px ${SANS}`; ctx.textAlign = 'left';
-  gesperrt(ctx, '♪  MEIN LIEBLINGS-WEIHNACHTSSONG  ♪', W / 2, 1278, 6, true);
-  const song = d.song ? `„${d.song}“` : '„…“';
-  ctx.fillStyle = d.song ? WROT : 'rgba(122,11,23,.35)';
-  passend(ctx, song, 'italic 500', 54, 30, W - 2 * P, '"Didot", "Bodoni MT", "Playfair Display", Georgia, serif');
-  ctx.textAlign = 'center'; ctx.fillText(song, W / 2, 1345); ctx.textAlign = 'left';
+  ctx.textAlign = 'left';
+  if (d.song) {
+    ctx.fillStyle = GOLD; ctx.font = `600 21px ${SANS}`;
+    gesperrt(ctx, '♪  MEIN LIEBLINGS-WEIHNACHTSSONG  ♪', W / 2, 1278, 6, true);
+    const song = `„${d.song}“`;
+    ctx.fillStyle = WROT;
+    passend(ctx, song, 'italic 500', 54, 30, W - 2 * P, '"Didot", "Bodoni MT", "Playfair Display", Georgia, serif');
+    ctx.textAlign = 'center'; ctx.fillText(song, W / 2, 1345); ctx.textAlign = 'left';
+  } else {
+    // noch kein Lieblingssong gewählt: ein Weihnachtsgruß statt leerer Anführungszeichen
+    ctx.fillStyle = GOLD; ctx.font = `600 21px ${SANS}`;
+    gesperrt(ctx, `✦  FANWELT-WEIHNACHT ${d.jahr}  ✦`, W / 2, 1278, 6, true);
+    ctx.fillStyle = WROT; ctx.font = `italic 500 46px "Didot", "Bodoni MT", "Playfair Display", Georgia, serif`;
+    ctx.textAlign = 'center'; ctx.fillText('Schön, dass du ein Teil unseres WIR bist', W / 2, 1340); ctx.textAlign = 'left';
+  }
 
   // Fußband: weiß mit rotem Schwung
   const fb = 150;
