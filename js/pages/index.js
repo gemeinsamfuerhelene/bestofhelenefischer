@@ -10,6 +10,8 @@ if (configured) { vorseiten(); votingBanner(); }
 
 // Vorschaltseiten: laufendes Voting zuerst, dann die Fanwelt-Weihnacht, sonst das Voting-Ergebnis
 async function vorseiten() {
+  // Heiligabend: erst das Geschenk 🎁
+  try { const { geschenkPruefen } = await import('../weihnachtsgeschenk.js'); if (await geschenkPruefen(user, profile)) return; } catch (e) { console.error(e); }
   if (await zeigeVotingIntro(user, { ohneErgebnis: true })) return;
   if (await zeigeWeihnachtsIntro(user).catch(() => false)) return;
   zeigeVotingIntro(user);

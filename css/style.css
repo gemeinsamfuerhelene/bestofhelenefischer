@@ -2222,3 +2222,142 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
   .na-titel { grid-column: 2; grid-row: 2; font-size: .95rem; }
   .na-status { grid-column: 3; grid-row: 1 / span 2; }
 }
+/* =========================================================
+   Heiligabend-Geschenk 🎁
+   ========================================================= */
+.gs-overlay { position: fixed; inset: 0; z-index: 10000; overflow-y: auto; color: #5a1a14;
+  background: radial-gradient(1200px 900px at 50% 40%, #fbf6ec 0%, #eadcc0 45%, #cfb68a 80%, #a98a57 100%);
+  animation: gsRein .6s ease both; }
+.gs-weg { animation: gsRaus .5s ease forwards; }
+@keyframes gsRein { from { opacity: 0; } }
+@keyframes gsRaus { to { opacity: 0; } }
+.gs-glanz { position: fixed; inset: 0; pointer-events: none; }
+.gs-glanz span { position: absolute; left: var(--x); top: var(--y); width: var(--g); height: var(--g); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.8), rgba(255,255,255,.25) 55%, transparent 72%); animation: wiGlanz 6s ease-in-out var(--d) infinite; }
+.gs-glanz span:nth-child(3n) { width: 6px; height: 6px; background: #fff; box-shadow: 0 0 10px #fff; }
+.gs-funken { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.gs-zu { position: fixed; top: 1rem; right: 1rem; z-index: 5; width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 1.5px solid rgba(168,130,58,.7);
+  background: rgba(255,255,255,.6); color: #7a0b17; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.gs-zu:hover { background: #fff; }
+
+/* Bühne mit dem Paket */
+.gs-buehne { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 1rem; text-align: center; position: relative; z-index: 2; }
+.gs-oben { margin: 0 0 .4rem; text-transform: uppercase; letter-spacing: .38em; font-size: .85rem; font-weight: 600; color: #a8823a; }
+.gs-overlay .gs-titel { margin: 0 0 2.6rem; font-family: "Fanwelt Script", Sacramento, "Segoe Script", "Snell Roundhand", Georgia, serif; font-weight: 400; color: #c8141f;
+  font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.1; letter-spacing: 0; text-transform: none; }
+.gs-paket { position: relative; width: 300px; height: 300px; margin-top: 40px; }
+.gs-box { position: absolute; left: 15px; right: 15px; bottom: 20px; height: 190px; border-radius: 6px 6px 12px 12px; z-index: 3; cursor: pointer; overflow: hidden;
+  background: radial-gradient(circle at 25% 30%, rgba(255,255,255,.14) 0 2px, transparent 3px) 0 0 / 34px 34px,
+              radial-gradient(circle at 70% 70%, rgba(255,230,170,.18) 0 1.5px, transparent 2.5px) 0 0 / 26px 26px,
+              linear-gradient(160deg, #e0202d 0%, #c8141f 40%, #8e0f1b 100%);
+  box-shadow: inset 0 -18px 30px rgba(60,0,8,.35), inset 0 10px 18px rgba(255,255,255,.12); }
+.gs-band-v { position: absolute; top: 0; bottom: 0; left: 50%; width: 34px; transform: translateX(-50%);
+  background: linear-gradient(90deg, #b8892c, #f0d88f 35%, #d4af37 60%, #9c7631); box-shadow: 0 0 8px rgba(120,80,10,.35); }
+.gs-deckel { position: absolute; left: 0; right: 0; top: 66px; height: 58px; border-radius: 8px; z-index: 4; transform-origin: 30% 100%;
+  background: linear-gradient(170deg, #ea2633 0%, #c8141f 50%, #9b101c 100%); box-shadow: 0 10px 18px rgba(60,0,8,.35), inset 0 6px 10px rgba(255,255,255,.18); }
+.gs-schleife { position: absolute; left: 50%; top: 2px; width: 220px; height: 130px; margin-left: -110px; z-index: 5; padding: 0; border: 0; background: none; cursor: pointer;
+  filter: drop-shadow(0 6px 8px rgba(110,70,20,.35)); animation: gsWackeln 2.4s ease-in-out infinite; }
+.gs-schleife:focus-visible { outline: 3px dashed #7a0b17; outline-offset: 6px; border-radius: 20px; }
+.gs-schleife svg { width: 100%; height: 100%; overflow: visible; }
+.gs-schleife g { transform-box: fill-box; transition: transform .7s cubic-bezier(.6,-0.3,.4,1), opacity .6s; }
+.gs-s-l { transform-origin: 100% 85%; } .gs-s-r { transform-origin: 0% 85%; } .gs-s-enden { transform-origin: 50% 0%; }
+@keyframes gsWackeln { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-5deg) scale(1.04); } 84% { transform: rotate(5deg) scale(1.04); } 92% { transform: rotate(-2deg); } }
+.gs-paket:hover .gs-schleife { animation-duration: 1.2s; }
+.gs-anhaenger { position: absolute; right: 18px; bottom: 26px; z-index: 2; transform: rotate(-8deg); padding: .45rem .9rem .45rem 1.3rem;
+  background: #fbf6ec; color: #7a0b17; font-family: "Fanwelt Script", Sacramento, "Segoe Script", Georgia, serif; font-size: 1.35rem; line-height: 1.1;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+.gs-anhaenger span { font-size: .9rem; }
+.gs-schatten { position: absolute; left: 10%; right: 10%; bottom: 4px; height: 26px; border-radius: 50%; background: radial-gradient(ellipse, rgba(90,55,15,.45), transparent 70%); z-index: 0; }
+.gs-tipp { margin: 1.6rem 0 0; font-weight: 600; color: #7a0b17; letter-spacing: .08em; animation: gsPuls 1.8s ease-in-out infinite; }
+@keyframes gsPuls { 50% { opacity: .45; } }
+.gs-licht { position: absolute; left: 50%; top: 105px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; z-index: 2; opacity: 0;
+  box-shadow: 0 0 60px 40px rgba(255,236,180,.95), 0 0 140px 90px rgba(255,215,140,.6); transition: opacity .6s; }
+.gs-strahlen { position: absolute; left: 50%; top: 110px; width: 700px; height: 700px; margin: -350px 0 0 -350px; z-index: 1; opacity: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255,240,200,.55) 0 6deg, transparent 6deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 0 18%, transparent 62%); mask: radial-gradient(circle, #000 0 18%, transparent 62%);
+  transition: opacity .8s; animation: gsDrehen 14s linear infinite; }
+@keyframes gsDrehen { to { transform: rotate(360deg); } }
+.gs-raus { position: absolute; left: 50%; bottom: 60px; z-index: 2; border-radius: 8px; opacity: 0; box-shadow: 0 10px 24px rgba(80,40,10,.35);
+  transition: transform 1.3s cubic-bezier(.2,.9,.25,1.1), opacity .4s; }
+.gs-raus-brief { width: 150px; height: 100px; margin-left: -150px; display: grid; place-items: center; font-size: 3rem; color: #c9a45a;
+  background: linear-gradient(160deg, #fffaf0, #f1e4c8); border: 2px solid #d9bd7c; }
+.gs-raus-pass { width: 110px; height: 159px; margin-left: 10px; background: #f3e6c6 center / cover no-repeat; border: 2px solid #fff; }
+
+/* Ablauf */
+.gs-s1 .gs-schleife { animation: none; }
+.gs-s1 .gs-s-l { transform: translate(-60px, -30px) rotate(-50deg) scale(.6); opacity: 0; }
+.gs-s1 .gs-s-r { transform: translate(60px, -30px) rotate(50deg) scale(.6); opacity: 0; }
+.gs-s1 .gs-s-enden { transform: translateY(40px) scaleY(.3); opacity: 0; }
+.gs-s1 .gs-schleife ellipse { transition: opacity .5s .3s; opacity: 0; }
+.gs-s1 .gs-tipp { animation: none; opacity: 0; transition: opacity .3s; }
+.gs-s2 .gs-deckel { transition: transform 1s cubic-bezier(.3,.7,.3,1), opacity .9s .3s; transform: translate(-90px, -230px) rotate(-38deg); opacity: 0; }
+.gs-s2 .gs-licht { opacity: 1; }
+.gs-s2 .gs-strahlen { opacity: 1; }
+.gs-s3 .gs-raus { opacity: 1; }
+.gs-s3 .gs-raus-brief { transform: translate(-20px, -230px) rotate(-10deg) scale(1.15); }
+.gs-s3 .gs-raus-pass { transform: translate(30px, -250px) rotate(9deg) scale(1.2); transition-delay: .15s; }
+.gs-s4 .gs-buehne { transition: opacity .5s, transform .5s; opacity: 0; transform: scale(1.08); }
+
+/* Inhalt: Brief + Pass */
+.gs-inhalt { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 340px); gap: 2.4rem; justify-content: center; align-items: start;
+  padding: 4.5rem 1.5rem 3rem; max-width: 1100px; margin: 0 auto; }
+.gs-brief { opacity: 0; transform: translateY(30px) scaleY(.7); transform-origin: top; transition: opacity .7s, transform .9s cubic-bezier(.2,.8,.2,1); }
+.gs-seite { opacity: 0; transform: translateX(40px); transition: opacity .7s .35s, transform .9s .35s cubic-bezier(.2,.8,.2,1); text-align: center; }
+.gs-da .gs-brief, .gs-da .gs-seite { opacity: 1; transform: none; }
+.gs-brief { padding: 12px; border-radius: 6px; box-shadow: 0 30px 70px rgba(110,70,20,.35);
+  background: radial-gradient(ellipse at 20% 10%, #fffdf7, #faf2e1 55%, #f2e5c9 100%); }
+.gs-brief-rand { border: 1.5px solid #c9a45a; outline: 1px solid rgba(201,164,90,.5); outline-offset: -7px; padding: 2.4rem clamp(1.3rem, 4vw, 3rem) 2rem; border-radius: 3px; position: relative;
+  background: radial-gradient(circle at 92% 6%, rgba(201,164,90,.14) 0 60px, transparent 61px), radial-gradient(circle at 6% 96%, rgba(200,20,31,.06) 0 80px, transparent 81px); }
+.gs-brief-kopf { text-align: center; margin-bottom: 1.6rem; }
+.gs-ornament { width: 120px; height: 40px; }
+.gs-overlay .gs-brief-marke { margin: .2rem 0 .2rem; text-transform: uppercase; letter-spacing: .34em; font-size: .8rem; font-weight: 700; color: #a8823a; }
+.gs-overlay .gs-brief-meta { margin: 0; font-size: .82rem; color: #8a6a40; letter-spacing: .05em; }
+.gs-overlay .gs-anrede { margin: 0 0 1rem; font-family: "Fanwelt Script", Sacramento, "Segoe Script", "Snell Roundhand", Georgia, serif; font-size: 2.3rem; color: #c8141f; line-height: 1.2; }
+.gs-brief-text p { margin: 0 0 1em; font-family: Cardo, "Book Antiqua", Palatino, Georgia, serif; font-size: 1.12rem; line-height: 1.75; color: #4a1712; }
+.gs-overlay .gs-gruss { margin: 1.6rem 0 .1rem; font-family: Cardo, Georgia, serif; font-style: italic; font-size: 1.15rem; color: #4a1712; }
+.gs-overlay .gs-unterschrift { margin: 0; font-family: "Fanwelt Script", Sacramento, "Segoe Script", "Snell Roundhand", Georgia, serif; font-size: 2.6rem; color: #7a0b17; line-height: 1.2; }
+.gs-overlay .gs-brief-fuss { margin: 1.8rem 0 0; text-align: center; font-size: .75rem; letter-spacing: .3em; text-transform: uppercase; color: #b39058; }
+.gs-pass { perspective: 900px; }
+.gs-pass-bild { width: 100%; max-width: 320px; border-radius: 18px; box-shadow: 0 26px 60px rgba(110,70,20,.4); transform: rotate(2.5deg); transition: transform .4s; }
+.gs-pass-bild:hover { transform: rotate(0) scale(1.02); }
+.gs-overlay .gs-pass-titel { margin: 1rem 0 .8rem; font-weight: 700; color: #7a0b17; letter-spacing: .05em; }
+.gs-knoepfe, .gs-weiter { display: grid; gap: .6rem; }
+.gs-weiter { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid rgba(168,130,58,.45); }
+.gs-overlay .btn { background: #7a0b17; color: #fff; border-color: #7a0b17; }
+.gs-overlay .btn:hover { background: #8e0f1b; color: #fff; }
+.gs-overlay .btn.btn-ghost { background: rgba(255,255,255,.55); color: #7a0b17; border: 1.5px solid rgba(168,130,58,.8); }
+.gs-overlay .btn.btn-ghost:hover { background: #fff; }
+.gs-gast { background: rgba(255,255,255,.7) !important; color: #5a1a14; border-color: rgba(168,130,58,.6) !important; padding: 1.4rem; }
+.gs-overlay .gs-gast-icon { font-size: 2.6rem; margin: 0; }
+/* Knopf zum erneuten Öffnen */
+.gs-knopf { position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 900; display: inline-flex; align-items: center; gap: .45rem; padding: .75rem 1.2rem; border-radius: 999px;
+  border: 1.5px solid #e2c98e; background: linear-gradient(135deg, #c8141f, #8e0f1b); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0,0,0,.35); animation: gsKnopf 2.6s ease-in-out infinite; }
+.gs-knopf span { font-size: 1.3rem; }
+@keyframes gsKnopf { 0%, 80%, 100% { transform: none; } 86% { transform: rotate(-6deg) scale(1.05); } 93% { transform: rotate(6deg) scale(1.05); } }
+@media (max-width: 860px) {
+  .gs-inhalt { grid-template-columns: 1fr; gap: 1.8rem; padding: 4rem .9rem 2.5rem; }
+  .gs-seite { transform: translateY(30px); }
+  .gs-pass-bild { max-width: 260px; }
+  .gs-paket { transform: scale(.88); }
+  .gs-overlay .gs-anrede { font-size: 2rem; }
+  .gs-brief-text p { font-size: 1.04rem; }
+}
+@media (prefers-reduced-motion: reduce) { .gs-schleife, .gs-tipp, .gs-knopf, .gs-strahlen, .gs-glanz span { animation: none; } }
+/* Geschenk: gegen allgemeine Theme-Regeln absichern */
+.gs-overlay .gs-brief .gs-anrede { font-size: 2.3rem; }
+.gs-overlay .gs-brief .gs-brief-text p { font-size: 1.12rem; }
+.gs-overlay .gs-brief .gs-gruss { font-size: 1.15rem; }
+.gs-overlay .gs-brief .gs-unterschrift { font-size: 2.6rem; }
+.gs-overlay .gs-brief .gs-brief-marke { font-size: .8rem; }
+.gs-overlay .gs-brief .gs-brief-meta { font-size: .82rem; }
+.gs-overlay .gs-brief .gs-brief-fuss { font-size: .75rem; }
+.gs-overlay .gs-seite .gs-pass-titel { font-size: 1rem; }
+.gs-overlay .gs-inhalt .btn { background: #7a0b17; color: #fff; border: 1.5px solid #7a0b17; }
+.gs-overlay .gs-inhalt .btn:hover { background: #8e0f1b; color: #fff; }
+.gs-overlay .gs-inhalt .btn.btn-ghost { background: rgba(255,255,255,.6); color: #7a0b17; border-color: rgba(168,130,58,.85); }
+.gs-overlay .gs-inhalt .btn.btn-ghost:hover { background: #fff; }
+.gs-brief-rand { background: radial-gradient(circle at 50% 0%, rgba(201,164,90,.12), transparent 40%); }
+.gs-schleife:focus:not(:focus-visible) { outline: none; }
+@media (max-width: 860px) { .gs-overlay .gs-brief .gs-anrede { font-size: 2rem; } .gs-overlay .gs-brief .gs-brief-text p { font-size: 1.04rem; } }
+@media (max-width: 600px) { .gs-overlay .gs-oben { letter-spacing: .22em; font-size: .75rem; } }
