@@ -154,6 +154,8 @@ function designerHtml() {
     <div class="wn-teilen" id="wn-teilen" ${neu ? 'hidden' : ''}>
       <p class="wn-teilen-titel">📸 Zeig deine Kugel auf Instagram!</p>
       <p>Teile sie in deiner Story und <strong>markiere uns mit ${esc(FANWELT_INSTAGRAM)}</strong> – die schönsten Kugeln teilen wir in unserer Story! ❤️</p>
+      ${Date.now() < zeit('enthuellung') ? `<p class="wn-spoiler">🤫 <strong>Bitte keine Spoiler!</strong> Damit die Weihnachtsbotschaften bis Heiligabend eine Überraschung bleiben, bitten wir euch, eure Kugel vorerst nur <strong>ohne Botschaft</strong> zu posten. Das Bild zum Teilen ist deshalb automatisch ohne deinen Text. Danke, dass ihr die Spannung mit uns haltet! 🤍</p>
+      <label class="wn-check wn-check-klein"><input type="checkbox" id="wn-mit-botschaft"> Meine Botschaft trotzdem mit aufs Bild</label>` : ''}
       <div class="wn-knoepfe">
         <button type="button" class="btn wn-insta" data-bild="story">📲 In der Instagram-Story teilen</button>
         <button type="button" class="btn btn-ghost" data-bild="beitrag">⬇ Als Bild speichern</button>
@@ -412,10 +414,16 @@ function bildMalen(art) {
   ctx.beginPath(); ctx.moveTo(W / 2, story ? 420 : 300); ctx.lineTo(W / 2, ky - kr - kr * .3); ctx.stroke();
   kugelZeichnen(ctx, W / 2, ky, kr, design);
   ctx.font = `italic ${story ? 44 : 38}px ${SERIF}`; ctx.fillStyle = '#fff';
-  const z = zeilen(ctx, `„${meine?.botschaft || botschaft}“`, W - 220).slice(0, 5);
   const ty = ky + kr + (story ? 150 : 110);
+  if (!botschaftAufsBild()) {        // vor Heiligabend: Botschaft bleibt eine Überraschung
+    ctx.font = `italic ${story ? 42 : 36}px ${SERIF}`;
+    ctx.fillText('🤫 Meine Weihnachtsbotschaft bleibt', W / 2, ty);
+    ctx.fillText('bis Heiligabend geheim …', W / 2, ty + (story ? 58 : 50));
+  } else {
+  const z = zeilen(ctx, `„${meine?.botschaft || botschaft}“`, W - 220).slice(0, 5);
   z.forEach((l, i) => ctx.fillText(l, W / 2, ty + i * (story ? 60 : 52)));
   if (meine?.name_zeigen) { ctx.font = `400 30px ${SANS}`; ctx.globalAlpha = .75; ctx.fillText(`– ${meine.name || profile?.username || ''}`, W / 2, ty + z.length * (story ? 60 : 52) + 20); ctx.globalAlpha = 1; }
+  }
   ctx.font = `500 28px ${SANS}`; ctx.globalAlpha = .8;
   ctx.fillText(`Am 24. Dezember erstrahlt unser gemeinsamer Baum 🎄`, W / 2, H - (story ? 230 : 150));
   ctx.font = `600 30px ${SANS}`; ctx.globalAlpha = .9;
@@ -425,6 +433,9 @@ function bildMalen(art) {
   ctx.globalAlpha = 1;
   return c;
 }
+// Vor der Enthüllung zeigt das Teilen-Bild die Botschaft nur, wenn man es ausdrücklich möchte (Spoiler-Schutz)
+const vorEnthuellung = () => Date.now() < zeit('enthuellung');
+const botschaftAufsBild = () => !vorEnthuellung() || !!document.getElementById('wn-mit-botschaft')?.checked;
 const TEILEN_TEXT = () => `Meine Kugel für den Fanwelt-Weihnachtsbaum 🎄✨ Am 24. Dezember gehen die Lichter an! ${FANWELT_INSTAGRAM} #Fanwelt #FanweltWeihnacht #HeleneFischer – helene-fanwelt.de`;
 async function textKopieren(knopf) {
   try { await navigator.clipboard.writeText(TEILEN_TEXT()); knopf.textContent = '✓ Kopiert – jetzt in Instagram einfügen'; }

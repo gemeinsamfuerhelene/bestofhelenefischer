@@ -2110,3 +2110,5 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .wn-teilen-schritte { margin: .9rem 0 .4rem; padding-left: 1.2rem; line-height: 1.6; }
 .wn-teilen-neu { border-radius: 16px; padding: 1.2rem !important; background: rgba(255,255,255,.06); box-shadow: 0 0 0 2px rgba(255,215,140,.6); animation: wnTeilenNeu 2s ease 1s 2; }
 @keyframes wnTeilenNeu { 50% { box-shadow: 0 0 0 2px rgba(255,215,140,.6), 0 0 34px rgba(255,200,120,.55); } }
+.wn-spoiler { margin: .8rem 0 .3rem; padding: .75rem .95rem; border-radius: 12px; background: rgba(255,215,140,.1); border: 1px solid rgba(255,215,140,.4); font-size: .9rem; line-height: 1.55; }
+.wn-check-klein { font-size: .85rem; opacity: .85; margin-bottom: .8rem; }
