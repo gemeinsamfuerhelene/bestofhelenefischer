@@ -563,6 +563,9 @@ async function baumZeigen(ziel, { vorschau = false } = {}) {
   try {
     const m = await import('../weihnachtsbaum3d.js');
     await m.baumStarten(ziel, data || [], { jahr: status.jahr, botschaft: GEMEINSAME_BOTSCHAFT, enthuellung: !vorschau && phase() === 'baum', vorschau });
+    // Sammelkarte „Als die Lichter angingen“ (Server prüft das Zeitfenster 24.12. 18 Uhr bis 26.12.)
+    if (!vorschau && phase() === 'baum') supabase.rpc('weihnachtsbaum_karte', { p_jahr: status.jahr })
+      .then(({ data: neu }) => { if (neu) window.dispatchEvent(new Event('fanwelt:aktion')); }, () => {});
   } catch (e) {
     console.error(e);
     ziel.innerHTML = msgHtml('Der 3D-Baum konnte auf diesem Gerät nicht geladen werden. Bitte versuche es in einem aktuellen Browser.', 'error');
