@@ -12,13 +12,13 @@ const TAG = 864e5;
 export async function zeigeVotingIntro(user, { ohneErgebnis = false } = {}) {
   if (document.querySelector('.intro')) return false;                 // Album-Countdown hat Vorrang
   const vorschau = new URLSearchParams(location.search).get('voting') === 'vorschau';
-  const { data } = await supabase.from('votings').select('id,titel,album,start_am,ende_am');
+  const { data } = await supabase.from('votings').select('*');
   if (!data?.length) return false;
   const jetzt = Date.now();
   const t = v => [new Date(v.start_am).getTime(), new Date(v.ende_am).getTime()];
   const v = data.find(x => t(x)[0] <= jetzt && jetzt < t(x)[1])
     || data.filter(x => t(x)[0] > jetzt && t(x)[0] - jetzt < 14 * TAG).sort((a, b) => t(a)[0] - t(b)[0])[0]
-    || (ohneErgebnis ? null : data.filter(x => t(x)[1] <= jetzt && jetzt - t(x)[1] < 3 * TAG).sort((a, b) => t(b)[1] - t(a)[1])[0]);
+    || (ohneErgebnis ? null : data.filter(x => x.ergebnis_frei && t(x)[1] <= jetzt && jetzt - t(x)[1] < 3 * TAG).sort((a, b) => t(b)[1] - t(a)[1])[0]);
   if (!v) return false;
   const [start, ende] = t(v);
   const phase = jetzt < start ? 'vor' : jetzt < ende ? 'laeuft' : 'vorbei';

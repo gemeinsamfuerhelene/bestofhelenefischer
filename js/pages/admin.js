@@ -921,7 +921,7 @@ async function votingZeigen(body) {
   body.innerHTML = `<form class="card form" id="vt-form">
       <h2 class="form-title">${e ? 'Voting bearbeiten' : 'Neues Voting'}</h2>
       <p class="meta">Die Songs kommen automatisch aus der Titelliste des Albums in der Diskografie. Gäste sehen das Voting, abstimmen können nur Mitglieder.
-        Einen Zwischenstand gibt es nicht – das Ergebnis erscheint nach dem Ende automatisch für alle.</p>
+        Einen Zwischenstand gibt es nicht. Nach dem Ende siehst nur du das Ergebnis – für die Fans gibst du es mit „🎉 Ergebnis veröffentlichen“ frei.</p>
       <label>Titel <input name="titel" maxlength="120" required value="${esc(e?.titel || 'Deine Top 3 aus „WIR“')}"></label>
       <label>Album (genau wie in der Diskografie) <input name="album" maxlength="200" required value="${esc(e?.album || 'WIR')}"></label>
       <div class="vt-admin-zeit">
@@ -971,12 +971,19 @@ async function votingZeigen(body) {
       </details>
       ${erg?.data?.length ? `<div class="table-wrap"><table class="vt-tabelle"><thead><tr><th>Platz</th><th>Song</th><th class="vt-zahl">Punkte</th><th class="vt-zahl">1. / 2. / 3.</th></tr></thead>
         <tbody>${erg.data.map(r => `<tr><td class="vt-rang">${r.platz}</td><td>${esc(r.song)}</td><td class="vt-zahl"><strong>${r.punkte}</strong></td><td class="vt-zahl meta">${r.erste} / ${r.zweite} / ${r.dritte}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${status === 'beendet' ? `<p class="vt-admin-frei ${v.ergebnis_frei ? 'ok' : ''}">${v.ergebnis_frei ? '✓ Das Ergebnis ist für alle sichtbar.' : '🔒 Das Ergebnis ist noch geheim – nur du siehst es.'}</p>` : ''}
       <div class="actions">
-        ${erg?.data?.length ? '<button class="btn btn-small" type="button" data-csv>Ergebnis als Tabelle (CSV) laden</button>' : ''}
+        ${status === 'beendet' ? `<button class="btn btn-small${v.ergebnis_frei ? ' btn-ghost' : ''}" type="button" data-frei>${v.ergebnis_frei ? 'Ergebnis wieder verbergen' : '🎉 Ergebnis veröffentlichen'}</button>` : ''}
+        ${erg?.data?.length ? '<button class="btn btn-small btn-ghost" type="button" data-csv>Ergebnis als Tabelle (CSV) laden</button>' : ''}
         <a class="btn btn-small btn-ghost" href="voting.html" target="_blank" rel="noopener">Seite ansehen</a>
         <button class="btn btn-small btn-ghost" type="button" data-bearbeiten>Bearbeiten</button>
         <button class="btn btn-small btn-ghost" type="button" data-loeschen>Löschen</button>
       </div><div class="msg" aria-live="polite"></div>`;
+    el.querySelector('[data-frei]')?.addEventListener('click', async () => {
+      if (!v.ergebnis_frei && !confirm('Ergebnis jetzt für alle Fans veröffentlichen? Danach steht die Top 20 auf der Voting-Seite.')) return;
+      const { error } = await supabase.from('votings').update({ ergebnis_frei: !v.ergebnis_frei }).eq('id', v.id);
+      error ? (el.querySelector('.msg').innerHTML = msgHtml(error.message, 'error')) : votingZeigen(body);
+    });
     el.querySelector('[data-bearbeiten]').onclick = () => { vtBearbeiten = v.id; votingZeigen(body); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     el.querySelector('[data-loeschen]').onclick = async () => {
       if (!confirm(`Voting „${v.titel}“ samt allen Stimmen endgültig löschen?`)) return;

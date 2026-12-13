@@ -189,10 +189,21 @@ async function ergebnisZeigen(v) {
     supabase.rpc('voting_ergebnis', { p_voting: v.id }),
     supabase.rpc('voting_teilnehmer', { p_voting: v.id }),
   ]);
+  if (!v.ergebnis_frei && !erg?.length) {           // Ergebnis noch nicht verkündet
+    inhalt.innerHTML = `${kopf(v, 'vorbei')}
+      <section class="card vt-trommel">
+        <p class="vt-trommel-icon" aria-hidden="true">🥁</p>
+        <h2>Das Voting ist beendet!</h2>
+        <p>${anzahl ? `<strong>${Number(anzahl).toLocaleString('de-DE')} Fans</strong> haben abgestimmt – danke an alle! 🤍` : 'Danke an alle, die abgestimmt haben! 🤍'}</p>
+        <p>Die Stimmen sind ausgezählt … das Ergebnis verkünden wir <strong>ganz bald</strong>. Bleibt gespannt – und schaut auf unserem Instagram vorbei!</p>
+      </section>`;
+    return;
+  }
   const top = (erg || []).filter(r => r.platz <= 20).slice(0, 20);
   const max = Math.max(1, ...top.map(r => r.punkte));
   const medaille = p => p <= 3 ? ` vt-top${p}` : '';
   inhalt.innerHTML = `${kopf(v, 'vorbei')}
+    ${!v.ergebnis_frei ? msgHtml('🔒 Nur für dich als Admin sichtbar – die Fans sehen das Ergebnis erst, wenn du es im Adminbereich unter „Votings“ veröffentlichst.', 'info') : ''}
     <p class="vt-fazit">Das Voting ist beendet${anzahl ? ` – <strong>${Number(anzahl).toLocaleString('de-DE')} Fans</strong> haben abgestimmt` : ''}. Danke an alle! 🤍</p>
     ${top.length && top.some(r => r.punkte > 0) ? `
     <ol class="vt-podest">${top.slice(0, 3).map(r => `<li class="vt-podest-platz${medaille(r.platz)}">

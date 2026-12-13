@@ -2176,3 +2176,12 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .intro.wi-intro .wi-hinweis { font-size: .88rem; }
 .intro.wi-intro .wi-live { font-size: .92rem; }
 @media (max-width: 760px) { .intro.wi-intro .wi-live { font-size: .8rem; } }
+/* Voting: Ergebnis noch geheim */
+.vt-trommel { text-align: center; padding: 2.2rem 1.4rem; max-width: 640px; margin: 1.2rem auto; }
+.vt-trommel-icon { font-size: 3.2rem; margin: 0; animation: vtTrommel 1.6s ease-in-out infinite; }
+@keyframes vtTrommel { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) scale(1.06); } }
+.vt-trommel h2 { margin: .4rem 0 .6rem; }
+.vt-admin-frei { margin: .6rem 0; padding: .55rem .8rem; border-radius: 10px; background: rgba(255,200,120,.12); font-weight: 600; }
+.vt-admin-frei.ok { background: rgba(78,211,154,.14); }
+@media (prefers-reduced-motion: reduce) { .vt-trommel-icon { animation: none; } }
+.card.vt-trommel .vt-trommel-icon { font-size: 3.2rem; line-height: 1.2; }

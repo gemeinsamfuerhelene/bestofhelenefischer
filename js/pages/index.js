@@ -83,7 +83,7 @@ async function gastVorschau() {
 
 // ---------- Fan-Voting: Hinweis-Band auf der Startseite (für alle) ----------
 async function votingBanner() {
-  const { data } = await supabase.from('votings').select('id,titel,start_am,ende_am');
+  const { data } = await supabase.from('votings').select('*');
   if (!data?.length) return;
   const jetzt = Date.now(), tag = 864e5;
   const t = v => [new Date(v.start_am).getTime(), new Date(v.ende_am).getTime()];
@@ -99,7 +99,8 @@ async function votingBanner() {
     ? ['Fan-Voting · Demnächst', `Startet am ${datum(s)} – wähle deine Top 3!`, 'Mehr erfahren']
     : jetzt < e
       ? ['Fan-Voting läuft', `Wähle deine Top 3 – ${rest(e - jetzt)}!`, user ? 'Jetzt abstimmen' : 'Zum Voting']
-      : ['Fan-Voting · Ergebnis', 'Die Top 20 der Fans steht fest!', 'Ergebnis ansehen'];
+      : v.ergebnis_frei ? ['Fan-Voting · Ergebnis', 'Die Top 20 der Fans steht fest!', 'Ergebnis ansehen']
+        : ['Fan-Voting · Beendet', 'Die Stimmen sind ausgezählt – das Ergebnis verkünden wir ganz bald! 🥁', 'Mehr erfahren'];
   const a = document.createElement('a');
   a.className = 'vt-banner';
   a.href = 'voting.html';
