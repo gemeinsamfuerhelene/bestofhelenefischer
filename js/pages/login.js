@@ -5,6 +5,7 @@ import { supabase, initLayout, getUser, msgHtml, deFehler, trustHtml } from '../
 await initLayout();
 // Unter den Formularen: wofür lohnt sich die Anmeldung?
 document.getElementById('auth')?.insertAdjacentHTML('afterend', gastVorteileHtml({ knopf: false, titel: 'Was du als Mitglied bekommst' }));
+import('../gruendung.js').then(m => m.gruendungZeigen(document.getElementById('auth'))).catch(() => {});
 document.getElementById('trust').innerHTML = trustHtml();
 
 // Nur interne Seiten als Weiterleitungsziel erlauben

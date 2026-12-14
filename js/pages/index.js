@@ -13,6 +13,7 @@ if (configured) { vorseiten(); votingBanner(); }
 if (!user) {
   const alt = [...document.querySelectorAll('#gast h2')].find(h => h.textContent.includes('Das erwartet dich als Mitglied'));
   if (alt) { alt.insertAdjacentHTML('beforebegin', gastVorteileHtml({ knopf: false })); alt.textContent = 'Außerdem in der Fanwelt'; }
+  import('../gruendung.js').then(m => m.gruendungZeigen(document.querySelector('#gast .gv'))).catch(() => {});
 }
 
 // Vorschaltseiten: laufendes Voting zuerst, dann die Fanwelt-Weihnacht, sonst das Voting-Ergebnis
