@@ -91,6 +91,11 @@ root.innerHTML = `
       <p class="eyebrow">Fan-Voting</p>
       ${votingHtml()}
     </section>
+    <section class="card mb-karte mb-einladen">
+      <p class="eyebrow">💌 Freunde einladen</p>
+      <p>Hol deine Freunde ins WIR – für jeden Fan, der wirklich dabei ist, gibt's Karten aus der Reihe „Gemeinsam WIR“ mit bis zu 1.000 Punkten.</p>
+      <a class="btn" href="einladen.html">Zum Einladungslink</a>
+    </section>
     <section class="card mb-karte">
       <p class="eyebrow">Mein Profil</p>
       <p>Name, Instagram und was andere Mitglieder im Fan-Chat von dir sehen – das stellst du in deinem Profil ein.</p>
@@ -107,3 +112,13 @@ root.querySelectorAll('.mb-haken input').forEach(box => box.addEventListener('ch
   if (error) { box.checked = !box.checked; status.textContent = 'Das hat leider nicht geklappt – bitte versuch es noch einmal.'; return; }
   status.textContent = box.checked ? `„${box.dataset.album}“ ist jetzt in deinem Profil sichtbar ✓` : `„${box.dataset.album}“ ist jetzt nur für dich sichtbar ✓`;
 }));
+
+// Selbst eingeladen und noch nicht bestätigt? Dann oben zeigen, was noch fehlt (update-87)
+supabase.rpc('meine_einladungen').then(({ data }) => {
+  const ich = data?.ich;
+  if (!ich || ich.status !== 'wartet' || !ich.fortschritt) return;
+  const f = ich.fortschritt;
+  const fehlt = [!f.email && 'E-Mail bestätigen', f.tage < 3 && `noch ${3 - f.tage} ${3 - f.tage === 1 ? 'Tag' : 'Tage'} dabei sein`,
+    f.besuchstage < 3 && `noch ${3 - f.besuchstage}× vorbeischauen`, f.erledigt < 3 && `noch ${3 - f.erledigt} ${3 - f.erledigt === 1 ? 'Aktivität' : 'Aktivitäten'} (z. B. Fanpass, Top-Liste, News lesen)`].filter(Boolean);
+  root.insertAdjacentHTML('afterbegin', `<div class="ei-banner">💌 <span><strong>${esc(ich.von || 'Ein Fan')}</strong> hat dich eingeladen! Wenn du richtig angekommen bist, bekommt ihr beide eine Sammelkarte. Fehlt noch: ${esc(fehlt.join(' · '))}. <a href="einladen.html">Details</a></span></div>`);
+}, () => {});

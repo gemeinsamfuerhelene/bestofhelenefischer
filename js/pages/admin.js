@@ -14,6 +14,7 @@ const kurz = (t, n = 120) => esc(t && t.length > n ? t.slice(0, n) + '…' : t);
 const TABLES = {
   statistik: { label: 'Statistik', custom: true, zeigen: body => statistikZeigen(body) },
   meldungen: { label: 'Chat-Meldungen', custom: true, zeigen: body => meldungenZeigen(body) },
+  freunde: { label: '💌 Freunde-Einladungen', custom: true, zeigen: body => freundeZeigen(body) },
   sammelkarten: {
     label: 'Sammelkarten', order: 'reihenfolge', desc: false,
     keinLoeschen: 'Sammelkarten werden nie gelöscht – die Fans behalten ihre Karten und ihren Sternenstaub. Zum Ausblenden „Aktiv“ abwählen.',
@@ -707,6 +708,34 @@ async function statistikZeigen(body) {
 //  CHAT-MELDUNGEN – von Fans gemeldete Chat-Nachrichten prüfen
 // =====================================================================
 var meldungFilter = 'offen';
+// 💌 Einladungen (update-87): Prüffälle freigeben oder ablehnen
+async function freundeZeigen(body) {
+  body.innerHTML = '<p class="meta">Lade …</p>';
+  const { data, error } = await supabase.rpc('einladungen_admin');
+  if (error) { body.innerHTML = msgHtml(/einladungen_admin|schema cache|does not exist/i.test(error.message || '') ? 'Bitte zuerst update-87-freunde-einladen.sql in Supabase ausführen.' : error.message, 'warn'); return; }
+  const liste = data || [];
+  const STATUS = { wartet: '⏳ wird aktiv', pruefung: '🔍 Prüfung', bestaetigt: '✅ zählt', abgelehnt: '✗ abgelehnt' };
+  const anzahl = st => liste.filter(e => e.status === st).length;
+  const datum = d => d ? new Date(d).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+  const nr = n => n ? ` <span class="meta">#${String(n).padStart(4, '0')}</span>` : '';
+  body.innerHTML = `
+    <p class="meta">${liste.length} Einladungen · ${anzahl('bestaetigt')} zählen · ${anzahl('wartet')} werden aktiv · <strong>${anzahl('pruefung')} warten auf deine Prüfung</strong> · ${anzahl('abgelehnt')} abgelehnt</p>
+    ${msgHtml('Prüfung heißt: gleiche Internetverbindung wie das einladende Mitglied oder ein anderer Eingeladener. Familie/WG im selben WLAN → freigeben. Sieht es nach Zweitkonten aus (ähnliche Namen, gleiche Zeit, kaum Aktivität) → ablehnen.', 'info')}
+    ${liste.length ? `<div class="table-wrap"><table class="admin-tabelle"><thead><tr><th>Status</th><th>Eingeladen von</th><th>Neues Mitglied</th><th>Seit</th><th>Hinweis</th><th></th></tr></thead><tbody>
+    ${liste.map(e => `<tr${e.status === 'pruefung' ? ' class="ei-admin-pruefen"' : ''}>
+      <td>${STATUS[e.status] || esc(e.status)}${e.status === 'wartet' && e.erledigt != null ? ` <span class="meta">(${e.erledigt}/3)</span>` : ''}</td>
+      <td>${esc(e.von || '–')}${nr(e.von_nr)}</td><td>${esc(e.neu || '–')}${nr(e.neu_nr)}</td>
+      <td>${datum(e.seit)}</td><td class="meta">${esc(e.grund || '')}</td>
+      <td>${e.status === 'pruefung' || e.status === 'abgelehnt' ? `<button class="btn btn-small" data-ei="${e.id}" data-ok="1">Freigeben</button>` : ''}
+          ${e.status === 'pruefung' || e.status === 'bestaetigt' ? `<button class="btn btn-ghost btn-small" data-ei="${e.id}" data-ok="0">Ablehnen</button>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="meta">Noch keine Einladungen.</p>'}`;
+  body.querySelectorAll('[data-ei]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await supabase.rpc('einladung_entscheiden', { p_id: Number(b.dataset.ei), p_ok: b.dataset.ok === '1' });
+    error ? (alert(error.message), b.disabled = false) : freundeZeigen(body);
+  });
+}
+
 async function meldungenZeigen(body) {
   body.innerHTML = '<p class="meta">Lade Meldungen …</p>';
   let q = supabase.from('chat_meldungen').select('*').order('created_at', { ascending: false }).limit(300);

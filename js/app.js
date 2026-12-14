@@ -320,6 +320,8 @@ const MENUE = [
  */
 export async function initLayout({ requireLogin = false } = {}) {
   const page = location.pathname.split('/').pop() || 'index.html';
+  // Einladungslink (…?einladung=CODE) merken – auch wenn der Gast erst später auf „Registrieren“ klickt
+  try { const ein = new URLSearchParams(location.search).get('einladung'); if (ein) localStorage.setItem('fanwelt-einladung', ein.slice(0, 12)); } catch {}
   const [user, profile] = await Promise.all([getUser(), getProfile()]);
 
   if (requireLogin && !user) {
@@ -330,7 +332,7 @@ export async function initLayout({ requireLogin = false } = {}) {
   // Unterseiten, die im Menü unter einem gemeinsamen Punkt stehen
   const MENUE_ALIAS = { 'auszeichnungen.html': 'charts.html', 'musikpreise.html': 'charts.html', 'erfolge.html': 'charts.html', 'mitglied.html': 'mitglieder.html',
     'sammelalbum.html': 'mein-bereich.html', 'fanpass.html': 'mein-bereich.html', 'ranking.html': 'mein-bereich.html',
-    'hall-of-fame.html': 'mein-bereich.html', 'urkunde.html': 'mein-bereich.html' };
+    'hall-of-fame.html': 'mein-bereich.html', 'urkunde.html': 'mein-bereich.html', 'einladen.html': 'mein-bereich.html' };
   const menueSeite = MENUE_ALIAS[page] || page;
   const aktuell = h => h === menueSeite ? ' aria-current="page"' : '';
   const header = document.createElement('header');
@@ -346,6 +348,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     const gruppen = [...MENUE.map(([n, l]) => n === 'Fans' ? [n, [...weihnacht, ...l, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]] : [n, l]), ['Mein Bereich', [
       ['mein-bereich.html', 'Meine Fanwelt', (SAMMELALBUM_FUER_ALLE || profile?.is_admin ? 'Sammelalbum, ' : '') + 'Fanpass & Top-Listen'],
       ['profil.html', profile?.username || 'Mein Profil', 'Profil, Steckbrief & Einstellungen'],
+      ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
       ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
       ['#abmelden', 'Abmelden', 'Bis bald!'],
     ]]];
@@ -377,6 +380,7 @@ export async function initLayout({ requireLogin = false } = {}) {
       ['fanpass.html', '🎫', 'Fanpass'],
       ['ranking.html', '🎵', 'Top-Listen'],
       ['profil.html#steckbrief', '📇', 'Steckbrief'],
+      ['einladen.html', '💌', 'Freunde einladen'],
     ];
     const hauptbereich = document.querySelector('main');
     if (hauptbereich && MEIN_REITER.some(([h]) => h === page)) {

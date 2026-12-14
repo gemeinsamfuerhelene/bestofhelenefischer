@@ -2479,3 +2479,37 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .vt-gast-top10 .vt-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .vt-gast-h2 { margin: 1.5rem 0 .8rem; }
 .vt-gast-wrap.vt-gast-top10 .vt-liste { grid-template-columns: 1fr; }
+/* =========================================================
+   💌 Freunde einladen (update-87)
+   ========================================================= */
+.ei-kopf { margin: 1rem 0 1.5rem; }
+.ei-kopf .ei-lead { max-width: 720px; font-size: 1.08rem; }
+.ei-link .ei-feld { display: flex; gap: .6rem; flex-wrap: wrap; margin: .6rem 0 1rem; }
+.ei-link .ei-feld input { flex: 1 1 260px; min-width: 0; font: inherit; padding: .75rem 1rem; border-radius: 12px; border: 1px solid rgba(243,220,140,.5); background: rgba(0,0,0,.25); color: inherit; }
+.ei-link .actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.ei-stand { display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; align-items: center; margin: 1.6rem 0; padding: 1.2rem 1.4rem; border-radius: 18px; border: 1px solid rgba(243,220,140,.35); background: linear-gradient(135deg, rgba(181,101,42,.25), rgba(0,0,0,.15)); }
+.ei-zahl { display: flex; align-items: baseline; gap: .6rem; }
+.ei-zahl strong { font-family: Cardo, Georgia, serif; font-size: 3.2rem; line-height: 1; color: #f3dc8c; }
+.ei-ziel { flex: 1 1 280px; } .ei-ziel p { margin: 0; }
+.ei-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1.2rem; margin: 1rem 0 2rem; }
+.ei-karte { margin: 0; text-align: center; }
+.ei-karte figcaption { margin-top: .5rem; font-size: .88rem; opacity: .85; }
+.ei-regeln ol { padding-left: 1.3rem; display: grid; gap: .5rem; }
+.ei-fair { margin-top: 1rem; padding: .8rem 1rem; border-radius: 12px; background: rgba(0,0,0,.2); font-size: .94rem; }
+.ei-liste { list-style: none; padding: 0; margin: .8rem 0 2rem; display: grid; gap: .5rem; }
+.ei-liste li { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; padding: .75rem 1rem; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.ei-liste .ei-name { font-weight: 700; flex: 1 1 160px; }
+.ei-liste .ei-fehlt { flex-basis: 100%; }
+.ei-status { font-size: .9rem; font-weight: 700; padding: .2rem .7rem; border-radius: 999px; background: rgba(255,255,255,.1); }
+.ei-status.ei-ok { background: rgba(74,222,128,.18); color: #b8f5cb; }
+.ei-status.ei-pruefung { background: rgba(244,162,97,.2); color: #ffd7b3; }
+.ei-status.ei-nein { background: rgba(255,107,107,.15); color: #ffc2c2; }
+.ei-check, .ei-aktiv { list-style: none; padding: 0; margin: .6rem 0; display: grid; gap: .35rem; }
+.ei-aktiv { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); font-size: .92rem; opacity: .9; }
+.ei-check li.ok, .ei-aktiv li.ok { color: #b8f5cb; }
+.ei-ich { border-color: rgba(243,220,140,.6); }
+.ei-banner { display: flex; gap: .7rem; align-items: flex-start; margin: .8rem 0 1rem; padding: .85rem 1rem; border-radius: 14px; border: 1px solid rgba(243,220,140,.6); background: linear-gradient(135deg, rgba(181,101,42,.3), rgba(0,0,0,.15)); line-height: 1.5; }
+.ei-banner a { color: #f3dc8c; }
+.ei-admin-pruefen td { background: rgba(244,162,97,.12); }
+.card.ei-ich, .card.ei-link, .card.ei-regeln { padding: 1.4rem clamp(1rem, 3vw, 1.8rem); margin-bottom: 1.2rem; }
+.card.ei-ich h2, .card.ei-link h2, .card.ei-regeln h2 { margin-top: 0; }

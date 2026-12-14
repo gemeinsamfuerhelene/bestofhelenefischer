@@ -16,6 +16,7 @@ async function pruefen() {
   try {
     const datei = location.pathname.split('/').pop() || 'index.html';
     const seite = datei === 'index.html' ? 'start' : datei.replace(/\.html$/, '');
+    await supabase.rpc('einladung_tick').then(() => {}, () => {});   // update-87: Einladungen prüfen (vor den Karten)
     let { data, error } = await supabase.rpc('sammelalbum_pruefen', { p_seite: seite });
     if (error) ({ data, error } = await supabase.rpc('sammelalbum_pruefen'));   // ältere Datenbank ohne update-60
     if (error || !data) return;

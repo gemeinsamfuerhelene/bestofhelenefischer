@@ -1,6 +1,6 @@
 import { captcha } from '../captcha.js';
 import { gastVorteileHtml } from '../gast-vorteile.js';
-import { supabase, initLayout, getUser, msgHtml, deFehler, trustHtml } from '../app.js';
+import { supabase, initLayout, getUser, msgHtml, deFehler, trustHtml, esc } from '../app.js';
 
 await initLayout();
 // Unter den Formularen: wofür lohnt sich die Anmeldung?
@@ -68,6 +68,20 @@ if (await getUser()) {
     pwText.textContent = v ? `Passwortstärke: ${t}` : 'Tipp: Ein langer Satz aus mehreren Wörtern ist sicher und leicht zu merken.';
   });
 
+  // ---------- Einladung: Code aus dem Link (oder gemerkt) ins Formular und Hinweis zeigen ----------
+  const codeFeld = reg.elements['einladung'];
+  const einladung = () => (codeFeld?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  let gemerkt = '';
+  try { gemerkt = new URLSearchParams(location.search).get('einladung') || localStorage.getItem('fanwelt-einladung') || ''; } catch {}
+  gemerkt = gemerkt.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  if (codeFeld && gemerkt) {
+    codeFeld.value = gemerkt;
+    supabase.rpc('einladung_von', { p_code: gemerkt }).then(({ data }) => {
+      if (!data) return;
+      reg.querySelector('h2')?.insertAdjacentHTML('afterend', `<div class="ei-banner">💌 <span><strong>${esc(data)}</strong> hat dich in die Fanwelt eingeladen! Registriere dich jetzt – sobald du angekommen bist, bekommt ihr beide eine Sammelkarte.</span></div>`);
+    }, () => {});
+  }
+
   // ---------- Registrieren ----------
   reg.addEventListener('submit', async e => {
     e.preventDefault();
@@ -88,7 +102,7 @@ if (await getUser()) {
     msg.innerHTML = '<p class="meta">Konto wird erstellt …</p>';
     const { data, error } = await supabase.auth.signUp({
       email, password: f['passwort'].value,
-      options: { data: { username, land, mitgliederinfo: !!f['mitgliederinfo'].checked }, emailRedirectTo: pageUrl('index.html'), captchaToken: capReg.token() },
+      options: { data: { username, land, mitgliederinfo: !!f['mitgliederinfo'].checked, ...(einladung() ? { einladung: einladung() } : {}) }, emailRedirectTo: pageUrl('index.html'), captchaToken: capReg.token() },
     });
     capReg.reset();
     btn.disabled = false;
