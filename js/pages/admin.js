@@ -622,9 +622,10 @@ async function statistikZeigen(body) {
   let q = supabase.from('statistik').select('tag,art,name,angemeldet,anzahl');
   if (von) q = q.gte('tag', von);
   const neuSeit = (t, sp = 'created_at') => { let x = supabase.from(t).select(sp); if (von) x = x.gte(sp, von); return x; };
-  const [st, profile, berichte, gb, werbung] = await Promise.all([
+  const [st, profile, berichte, gb, werbung, einl] = await Promise.all([
     q.limit(20000), supabase.rpc('admin_profil_statistik').then(r => r.error ? supabase.from('profiles').select('created_at,land') : r), neuSeit('konzert_berichte'),
     neuSeit('gaestebuch'), supabase.from('werbung').select('titel,klicks,aktiv'),
+    supabase.rpc('einladungen_admin').then(r => r.data || [], () => []),
   ]);
   if (st.error) {
     body.innerHTML = msgHtml('Die Statistik ist noch nicht eingerichtet. Bitte führe im Supabase SQL-Editor „update-6-statistik.sql“ aus.', 'warn');
@@ -646,6 +647,11 @@ async function statistikZeigen(body) {
   const proTag = art => tage.map(t => rows.filter(r => r.art === art && r.tag === t).reduce((a, r) => a + r.anzahl, 0));
 
   const aufrufe = summe('seite'), aufrufeMitglieder = summe('seite', r => r.angemeldet);
+  // 💌 Einladungen im Zeitraum (update-87)
+  const einlZeit = (einl || []).filter(e => !von || String(e.seit).slice(0, 10) >= von);
+  const einlZahl = st => einlZeit.filter(e => e.status === st).length;
+  const einlAnteil = neueMitglieder ? Math.round(einlZeit.length / neueMitglieder * 100) : 0;
+  const einlQuote = einlZeit.length ? Math.round(einlZahl('bestaetigt') / einlZeit.length * 100) : 0;
   const laender = Object.entries(alleProfile.reduce((m, p) => { const k = LAENDER[p.land] || 'Keine Angabe'; m[k] = (m[k] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
 
   body.innerHTML = `
@@ -662,6 +668,7 @@ async function statistikZeigen(body) {
       <div class="stat"><div class="zahl">${zahl(neueMitglieder)}</div><div class="label">${zeitraum ? 'neue Mitglieder' : 'Mitglieder'} <span class="meta">(gesamt ${zahl(alleProfile.length)})</span></div></div>
       <div class="stat"><div class="zahl">${zahl((berichte.data || []).length)}</div><div class="label">neue Fan-Erlebnisse</div></div>
       <div class="stat"><div class="zahl">${zahl((gb.data || []).length)}</div><div class="label">neue Gästebuch-Einträge</div></div>
+      <div class="stat"><div class="zahl">${zahl(einlZahl('bestaetigt'))}</div><div class="label">💌 aktive Fans durch Einladungen <span class="meta">(${zahl(einlZeit.length)} registriert · ${einlQuote} % aktiv geworden · ${einlAnteil} % aller neuen Mitglieder)</span></div></div>
     </div>
 
     <section class="stat-liste stat-chart">
@@ -681,6 +688,9 @@ async function statistikZeigen(body) {
       ${balkenListe('Klicks auf offizielle Links', gruppe('link'), 'Noch keine Klicks auf Spotify, Shop & Co.')}
       ${balkenListe('Wer schaut sich um?', aufrufe ? [['Angemeldete Mitglieder', aufrufeMitglieder], ['Gäste', aufrufe - aufrufeMitglieder]] : [], 'Noch keine Daten.')}
       ${balkenListe('Mitglieder nach Land', laender, 'Noch keine Mitglieder.')}
+      ${balkenListe('💌 Einladungen',
+        einlZeit.length ? [['✅ Aktiv geworden (zählen)', einlZahl('bestaetigt')], ['⏳ Warten noch auf Bestätigung', einlZahl('wartet')], ['🔍 Zur Prüfung bei dir', einlZahl('pruefung')], ['✗ Abgelehnt', einlZahl('abgelehnt')]] : [],
+        'Noch keine Mitglieder über Einladungen gewonnen.')}
       ${balkenListe('Werbebanner-Klicks <span class="meta">(gesamt)</span>', (werbung.data || []).filter(w => w.klicks > 0).sort((a, b) => b.klicks - a.klicks).map(w => [w.titel + (w.aktiv ? '' : ' (inaktiv)'), w.klicks]), 'Noch keine Klicks auf Werbebanner.')}
     </div>`;
 
