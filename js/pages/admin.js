@@ -16,6 +16,7 @@ const TABLES = {
   meldungen: { label: 'Chat-Meldungen', custom: true, zeigen: body => meldungenZeigen(body) },
   sammelkarten: {
     label: 'Sammelkarten', order: 'reihenfolge', desc: false,
+    keinLoeschen: 'Sammelkarten werden nie gelöscht – die Fans behalten ihre Karten und ihren Sternenstaub. Zum Ausblenden „Aktiv“ abwählen.',
     fields: [
       { n: 'titel', l: 'Titel', req: 1, hint: 'z. B. ein Songtitel' },
       { n: 'untertitel', l: 'Emotionaler Untertitel', hint: 'z. B. Dein erster Schritt in die Fanwelt' },
@@ -335,8 +336,9 @@ async function tabOeffnen(key) {
         <div class="actions">
           ${cfg.fields ? '<button class="btn btn-small btn-ghost" data-act="edit">Bearbeiten</button>' : ''}
           ${cfg.moderate ? `<button class="btn btn-small btn-ghost" data-act="toggle">${r[cfg.moderate] ? 'Ausblenden' : 'Freigeben'}</button>` : ''}
-          <button class="btn btn-small btn-danger" data-act="del">Löschen</button>
+          ${cfg.keinLoeschen ? '' : '<button class="btn btn-small btn-danger" data-act="del">Löschen</button>'}
         </div></div>`).join('')
+      + (cfg.keinLoeschen ? `<p class="meta">🔒 ${esc(cfg.keinLoeschen)}</p>` : '')
       : '<p class="meta">Noch keine Einträge.</p>';
   }
 
