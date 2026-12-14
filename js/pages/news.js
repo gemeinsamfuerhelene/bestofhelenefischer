@@ -53,7 +53,10 @@ if (configured && !user) {
       <a href="news.html">← Alle News</a>
       <p class="meta" style="margin-top:1rem">${fmtDate(n.created_at)}</p>
       <h1>${esc(n.titel)}</h1>
-      ${bild ? `<img class="card-img" src="${esc(bild)}" alt="" onerror="this.remove()">` : ''}
+      ${safeUrl(n.video_url)
+        ? `<video class="card-img news-video" src="${esc(safeUrl(n.video_url))}" ${bild ? `poster="${esc(bild)}"` : ''} controls playsinline preload="none"></video>`
+        : bild ? `<img class="card-img" src="${esc(bild)}" alt="" onerror="this.remove()">` : ''}
+      ${n.bild_quelle ? `<p class="news-quelle">${esc(n.bild_quelle)}</p>` : ''}
       ${nl2p(n.inhalt)}
       ${newsKnoepfe(n)}
     </article>`;
