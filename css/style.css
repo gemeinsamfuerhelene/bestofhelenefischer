@@ -2413,3 +2413,64 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .gr .gr-zahl { font-size: 1.05rem; }
 .gr .gr-zahl strong { color: #f3dc8c; }
 @media (max-width: 640px) { .gr { grid-template-columns: 1fr; text-align: center; } .gr-karte { width: 170px; margin: 0 auto; } .gr-balken { margin-left: auto; margin-right: auto; } }
+/* =========================================================
+   Ergebnis-Show (ESC-Stil)
+   ========================================================= */
+.vt-show-start { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: center; margin: 1.2rem 0; }
+.vt-show-start .btn { font-size: 1.05rem; padding: .85rem 1.6rem; }
+.vs { position: fixed; inset: 0; z-index: 10000; overflow: hidden; color: #fff; display: flex; flex-direction: column;
+  background: radial-gradient(ellipse 60% 55% at 50% 45%, #4a0a18 0%, #22030b 55%, #0b0105 100%); animation: gsRein .5s ease both; }
+.vs-weg { animation: gsRaus .4s ease forwards; }
+.vs-licht { position: absolute; top: -10%; width: 60vw; height: 130vh; opacity: .35; pointer-events: none; mix-blend-mode: screen;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 0 160deg, rgba(255,230,180,.55) 175deg, rgba(255,230,180,.0) 190deg, transparent 200deg); }
+.vs-licht-l { left: -15vw; animation: vsSchwenk 7s ease-in-out infinite alternate; transform-origin: 50% 0; }
+.vs-licht-r { right: -15vw; animation: vsSchwenk 8s ease-in-out infinite alternate-reverse; transform-origin: 50% 0; }
+@keyframes vsSchwenk { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+.vs-funken { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.vs-oben { position: relative; z-index: 4; display: flex; justify-content: flex-end; gap: .5rem; padding: 1rem; }
+.vs-oben button { width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff; font-size: 1.3rem; cursor: pointer; }
+.vs-buehne { position: relative; z-index: 2; flex: 1; display: grid; place-items: center; padding: 0 1.2rem; overflow-y: auto; text-align: center; }
+.vs-unten { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 1rem 1rem 1.6rem; }
+.vs-weiter { font: inherit; font-weight: 800; font-size: 1.1rem; letter-spacing: .04em; padding: .95rem 2rem; border-radius: 999px; border: 0; cursor: pointer;
+  background: linear-gradient(135deg, #f6e7bd, #d4af37); color: #5c0811; box-shadow: 0 10px 30px rgba(212,175,55,.35); }
+.vs-weiter:disabled { opacity: .45; cursor: default; }
+.vs-skip { background: none; border: 0; color: rgba(255,255,255,.65); font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+.vs-rein { animation: vsRein .7s cubic-bezier(.2,.9,.25,1.1) both; }
+@keyframes vsRein { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+.vs .vs-ey { margin: 0 0 .6rem; font-size: .82rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 800; color: #f3dc8c; }
+.vs h1 { margin: 0 0 1rem; font-family: Cardo, Georgia, serif; font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1.1; }
+.vs p { margin: 0 0 .7rem; font-size: 1.05rem; line-height: 1.55; }
+.vs .vs-gross { font-size: 1.35rem; }
+.vs-intro { max-width: 640px; }
+.vs-liste { list-style: none; margin: 0 auto; padding: 0; width: min(560px, 92vw); display: grid; gap: .45rem; text-align: left; }
+.vs-liste li { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: .8rem; align-items: center; padding: .55rem .9rem; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+  animation: vsZeile .5s ease both; animation-delay: calc(var(--i, 0) * .32s + .2s); }
+@keyframes vsZeile { from { opacity: 0; transform: translateX(-30px); } }
+.vs-nr { font-weight: 800; color: #f3dc8c; text-align: center; }
+.vs-song { font-weight: 600; position: relative; }
+.vs-pkt { opacity: .8; font-variant-numeric: tabular-nums; }
+.vs-ende li { animation: none; }
+.vs-ende .vs-song i { display: block; height: 4px; margin-top: .3rem; border-radius: 4px; width: var(--w); background: linear-gradient(90deg, #d4af37, #f3dc8c); opacity: .7; }
+.vs-ende .vs-top1 { background: linear-gradient(90deg, rgba(212,175,55,.35), rgba(212,175,55,.08)); border-color: rgba(243,220,140,.7); }
+.vs-ende .vs-top2 { background: rgba(200,200,215,.14); } .vs-ende .vs-top3 { background: rgba(205,127,50,.16); }
+.vs-karte { padding: 2rem clamp(1.2rem, 5vw, 3rem); border-radius: 26px; border: 1.5px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); min-width: min(520px, 90vw); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.vs .vs-platz { font-size: .95rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 800; color: #f3dc8c; }
+.vs-platz span { font-size: 1.6em; }
+.vs-karte h2 { margin: .4rem 0 .8rem; font-family: Cardo, Georgia, serif; font-weight: 400; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.1; }
+.vs .vs-punkte { font-size: 1.3rem; } .vs-punkte strong { font-size: 1.6em; color: #f3dc8c; }
+.vs .vs-detail { font-size: .92rem; opacity: .75; }
+.vs-bronze { border-color: rgba(205,127,50,.8); }
+.vs-gold { border: 2px solid #f3dc8c; background: radial-gradient(ellipse at 50% 0%, rgba(243,220,140,.28), rgba(255,255,255,.05) 70%); box-shadow: 0 0 80px rgba(243,220,140,.35), 0 30px 80px rgba(0,0,0,.5); }
+.vs .vs-karte .vs-krone { font-size: 3.4rem; line-height: 1; margin: 0; animation: vsKrone 1.2s ease both; }
+@keyframes vsKrone { from { transform: translateY(-40px) scale(.4); opacity: 0; } 60% { transform: translateY(6px) scale(1.15); } }
+.vs .vs-zweiter, .vs .vs-fakt { font-size: .98rem; margin-top: 1rem; }
+.vs .vs-fakt { padding: .7rem 1rem; border-radius: 12px; background: rgba(0,0,0,.25); }
+.vs-finalisten, .vs-duell { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin: 1rem 0 1.4rem; }
+.vs-finalisten span, .vs-duell span { padding: .8rem 1.3rem; border-radius: 14px; border: 1.5px solid rgba(243,220,140,.6); background: rgba(255,255,255,.06); font-weight: 700; font-size: 1.15rem; }
+.vs-duell { align-items: center; } .vs-duell em { font-style: italic; opacity: .7; }
+.vs-duell span { animation: vsPuls 1.6s ease-in-out infinite; } .vs-duell span:last-child { animation-delay: .8s; }
+@keyframes vsPuls { 50% { box-shadow: 0 0 30px rgba(243,220,140,.45); } }
+.vs .vs-spannung .vs-wirbel { font-size: 5rem; line-height: 1.1; margin: 0; animation: vsWirbel .12s linear infinite; }
+.vs .vs-spannung .vs-wirbel-gross { font-size: 7rem; }
+@keyframes vsWirbel { 50% { transform: rotate(-6deg) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .vs-licht, .vs-wirbel, .vs-duell span { animation: none; } .vs-liste li { animation: none; } }

@@ -204,6 +204,7 @@ async function ergebnisZeigen(v) {
   const medaille = p => p <= 3 ? ` vt-top${p}` : '';
   inhalt.innerHTML = `${kopf(v, 'vorbei')}
     ${!v.ergebnis_frei ? msgHtml('🔒 Nur für dich als Admin sichtbar – die Fans sehen das Ergebnis erst, wenn du es im Adminbereich unter „Votings“ veröffentlichst.', 'info') : ''}
+    ${top.length >= 3 ? `<div class="vt-show-start"><button type="button" class="btn" id="vt-show">🎬 Die Ergebnis-Show ansehen</button><span class="meta">Wie beim ESC-Finale – Ton an! 🥁</span></div>` : ''}
     <p class="vt-fazit">Das Voting ist beendet${anzahl ? ` – <strong>${Number(anzahl).toLocaleString('de-DE')} Fans</strong> haben abgestimmt` : ''}. Danke an alle! 🤍</p>
     ${top.length && top.some(r => r.punkte > 0) ? `
     <ol class="vt-podest">${top.slice(0, 3).map(r => `<li class="vt-podest-platz${medaille(r.platz)}">
@@ -219,6 +220,12 @@ async function ergebnisZeigen(v) {
     </table></div>
     <p class="meta">Wertung: Platz 1 = 3 Punkte, Platz 2 = 2 Punkte, Platz 3 = 1 Punkt. Bei Punktgleichheit entscheidet, wie oft ein Song auf Platz 1 (dann 2) gewählt wurde.</p>`
     : msgHtml('Für dieses Voting wurden keine Stimmen abgegeben.', 'info')}`;
+  // Ergebnis-Show: beim ersten Besuch nach der Veröffentlichung automatisch, sonst über den Knopf
+  const show = () => import('../voting-show.js').then(m => m.showStarten(erg || [], { titel: v.titel, anzahl }));
+  document.getElementById('vt-show')?.addEventListener('click', show);
+  const key = `fanwelt-show-${v.id}`;
+  let gesehen = false; try { gesehen = !!localStorage.getItem(key); } catch {}
+  if (v.ergebnis_frei && top.length >= 3 && !gesehen) { try { localStorage.setItem(key, '1'); } catch {} show(); }
 }
 
 // Gäste: Überschrift + Countdown sichtbar, die Abstimmung nur verschwommen.
