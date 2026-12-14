@@ -199,6 +199,7 @@ async function ergebnisZeigen(v) {
       </section>`;
     return;
   }
+  if (!user) return gastErgebnis(v, erg || [], anzahl);
   const top = (erg || []).filter(r => r.platz <= 20).slice(0, 20);
   const max = Math.max(1, ...top.map(r => r.punkte));
   const medaille = p => p <= 3 ? ` vt-top${p}` : '';
@@ -226,6 +227,29 @@ async function ergebnisZeigen(v) {
   const key = `fanwelt-show-${v.id}`;
   let gesehen = false; try { gesehen = !!localStorage.getItem(key); } catch {}
   if (v.ergebnis_frei && top.length >= 3 && !gesehen) { try { localStorage.setItem(key, '1'); } catch {} show(); }
+}
+
+// Gäste: nur die Plätze 20 bis 11 (mehr liefert der Server gar nicht) – die Top 10 verschwommen mit Schloss
+function gastErgebnis(v, erg, anzahl) {
+  const hinten = erg.filter(r => r.platz > 10 && r.platz <= 20).sort((a, b) => a.platz - b.platz);
+  const breiten = [58, 44, 66, 51, 72, 47, 62, 55, 69, 49];
+  inhalt.innerHTML = `${kopf(v, 'vorbei')}
+    <p class="vt-fazit">Das Voting ist beendet${anzahl ? ` – <strong>${Number(anzahl).toLocaleString('de-DE')} Fans</strong> haben abgestimmt` : ''}. Danke an alle! 🤍</p>
+    <div class="vt-gast-wrap vt-gast-top10">
+      <ol class="vt-liste vt-verschwommen" aria-hidden="true" inert>${breiten.map((b, i) => `<li><span class="vt-song"><span class="vt-song-nr">${i + 1}</span><span class="vt-song-name"><span class="vt-platzhalter" style="width:${b}%"></span></span></span></li>`).join('')}</ol>
+      <div class="vt-gast-schloss card">
+        <p class="eyebrow">🔒 Nur für Mitglieder</p>
+        <h2>Die Top 10 – und die große Ergebnis-Show</h2>
+        <p>Wer hat das Rennen gemacht? Die Plätze 1 bis 10 und unsere Ergebnis-Show im ESC-Stil – mit Trommelwirbel und Goldregen – gibt's exklusiv für Mitglieder der Fanwelt. Die Anmeldung ist kostenlos!</p>
+        <div class="actions"><a class="btn" href="login.html#registrieren">Kostenlos registrieren</a><a class="btn btn-ghost" href="login.html">Anmelden</a></div>
+      </div>
+    </div>
+    ${hinten.length ? `<h2 class="vt-gast-h2">Die Plätze 11 bis 20</h2>
+    <div class="table-wrap"><table class="vt-tabelle">
+      <caption class="sr-only">Plätze 11 bis 20</caption>
+      <thead><tr><th>Platz</th><th>Song</th><th class="vt-zahl">Punkte</th></tr></thead>
+      <tbody>${hinten.map(r => `<tr><td class="vt-rang">${r.platz}</td><td><span class="vt-tab-song">${esc(r.song)}</span></td><td class="vt-zahl"><strong>${r.punkte}</strong></td></tr>`).join('')}</tbody>
+    </table></div>` : ''}`;
 }
 
 // Gäste: Überschrift + Countdown sichtbar, die Abstimmung nur verschwommen.

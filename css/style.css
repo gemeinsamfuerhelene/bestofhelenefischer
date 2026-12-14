@@ -2474,3 +2474,8 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .vs .vs-spannung .vs-wirbel-gross { font-size: 7rem; }
 @keyframes vsWirbel { 50% { transform: rotate(-6deg) scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .vs-licht, .vs-wirbel, .vs-duell span { animation: none; } .vs-liste li { animation: none; } }
+/* Voting-Ergebnis für Gäste: Top 10 gesperrt */
+.vt-gast-top10 { margin: 1.2rem 0 2rem; min-height: 460px; }
+.vt-gast-top10 .vt-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.vt-gast-h2 { margin: 1.5rem 0 .8rem; }
+.vt-gast-wrap.vt-gast-top10 .vt-liste { grid-template-columns: 1fr; }

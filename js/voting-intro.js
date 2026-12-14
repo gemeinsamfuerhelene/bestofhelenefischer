@@ -30,7 +30,9 @@ export async function zeigeVotingIntro(user, { ohneErgebnis = false } = {}) {
   const text = {
     vor:    { oben: 'Fan-Voting · Bald geht’s los', titel: 'Deine Top 3', unten: `Ab ${datum(start)} wählst du deine drei Lieblingssongs aus „${v.album}“.`, knopf: 'Mehr erfahren' },
     laeuft: { oben: 'Fan-Voting läuft', titel: 'Deine Top 3', unten: `Welche Songs aus „${v.album}“ berühren dich am meisten? Abstimmen bis ${datum(ende)}.`, knopf: user ? 'Jetzt abstimmen' : 'Zum Voting' },
-    vorbei: { oben: 'Das Ergebnis ist da!', titel: 'Top 20 der Fans', unten: `So habt ihr abgestimmt: die Lieblingssongs der Fans aus „${v.album}“.`, knopf: 'Ergebnis ansehen' },
+    vorbei: user
+      ? { oben: 'Das Ergebnis ist da!', titel: 'Top 20 der Fans', unten: `So habt ihr abgestimmt: die Lieblingssongs der Fans aus „${v.album}“ – als große Ergebnis-Show!`, knopf: '🎬 Zur Ergebnis-Show' }
+      : { oben: 'Das Ergebnis ist da!', titel: 'Top 20 der Fans', unten: `Die Lieblingssongs der Fans aus „${v.album}“ stehen fest. Die Top 10 und die Ergebnis-Show gibt's exklusiv für Mitglieder – kostenlos registrieren!`, knopf: 'Ergebnis ansehen' },
   }[phase];
   const ziel = phase === 'vor' ? start : ende;
 
