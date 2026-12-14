@@ -2513,3 +2513,8 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .ei-admin-pruefen td { background: rgba(244,162,97,.12); }
 .card.ei-ich, .card.ei-link, .card.ei-regeln { padding: 1.4rem clamp(1rem, 3vw, 1.8rem); margin-bottom: 1.2rem; }
 .card.ei-ich h2, .card.ei-link h2, .card.ei-regeln h2 { margin-top: 0; }
+.ei-story { display: grid; grid-template-columns: 180px 1fr; gap: 1.4rem; align-items: center; margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid rgba(255,255,255,.12); }
+.ei-story canvas { width: 180px; height: auto; border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+.ei-story h3 { margin: 0 0 .4rem; }
+.ei-story .actions { display: flex; gap: .5rem; flex-wrap: wrap; margin: .8rem 0 .5rem; }
+@media (max-width: 560px) { .ei-story { grid-template-columns: 1fr; justify-items: center; text-align: center; } .ei-story canvas { width: 200px; } .ei-story .actions { justify-content: center; } }
