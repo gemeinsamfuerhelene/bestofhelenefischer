@@ -18,7 +18,7 @@ export async function zeigeVotingIntro(user, { ohneErgebnis = false } = {}) {
   const t = v => [new Date(v.start_am).getTime(), new Date(v.ende_am).getTime()];
   const v = data.find(x => t(x)[0] <= jetzt && jetzt < t(x)[1])
     || data.filter(x => t(x)[0] > jetzt && t(x)[0] - jetzt < 14 * TAG).sort((a, b) => t(a)[0] - t(b)[0])[0]
-    || (ohneErgebnis ? null : data.filter(x => x.ergebnis_frei && t(x)[1] <= jetzt && jetzt - t(x)[1] < 3 * TAG).sort((a, b) => t(b)[1] - t(a)[1])[0]);
+    || null;   // Ergebnis-Vorseite abgeschafft (Dez. 2026): das Ergebnis gibt's auf der Voting-Seite und in den News
   if (!v) return false;
   const [start, ende] = t(v);
   const phase = jetzt < start ? 'vor' : jetzt < ende ? 'laeuft' : 'vorbei';
