@@ -21,8 +21,8 @@ async function vorseiten() {
   // Heiligabend: erst das Geschenk 🎁
   try { const { geschenkPruefen } = await import('../weihnachtsgeschenk.js'); if (await geschenkPruefen(user, profile)) return; } catch (e) { console.error(e); }
   if (await zeigeVotingIntro(user, { ohneErgebnis: true })) return;
-  if (await zeigeWeihnachtsIntro(user).catch(() => false)) return;
-  zeigeVotingIntro(user);
+  await zeigeWeihnachtsIntro(user).catch(() => false);
+  // Keine „Das Ergebnis ist da“-Vorseite mehr – das Ergebnis gibt's auf der Voting-Seite und in den News
 }
 
 // Album-Buttons (Spotify, Apple Music, Shop) für alle
@@ -37,6 +37,10 @@ if (!user) {
 } else {
   // Mitglieder: Begrüßung, Album, Werbung und News
   document.getElementById('gast').remove();
+  // Begrüßungs-Knöpfe passend zur Jahreszeit
+  { const tag = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()), k = document.getElementById('mitglied-knoepfe');
+    if (k && tag >= '2026-12-12' && tag <= '2026-12-26')
+      k.innerHTML = `<a class="btn" href="weihnachten.html">🎄 ${tag >= '2026-12-24' ? 'Zum Weihnachtsbaum' : 'Meine Weihnachtskugel'}</a><a class="btn btn-ghost" href="sammelalbum.html">✦ Mein Sammelalbum</a>`; }
   document.getElementById('mitglieder').hidden = false;
   if (profile?.username) document.getElementById('begruessung').innerHTML = `Hallo <span class="glitzer">${esc(profile.username)}</span>`;
 

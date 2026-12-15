@@ -12,6 +12,9 @@ if (ziel && jetzt() < ENDE) start();
 
 async function start() {
   const user = await getUser().catch(() => null);
+  // Erst die Begrüßung, dann die Show: Kachel unter den Willkommens-Bereich verschieben
+  const hero = document.querySelector(user ? '#mitglieder > .hero' : '#gast > .hero');
+  if (hero) hero.after(ziel);
   const live = jetzt() >= START;
   const tag = d => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(d);
   const heute = tag(new Date(jetzt())) === tag(new Date(START));

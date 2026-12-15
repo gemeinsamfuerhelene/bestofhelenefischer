@@ -779,7 +779,7 @@ html[data-theme] .site-header.mitglied .nav-schnell a { font-size: .9rem; }
 .menue-panel::before { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(600px 300px at 85% 0%, rgba(227, 35, 44, .22), transparent 70%); }
 @keyframes menue-auf { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-.menue-raster { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; padding: 2rem 0 2.4rem; }
+.menue-raster { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 1.6rem; padding: 2rem 0 2.4rem; }
 .menue-gruppe summary { list-style: none; cursor: default; padding-bottom: .7rem; margin-bottom: .6rem; border-bottom: 1px solid rgba(255, 255, 255, .25);
   font-size: .75rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: #ffb3b0; }
 .menue-gruppe summary::-webkit-details-marker { display: none; }
@@ -799,7 +799,7 @@ html[data-theme] .menue-gruppe a { display: flex; flex-direction: column; gap: .
   .nav-schnell { display: none; }
   .nur-mobil { display: inline-grid !important; }
   .menue-knopf { height: 38px; padding: 0 .9rem 0 .8rem; }
-  .menue-raster { grid-template-columns: 1fr; gap: 0; padding: .6rem 0 1.4rem; }
+  .menue-raster { grid-template-columns: 1fr; grid-auto-flow: row; gap: 0; padding: .6rem 0 1.4rem; }
   .menue-gruppe { border-bottom: 1px solid rgba(255, 255, 255, .15); }
   .menue-gruppe summary { cursor: pointer; border: 0; margin: 0; padding: 1.05rem 0; display: flex; justify-content: space-between; align-items: center; font-size: .8rem; }
   .menue-gruppe summary::after { content: "+"; font-size: 1.3rem; font-weight: 300; letter-spacing: 0; line-height: 1; transition: transform .2s; }
@@ -2542,3 +2542,8 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .zs-modal video { display: block; width: 100%; border-radius: 14px; background: #000; }
 .zs-zu { position: absolute; right: -.4rem; top: -3rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.1); color: #fff; font-size: 1.5rem; cursor: pointer; }
 @media (max-width: 760px) { .zs { grid-template-columns: 1fr; } .zs-cd div { min-width: 0; flex: 1; } }
+/* Termine: Reiter auf dem Handy nebeneinander ohne Überlauf */
+@media (max-width: 480px) {
+  .termin-tabs { gap: .3rem; }
+  .termin-tab { padding: .7rem .7rem; font-size: .9rem; gap: .35rem; flex: 1 1 0; justify-content: center; min-width: 0; }
+}

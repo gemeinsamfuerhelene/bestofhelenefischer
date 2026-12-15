@@ -38,15 +38,15 @@ const offen = alben.filter(a => !fertigeAlben.has(a.titel));
 const albumLink = a => `ranking.html?album=${encodeURIComponent(a)}`;
 
 function votingHtml() {
-  if (vStatus === 'keins') return `<p class="meta">Gerade läuft kein Fan-Voting. Wir sagen dir Bescheid, sobald es wieder losgeht!</p>`;
+  if (vStatus === 'keins') return '';
   if (vStatus === 'bald') return `<p class="meta">${esc(v.titel)} startet am ${datum(v.start_am)}.</p><a class="btn btn-ghost" href="voting.html">Zum Fan-Voting</a>`;
   if (stimme) return `<p class="mb-ok">✓ Deine Stimme ist abgegeben</p>
     <ol class="mb-top3">${[stimme.platz1, stimme.platz2, stimme.platz3].map(s => `<li>${esc(s)}</li>`).join('')}</ol>
-    <p class="meta">${vStatus === 'laeuft' ? `Ergebnis nach dem ${datum(v.ende_am)}.` : 'Das Voting ist beendet.'}</p>
-    <a class="btn btn-ghost" href="voting.html">${vStatus === 'laeuft' ? 'Zum Fan-Voting' : 'Zum Ergebnis'}</a>`;
+    <p class="meta">${vStatus === 'laeuft' ? `Ergebnis nach dem ${datum(v.ende_am)}.` : '🏆 Das Ergebnis ist da – wo sind deine Songs gelandet?'}</p>
+    <a class="btn btn-ghost" href="voting.html">${vStatus === 'laeuft' ? 'Zum Fan-Voting' : '🎬 Zum Ergebnis'}</a>`;
   if (vStatus === 'laeuft') return `<p><strong>${esc(v.titel)}</strong> läuft noch bis ${datum(v.ende_am)} – du hast noch nicht abgestimmt.</p>
     <a class="btn" href="voting.html">Jetzt abstimmen</a>`;
-  return `<p class="meta">${esc(v.titel)} ist beendet.</p><a class="btn btn-ghost" href="voting.html">Zum Ergebnis</a>`;
+  return `<p><strong>🏆 Das Ergebnis ist da!</strong></p><p class="meta">${esc(v.titel)}: die Top 20 der Fans – mit großer Ergebnis-Show.</p><a class="btn" href="voting.html">🎬 Zum Ergebnis</a>`;
 }
 
 function listenHtml() {
@@ -87,10 +87,10 @@ root.innerHTML = `
       <p>Dein persönlicher Ausweis mit Namen${nummer ? ` und Mitgliedsnummer <strong>${nummer}</strong>` : ''} – zum Ausdrucken (9 × 13 cm) oder als Story-Bild.</p>
       <a class="btn" href="fanpass.html">Zum Fanpass</a>
     </section>
-    <section class="card mb-karte">
+    ${vStatus === 'keins' ? '' : `<section class="card mb-karte">
       <p class="eyebrow">Fan-Voting</p>
       ${votingHtml()}
-    </section>
+    </section>`}
     <section class="card mb-karte mb-einladen">
       <p class="eyebrow">💌 Freunde einladen</p>
       <p>Hol deine Freunde ins WIR – für jeden Fan, der wirklich dabei ist, gibt's Karten aus der Reihe „Gemeinsam WIR“ mit bis zu 1.000 Punkten.</p>

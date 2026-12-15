@@ -305,7 +305,7 @@ const MENUE = [
     ['erlebnisse.html', 'Fan-Erlebnisse', 'Konzertberichte & Fotos'],
     ['chat.html', 'Fan-Chat', 'Live mit anderen Fans schreiben'],
     ['gaestebuch.html', 'Gästebuch', 'Grüße an alle'],
-    ['voting.html', 'Fan-Voting', 'Deine Top 3 aus „WIR“'],
+    ['voting.html', 'Fan-Voting', 'Das Ergebnis: Top 20 aus „WIR“'],
   ]],
   ['Magazin', [
     ['news.html', 'News', 'Neuigkeiten rund um Helene'],
@@ -331,8 +331,8 @@ export async function initLayout({ requireLogin = false } = {}) {
 
   // Unterseiten, die im Menü unter einem gemeinsamen Punkt stehen
   const MENUE_ALIAS = { 'auszeichnungen.html': 'charts.html', 'musikpreise.html': 'charts.html', 'erfolge.html': 'charts.html', 'mitglied.html': 'mitglieder.html',
-    'sammelalbum.html': 'mein-bereich.html', 'fanpass.html': 'mein-bereich.html', 'ranking.html': 'mein-bereich.html',
-    'hall-of-fame.html': 'mein-bereich.html', 'urkunde.html': 'mein-bereich.html', 'einladen.html': 'mein-bereich.html' };
+    'fanpass.html': 'mein-bereich.html', 'ranking.html': 'mein-bereich.html',
+    'hall-of-fame.html': 'mein-bereich.html', 'urkunde.html': 'mein-bereich.html' };
   const menueSeite = MENUE_ALIAS[page] || page;
   const aktuell = h => h === menueSeite ? ' aria-current="page"' : '';
   const header = document.createElement('header');
@@ -345,13 +345,24 @@ export async function initLayout({ requireLogin = false } = {}) {
     const festzeit = heute < '2027-01-01' || heute.slice(5) >= '12-01';
     const weihnacht = heute >= '2026-12-12' || profile?.is_admin
       ? [['weihnachten.html', festzeit ? '🎄 Fanwelt-Weihnacht' : 'Weihnachtsarchiv', festzeit ? 'Gestalte deine Weihnachtskugel' : 'Unsere Weihnachtsbäume']] : [];
-    const gruppen = [...MENUE.map(([n, l]) => n === 'Fans' ? [n, [...weihnacht, ...l, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]] : [n, l]), ['Mein Bereich', [
-      ['mein-bereich.html', 'Meine Fanwelt', (SAMMELALBUM_FUER_ALLE || profile?.is_admin ? 'Sammelalbum, ' : '') + 'Fanpass & Top-Listen'],
-      ['profil.html', profile?.username || 'Mein Profil', 'Profil, Steckbrief & Einstellungen'],
-      ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
-      ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
-      ['#abmelden', 'Abmelden', 'Bis bald!'],
-    ]]];
+    // Mitglieder-Menü: „Mitmachen“ bündelt alles, wo man selbst aktiv wird
+    const fans = MENUE.find(([n]) => n === 'Fans')[1].filter(([h]) => h !== 'voting.html');
+    const gruppen = [
+      MENUE[0],
+      ['Fans', [...fans, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]],
+      ['Mitmachen', [
+        ...weihnacht,
+        ['voting.html', 'Fan-Voting', 'Das Ergebnis: Top 20 aus „WIR“'],
+        ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', 'Karten sammeln & Punkte holen']] : []),
+        ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
+      ]],
+      MENUE.find(([n]) => n === 'Magazin'),
+      ['Mein Bereich', [
+        ['mein-bereich.html', 'Meine Fanwelt', 'Fanpass, Top-Listen & Steckbrief'],
+        ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],
+        ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
+        ['#abmelden', 'Abmelden', 'Bis bald!'],
+      ]]];
     const hier = gruppen.findIndex(([, l]) => l.some(([h]) => h === menueSeite));
     header.innerHTML = `
       <div class="container header-inner">

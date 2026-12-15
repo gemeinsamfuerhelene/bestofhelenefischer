@@ -149,3 +149,8 @@ html[data-theme] .main-nav a { font-size: .85rem; }
   html[data-theme] .site-header .brand { letter-spacing: .14em; }
 }
 html[data-theme] .nav-auth { gap: .7rem; padding-left: .5rem; }
+
+/* Handy: lange Überschriften (z. B. „Mitgliederbereich“) nicht über den Rand laufen lassen */
+@media (max-width: 480px) {
+  html[data-theme] h1 { letter-spacing: .06em; overflow-wrap: anywhere; hyphens: auto; }
+}
