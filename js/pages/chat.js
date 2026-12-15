@@ -79,7 +79,7 @@ async function laden() {
   (meine || []).forEach(m => m.nachricht_id && gemeldet.add(String(m.nachricht_id)));
   const laden = () => supabase.from('chat_nachrichten').select(AUSWAHL).order('created_at', { ascending: false }).limit(100);
   let { data, error } = await laden();
-  if (error && /ist_autor/i.test(error.message || '')) { AUSWAHL = AUSWAHL.replace(',ist_autor', ''); ({ data, error } = await laden()); }   // update-90 fehlt noch
+  if (error && /ist_autor|permission denied/i.test(error.message || '') && AUSWAHL.includes(',ist_autor')) { AUSWAHL = AUSWAHL.replace(',ist_autor', ''); ({ data, error } = await laden()); }   // update-90 fehlt noch
   if (error && /news/i.test(error.message || '')) { AUSWAHL = AUSWAHL_ALT; ({ data, error } = await laden()); }
   if (error) { verlauf.innerHTML = msgHtml(deFehler(error), 'error'); return; }
   letzterTag = '';
