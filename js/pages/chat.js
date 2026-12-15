@@ -2,7 +2,14 @@ import { zeigeMitglied } from '../mitglied.js';
 import { supabase, initLayout, configured, esc, msgHtml, deFehler } from '../app.js';
 import { hinweiseAn, hinweiseSetzen, browserErlaubt } from '../chat-hinweis.js';
 
+// Wann war ich zuletzt im Chat? (muss vor initLayout gelesen werden – danach steht dort „jetzt“)
+let zuletztGelesen = null;
+try { zuletztGelesen = localStorage.getItem('fanwelt-chat-gelesen'); } catch {}
+
 const { user, profile } = await initLayout({ requireLogin: true });
+const ICH = (profile?.username || '').trim();
+const NAMEN = new Map();   // kleingeschrieben → Schreibweise; alle, die im Chat geschrieben haben oder online sind
+const nameMerken = n => { const t = String(n || '').trim(); if (t.length >= 2) NAMEN.set(t.toLowerCase(), t); };
 
 const verlauf = document.getElementById('verlauf');
 const form = document.getElementById('eingabe');
@@ -29,6 +36,27 @@ function tagesTrenner(iso) {
     : new Date(iso).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long' });
   return `<div class="chat-tag"><span>${label}</span></div>`;
 }
+// @Name → hübsche Markierung (längster passender Name gewinnt, damit auch Namen mit Leerzeichen klappen)
+function erwaehnungen(text) {
+  const roh = String(text || ''), klein = roh.toLowerCase();
+  const namen = [...NAMEN.values()].sort((a, b) => b.length - a.length);
+  let aus = '', i = 0, mich = false;
+  while (i < roh.length) {
+    const at = roh.indexOf('@', i);
+    if (at < 0) { aus += esc(roh.slice(i)); break; }
+    aus += esc(roh.slice(i, at));
+    const treffer = (at === 0 || /[\s(,.!?:;"„]/.test(roh[at - 1])) &&
+      namen.find(n => klein.startsWith(n.toLowerCase(), at + 1) && !/[\p{L}\p{N}_]/u.test(roh[at + 1 + n.length] || ''));
+    if (treffer) {
+      const istIch = ICH && treffer.toLowerCase() === ICH.toLowerCase();
+      if (istIch) mich = true;
+      aus += `<span class="chat-erwaehnung${istIch ? ' ich' : ''}">@${esc(roh.slice(at + 1, at + 1 + treffer.length))}</span>`;
+      i = at + 1 + treffer.length;
+    } else { aus += '@'; i = at + 1; }
+  }
+  return { html: aus.replace(/\n/g, '<br>'), mich };
+}
+
 function nachrichtHtml(n) {
   if (n.news_id) {   // automatischer Hinweis auf eine neue News
     const titel = n.news?.titel || n.text.replace(/^📰 Neue News: /, '');
@@ -43,11 +71,14 @@ function nachrichtHtml(n) {
     </article>`;
   }
   const name = n.profiles?.username || 'Fan';
+  nameMerken(name);
   const eigen = n.user_id === user.id;
+  const text = erwaehnungen(n.text);
+  const fuerMich = text.mich && !eigen;
   const darfLoeschen = eigen || profile?.is_admin;
   const darfMelden = !eigen && !profile?.is_admin && !n.profiles?.is_admin;
   const schonGemeldet = gemeldet.has(String(n.id));
-  return tagesTrenner(n.created_at) + `<article class="chat-nachricht${eigen ? ' eigen' : ''}" data-id="${n.id}">
+  return tagesTrenner(n.created_at) + `<article class="chat-nachricht${eigen ? ' eigen' : ''}${fuerMich ? ' erwaehnt' : ''}" data-id="${n.id}" data-zeit="${n.created_at}">
     <button class="chat-avatar" type="button" data-profil="${esc(n.user_id)}" tabindex="-1" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}</button>
     <div class="chat-blase">
       <header><button class="chat-name" type="button" data-profil="${esc(n.user_id)}" title="Profil von ${esc(name)} ansehen"><strong>${esc(name)}</strong></button>${n.profiles?.is_admin ? '<span class="chat-team">Team</span>' : ''}${n.profiles?.ist_autor ? '<span class="chat-team chat-autor">✒️ Autor/in</span>' : ''}
@@ -57,7 +88,8 @@ function nachrichtHtml(n) {
         ${darfLoeschen ? `<button class="chat-aktion chat-loeschen" type="button" data-del="${n.id}" aria-label="Nachricht löschen" title="Löschen">
           <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>` : ''}
       </header>
-      <p>${esc(n.text).replace(/\n/g, '<br>')}</p>
+      ${fuerMich ? '<span class="chat-erwaehnt-label">📣 Erwähnt dich</span>' : ''}
+      <p>${text.html}</p>
     </div>
   </article>`;
 }
@@ -70,7 +102,7 @@ function anhaengen(n) {
   verlauf.querySelector('.chat-leer')?.remove();
   verlauf.insertAdjacentHTML('beforeend', nachrichtHtml(n));
   if (warUnten || n.user_id === user.id) nachUnten(true);
-  else neuBtn.hidden = false;
+  else { neuBtn.textContent = 'Neue Nachrichten ↓'; neuBtn.hidden = false; }
 }
 
 // ---------- Laden ----------
@@ -84,9 +116,45 @@ async function laden() {
   if (error) { verlauf.innerHTML = msgHtml(deFehler(error), 'error'); return; }
   letzterTag = '';
   const liste = (data || []).reverse();
+  nameMerken(ICH);
+  liste.forEach(n => nameMerken(n.profiles?.username));   // erst alle Namen kennen, dann Erwähnungen markieren
   verlauf.innerHTML = liste.length ? liste.map(nachrichtHtml).join('')
     : '<p class="chat-leer meta">Noch ist es ruhig hier – schreib die erste Nachricht! 💬</p>';
-  nachUnten();
+
+  // Erste ungelesene Nachricht (von anderen) seit dem letzten Besuch markieren
+  const erste = zuletztGelesen && liste.find(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id);
+  const el = erste && verlauf.querySelector(`[data-id="${erste.id}"]`);
+  if (el) {
+    const neu = liste.filter(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id).length;
+    el.insertAdjacentHTML('beforebegin', `<div class="chat-ungelesen" id="ungelesen"><span>${neu === 1 ? '1 neue Nachricht' : neu + ' neue Nachrichten'}</span></div>`);
+  }
+  const erwaehnt = zuletztGelesen ? verlauf.querySelectorAll('.chat-nachricht.erwaehnt') : [];
+  const neueErwaehnungen = [...erwaehnt].filter(a => a.dataset.zeit > zuletztGelesen);
+  if (neueErwaehnungen.length) {
+    const ort = document.createElement('div'); ort.className = 'chat-mention-ort'; verlauf.before(ort);
+    ort.innerHTML = `<button type="button" class="chat-mention-hinweis">📣 Du wurdest ${neueErwaehnungen.length === 1 ? 'erwähnt' : neueErwaehnungen.length + '× erwähnt'} – anzeigen</button>`;
+    let j = 0;
+    ort.querySelector('button').onclick = () => { const a = neueErwaehnungen[j++ % neueErwaehnungen.length]; a.scrollIntoView({ block: 'center', behavior: 'smooth' }); a.classList.remove('blink'); void a.offsetWidth; a.classList.add('blink'); };
+  }
+  zumNeuesten();
+}
+
+// Direkt zu den neuesten bzw. ersten ungelesenen Nachrichten – auch am Handy (Seite + Verlauf)
+function zumNeuesten() {
+  const springen = () => {
+    const trenner = document.getElementById('ungelesen');
+    if (trenner && trenner.offsetTop - verlauf.offsetTop < verlauf.scrollHeight - verlauf.clientHeight) verlauf.scrollTop = trenner.offsetTop - verlauf.offsetTop - 12;
+    else nachUnten();
+    const box = (document.querySelector('.chat-mention-ort') || verlauf).getBoundingClientRect();
+    if (box.top > innerHeight * .35 || box.bottom > innerHeight + 40) {   // Chat-Fenster ins Bild holen
+      const kopf = document.querySelector('.site-header')?.offsetHeight || 0;
+      window.scrollTo({ top: Math.max(0, scrollY + box.top - kopf - 12) });
+    }
+  };
+  springen();
+  requestAnimationFrame(() => requestAnimationFrame(springen));
+  setTimeout(springen, 450);   // nach Schriften & Bildern noch einmal
+  setTimeout(() => { if (!untenNah()) neuBtn.hidden = false; }, 600);
 }
 
 // ---------- Live: neue & gelöschte Nachrichten, wer ist online ----------
@@ -104,6 +172,7 @@ function liveVerbinden(privat = true) {
     })
     .on('presence', { event: 'sync' }, () => {
       const anzahl = Object.keys(kanal.presenceState()).length;
+      Object.values(kanal.presenceState()).flat().forEach(p => nameMerken(p?.name));
       document.getElementById('online').textContent = anzahl <= 1 ? 'Nur du bist gerade hier' : `${anzahl} Fans sind gerade hier`;
     })
     .subscribe(async status => {
@@ -181,6 +250,49 @@ smileyBox.addEventListener('click', e => {
 });
 document.addEventListener('click', e => { if (!smileyBox.hidden && !e.target.closest('#smileys, #smiley')) smileysAuf(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !smileyBox.hidden) { smileysAuf(false); smileyKnopf.focus(); } });
+// ---------- @Erwähnen: Vorschläge beim Tippen ----------
+const vorschlag = document.createElement('div');
+vorschlag.className = 'chat-vorschlaege'; vorschlag.id = 'chat-vorschlaege';
+vorschlag.setAttribute('role', 'listbox'); vorschlag.setAttribute('aria-label', 'Mitglied erwähnen'); vorschlag.hidden = true;
+form.style.position ||= 'relative';
+form.append(vorschlag);
+feld.setAttribute('aria-controls', 'chat-vorschlaege');
+let treffer = [], aktiv = 0, anfang = -1;
+function vorschlagZu() { vorschlag.hidden = true; treffer = []; feld.removeAttribute('aria-activedescendant'); }
+function vorschlagZeigen() {
+  const vor = feld.value.slice(0, feld.selectionStart);
+  const m = vor.match(/(^|[\s(„"])@([^\s@]{0,30})$/u);
+  if (!m) return vorschlagZu();
+  const q = m[2].toLowerCase();
+  anfang = vor.length - m[2].length - 1;
+  const alle = [...NAMEN.values()].filter(n => n.toLowerCase() !== ICH.toLowerCase());
+  treffer = [...alle.filter(n => n.toLowerCase().startsWith(q)), ...alle.filter(n => !n.toLowerCase().startsWith(q) && n.toLowerCase().includes(q))].slice(0, 6);
+  if (!treffer.length) return vorschlagZu();
+  aktiv = Math.min(aktiv, treffer.length - 1);
+  vorschlag.innerHTML = `<p class="chat-vorschlaege-titel">Erwähnen</p>` + treffer.map((n, i) =>
+    `<button type="button" role="option" id="vs-${i}" class="${i === aktiv ? 'aktiv' : ''}" aria-selected="${i === aktiv}" data-name="${esc(n)}"><span class="chat-vs-avatar" aria-hidden="true">${esc(n.slice(0, 1).toUpperCase())}</span>@${esc(n)}</button>`).join('');
+  vorschlag.hidden = false;
+  feld.setAttribute('aria-activedescendant', 'vs-' + aktiv);
+}
+function vorschlagNehmen(name) {
+  const ende = feld.selectionStart;
+  feld.value = feld.value.slice(0, anfang) + '@' + name + ' ' + feld.value.slice(ende);
+  const pos = anfang + name.length + 2;
+  feld.setSelectionRange(pos, pos);
+  vorschlagZu(); feld.focus(); feld.dispatchEvent(new Event('input'));
+}
+feld.addEventListener('input', () => { aktiv = 0; vorschlagZeigen(); });
+feld.addEventListener('click', vorschlagZeigen);
+feld.addEventListener('blur', () => setTimeout(vorschlagZu, 150));
+vorschlag.addEventListener('mousedown', e => e.preventDefault());   // Fokus im Textfeld lassen
+vorschlag.addEventListener('click', e => { const b = e.target.closest('[data-name]'); if (b) vorschlagNehmen(b.dataset.name); });
+feld.addEventListener('keydown', e => {
+  if (vorschlag.hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); aktiv = (aktiv + (e.key === 'ArrowDown' ? 1 : -1) + treffer.length) % treffer.length; vorschlagZeigen(); }
+  else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); vorschlagNehmen(treffer[aktiv]); }
+  else if (e.key === 'Escape') { e.stopImmediatePropagation(); vorschlagZu(); }
+});
+
 feld.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
 });
@@ -250,7 +362,7 @@ dlgForm.addEventListener('submit', async e => {
   setTimeout(() => { meldung.innerHTML = ''; }, 6000);
 });
 
-verlauf.addEventListener('scroll', () => { if (untenNah()) neuBtn.hidden = true; });
+verlauf.addEventListener('scroll', () => { neuBtn.hidden = untenNah(); if (untenNah()) neuBtn.textContent = '↓ Zu den neuesten Nachrichten'; });
 neuBtn.addEventListener('click', () => { nachUnten(true); neuBtn.hidden = true; });
 
 // ---------- Benachrichtigungen an/aus ----------

@@ -13,6 +13,8 @@ const TITEL = document.title;
 let ungelesen = 0;
 let ich = null;
 let aufChat = false;
+let meinName = null;   // für @Erwähnungen
+const erwaehntMich = text => !!meinName && new RegExp('(^|[\\s(„"])@' + meinName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}_])', 'iu').test(text || '');
 
 const lies = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const schreib = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -49,25 +51,25 @@ function alsGelesen() {
   zaehlerZeigen();
 }
 
-function einblenden(name, text) {
+function einblenden(name, text, erwaehnt = false) {
   document.querySelector('.chat-toast')?.remove();
   const t = document.createElement('a');
-  t.className = 'chat-toast';
+  t.className = 'chat-toast' + (erwaehnt ? ' chat-toast-erwaehnt' : '');
   t.href = 'chat.html';
   t.setAttribute('role', 'status');
-  t.innerHTML = `<span class="chat-toast-icon" aria-hidden="true">💬</span>
-    <span><strong>${esc(name)}</strong> hat im Fan-Chat geschrieben<br><span class="meta">${esc(text.length > 80 ? text.slice(0, 80) + ' …' : text)}</span></span>`;
+  t.innerHTML = `<span class="chat-toast-icon" aria-hidden="true">${erwaehnt ? '📣' : '💬'}</span>
+    <span><strong>${esc(name)}</strong> ${erwaehnt ? 'hat dich im Fan-Chat erwähnt 📣' : 'hat im Fan-Chat geschrieben'}<br><span class="meta">${esc(text.length > 80 ? text.slice(0, 80) + ' …' : text)}</span></span>`;
   document.body.append(t);
-  setTimeout(() => t.classList.add('weg'), 7000);
-  setTimeout(() => t.remove(), 7600);
+  setTimeout(() => t.classList.add('weg'), erwaehnt ? 12000 : 7000);
+  setTimeout(() => t.remove(), erwaehnt ? 12600 : 7600);
 }
 
-function browserHinweis(name, text) {
+function browserHinweis(name, text, erwaehnt = false) {
   if (!browserErlaubt()) return;
   try {
-    const n = new Notification(`${name} im Fan-Chat`, {
+    const n = new Notification(erwaehnt ? `📣 ${name} hat dich im Fan-Chat erwähnt` : `${name} im Fan-Chat`, {
       body: text.length > 120 ? text.slice(0, 120) + ' …' : text,
-      tag: 'fan-chat',            // mehrere Tabs/Nachrichten → nur eine Meldung
+      tag: erwaehnt ? 'fan-chat-erwaehnt' : 'fan-chat',   // mehrere Tabs/Nachrichten → nur eine Meldung
       renotify: true,
       icon: 'img/intro-cover.webp.webp',
     });
@@ -115,13 +117,15 @@ async function neueNachricht(neu) {
   if (!hinweiseAn()) return;
   const { data } = await supabase.from('profiles').select('username').eq('id', neu.user_id).maybeSingle();
   const name = data?.username || 'Ein Fan';
-  if (document.hidden) browserHinweis(name, neu.text || '');
-  else if (!aufChat) einblenden(name, neu.text || '');
+  const mich = erwaehntMich(neu.text);
+  if (document.hidden) browserHinweis(name, neu.text || '', mich);
+  else if (!aufChat) einblenden(name, neu.text || '', mich);
 }
 
 export async function starten(user, seite) {
   ich = user.id;
   aufChat = seite === 'chat.html';
+  supabase.from('profiles').select('username').eq('id', ich).maybeSingle().then(({ data }) => { meinName = data?.username || null; }, () => {});
 
   // Beim allerersten Mal: ab jetzt zählen (keine alte Flut)
   let seit = lies(KEY_GELESEN);
