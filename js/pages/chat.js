@@ -250,6 +250,38 @@ smileyBox.addEventListener('click', e => {
 });
 document.addEventListener('click', e => { if (!smileyBox.hidden && !e.target.closest('#smileys, #smiley')) smileysAuf(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !smileyBox.hidden) { smileysAuf(false); smileyKnopf.focus(); } });
+// Stile für Erwähnungen direkt mitliefern – so passen sie immer zur Skript-Version, auch wenn der Browser noch ein altes style.css im Zwischenspeicher hat
+if (!document.getElementById('chat-erwaehnung-stil')) {
+  const st = document.createElement('style'); st.id = 'chat-erwaehnung-stil';
+  st.textContent = `/* =========================================================
+   Fan-Chat: @Erwähnungen & „Neue Nachrichten“
+   ========================================================= */
+.chat-erwaehnung { display: inline-block; padding: 0 .4em; border-radius: 999px; font-weight: 700; color: #f3dc8c;
+  background: rgba(243,220,140,.14); border: 1px solid rgba(243,220,140,.35); line-height: 1.45; }
+.chat-erwaehnung.ich { color: #3a0509; background: linear-gradient(135deg, #f6e7bd, #d4af37); border-color: transparent; box-shadow: 0 0 12px rgba(243,220,140,.35); }
+.chat-nachricht.erwaehnt .chat-blase { border-color: rgba(243,220,140,.75); box-shadow: 0 0 0 1px rgba(243,220,140,.35), 0 0 24px rgba(243,220,140,.18); }
+.chat-erwaehnt-label { display: inline-block; margin: .35rem 0 -.1rem; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #f3dc8c; }
+.chat-nachricht.blink .chat-blase { animation: chatBlink 1.6s ease 2; }
+@keyframes chatBlink { 50% { box-shadow: 0 0 0 3px rgba(243,220,140,.8), 0 0 36px rgba(243,220,140,.45); } }
+.chat-ungelesen { display: flex; align-items: center; gap: .8rem; margin: .4rem 0; color: #f3dc8c; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.chat-ungelesen::before, .chat-ungelesen::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(243,220,140,.7), transparent); }
+.chat-mention-hinweis { font: inherit; font-weight: 700; cursor: pointer; padding: .6rem 1rem; border-radius: 999px; border: 1px solid rgba(243,220,140,.7);
+  background: linear-gradient(135deg, rgba(243,220,140,.22), rgba(243,220,140,.06)); color: #f3dc8c; margin: .4rem 0; }
+.chat-vorschlaege { position: absolute; left: 3.6rem; bottom: calc(100% + .4rem); z-index: 20; min-width: 220px; max-width: min(340px, 80vw); padding: .4rem; border-radius: 14px;
+  background: #2a0409; border: 1px solid rgba(243,220,140,.45); box-shadow: 0 16px 40px rgba(0,0,0,.5); display: grid; gap: .15rem; }
+.chat-vorschlaege-titel { margin: .1rem .5rem .3rem; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
+.chat-vorschlaege button { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: 10px; padding: .5rem .6rem; cursor: pointer; }
+.chat-vorschlaege button.aktiv, .chat-vorschlaege button:hover { background: rgba(243,220,140,.15); color: #f3dc8c; }
+.chat-vs-avatar { width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #8e0f1b; font-weight: 800; font-size: .85rem; flex: none; }
+.chat-toast.chat-toast-erwaehnt { border-color: rgba(243,220,140,.8); box-shadow: 0 0 0 1px rgba(243,220,140,.4), 0 18px 40px rgba(0,0,0,.45); }
+@media (max-width: 600px) { .chat-vorschlaege { left: .5rem; right: .5rem; max-width: none; } }
+.chat-mention-ort { display: flex; justify-content: center; padding: .6rem 1rem 0; }
+.chat-mention-ort .chat-mention-hinweis { margin: 0; }
+#neu.chat-neu { left: 50% !important; right: auto !important; width: max-content !important; max-width: calc(100% - 2rem); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+`;
+  document.head.append(st);
+}
+
 // ---------- @Erwähnen: Vorschläge beim Tippen ----------
 const vorschlag = document.createElement('div');
 vorschlag.className = 'chat-vorschlaege'; vorschlag.id = 'chat-vorschlaege';
