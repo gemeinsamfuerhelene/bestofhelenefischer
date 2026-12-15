@@ -76,6 +76,7 @@ root.innerHTML = `
     <h1>Hallo, ${esc(name)}!</h1>
     <p class="meta">${nummer ? `Mitglied ${nummer} · ` : ''}dabei seit ${datum(seit)}</p>
     ${ersteStunde ? '<p class="mb-band">★ Mitglied der ersten Stunde ★</p>' : ''}
+    ${profile?.ist_autor ? '<p class="mb-band mb-autor">✒️ Autor/in bei „Hinter den Zeilen“ · <a href="autoren-bereich.html">Zum Autorenbereich</a></p>' : ''}
   </header>
   <div class="mb-raster">
     <section class="card mb-karte mb-breit">

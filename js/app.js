@@ -322,7 +322,27 @@ export async function initLayout({ requireLogin = false } = {}) {
   const page = location.pathname.split('/').pop() || 'index.html';
   // Einladungslink (…?einladung=CODE) merken – auch wenn der Gast erst später auf „Registrieren“ klickt
   try { const ein = new URLSearchParams(location.search).get('einladung'); if (ein) localStorage.setItem('fanwelt-einladung', ein.slice(0, 12)); } catch {}
+  // ✒️ Autoren-Link (…?autor=<code>) merken und aus der Adresszeile entfernen (update-90)
+  try {
+    const q = new URLSearchParams(location.search), au = q.get('autor');
+    if (au && /^[0-9a-f-]{36}$/i.test(au)) {
+      localStorage.setItem('fanwelt-autor', au); q.delete('autor');
+      history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    }
+  } catch {}
   const [user, profile] = await Promise.all([getUser(), getProfile()]);
+
+  // Angemeldet und ein Autoren-Link gemerkt? Dann jetzt das Konto zum Autoren-Konto machen
+  let autorFehler = '';
+  if (user) {
+    let au = null; try { au = localStorage.getItem('fanwelt-autor'); } catch {}
+    if (au) {
+      const { error } = await supabase.rpc('autor_werden', { p_token: au });
+      try { localStorage.removeItem('fanwelt-autor'); } catch {}
+      if (!error) { if (page !== 'autoren-bereich.html') { location.replace('autoren-bereich.html'); return new Promise(() => {}); } }
+      else autorFehler = error.message || 'Der Autoren-Link konnte nicht verbunden werden.';
+    }
+  }
 
   if (requireLogin && !user) {
     location.replace(`login.html?next=${encodeURIComponent(page + location.search)}`);
@@ -360,6 +380,7 @@ export async function initLayout({ requireLogin = false } = {}) {
       ['Mein Bereich', [
         ['mein-bereich.html', 'Meine Fanwelt', 'Fanpass, Top-Listen & Steckbrief'],
         ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],
+        ...(profile?.ist_autor ? [['autoren-bereich.html', '✒️ Autorenbereich', 'Dein Beitrag für „Hinter den Zeilen“']] : []),
         ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
         ['#abmelden', 'Abmelden', 'Bis bald!'],
       ]]];
@@ -496,6 +517,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     setTimeout(() => import('./herzen-hinweis.js').then(m => m.starten()).catch(() => {}), 1500);   // neue Herzen für eigene Erlebnisse
   }
 
+  if (autorFehler) document.querySelector('main')?.insertAdjacentHTML('afterbegin', `<div class="notice warn">✒️ ${esc(autorFehler)}</div>`);
   return { user, profile };
 }
 

@@ -203,7 +203,7 @@ const TABLES = {
     ],
     row: r => `<strong>${esc(r.autor)}</strong> ${r.instagram ? `<span class="meta">${esc(r.instagram)}</span>` : ''} <span class="meta">· ${String(r.songs || '').split('\n').filter(s => s.trim()).length} Songs</span>`,
   },
-  einladungen: { label: 'Fragebogen-Links', custom: true, zeigen: body => einladungenZeigen(body) },
+  einladungen: { label: '✒️ Autoren-Zugänge', custom: true, zeigen: body => einladungenZeigen(body) },
   weihnachtskugeln: { label: 'Weihnachtskugeln', custom: true, zeigen: body => weihnachtenZeigen(body) },
   voting: { label: 'Voting', custom: true, zeigen: body => votingZeigen(body) },
   sicherung: { label: 'Datensicherung', custom: true, zeigen: body => sicherungZeigen(body) },
@@ -823,12 +823,13 @@ async function meldungenZeigen(body) {
 // =====================================================================
 //  HINTER DEN ZEILEN – geheime Fragebogen-Links für Autorinnen & Autoren
 // =====================================================================
-var fbLink = token => new URL('fragebogen.html#' + token, location.href).href;
+var fbLink = token => new URL('login.html?autor=' + token + '#registrieren', location.href).href;   // ✒️ Autoren-Zugang (update-90)
 async function einladungenZeigen(body) {
   body.innerHTML = `<form class="card form" id="einl-form">
-      <h2 class="form-title">Neuer Fragebogen-Link</h2>
-      <p class="meta">Jede Autorin / jeder Autor bekommt einen eigenen, geheimen Link. Nur wer den Link hat, kann den Fragebogen öffnen –
-        die Antworten siehst nur du. Der Link gilt 60 Tage und kann verlängert werden.</p>
+      <h2 class="form-title">Neuer Autoren-Zugang ✒️</h2>
+      <p class="meta">Jede Autorin / jeder Autor bekommt einen eigenen, geheimen Link. Darüber registrieren sie sich (oder melden sich an) und bekommen ein Konto mit der Rolle „Autor/in“.
+        Im Autorenbereich füllen sie den Fragebogen aus, laden ihr Foto hoch und veröffentlichen ihren Beitrag selbst. Du kannst jeden Beitrag im Reiter „Hinter den Zeilen“ jederzeit offline nehmen.
+        Der Link gilt 60 Tage (bis er mit einem Konto verbunden ist) und kann verlängert werden.</p>
       <label>Name <input name="name" required maxlength="120" placeholder="z. B. Anna Beispiel"></label>
       <label>E-Mail <span class="meta">(optional, für den Mail-Knopf)</span> <input name="email" type="email" maxlength="200"></label>
       <label>Notiz <span class="meta">(nur für dich)</span> <input name="notiz" maxlength="1000" placeholder="z. B. hat auf Instagram kommentiert"></label>
@@ -861,12 +862,13 @@ async function einladungenZeigen(body) {
     const datum = d => d ? new Date(d).toLocaleDateString('de-DE') : '';
     liste.innerHTML = data.map(e => {
       const abgelaufen = new Date(e.gueltig_bis) < new Date();
-      const status = e.eingereicht_am ? `<span class="einl-status ok">Ausgefüllt am ${datum(e.eingereicht_am)}</span>`
+      const status = e.user_id ? `<span class="einl-status ok">✒️ Konto verbunden${e.eingereicht_am ? ' · zuletzt gespeichert ' + datum(e.eingereicht_am) : ''}</span>`
+        : e.eingereicht_am ? `<span class="einl-status ok">Ausgefüllt am ${datum(e.eingereicht_am)}</span>`
         : e.geoeffnet_am ? `<span class="einl-status">Geöffnet am ${datum(e.geoeffnet_am)}</span>`
         : '<span class="einl-status">Noch nicht geöffnet</span>';
       const link = fbLink(e.token);
-      const betreff = 'Hinter den Zeilen – dein Fragebogen für die Helene Fischer Fanwelt';
-      const text = `Hallo ${e.name},\n\nvielen Dank, dass du bei unserer neuen Rubrik „Hinter den Zeilen“ dabei sein möchtest! Hier ist dein persönlicher Link zum Fragebogen:\n\n${link}\n\nDu kannst ihn in Ruhe ausfüllen und später noch ändern. Nur du und ich können ihn sehen. Ein Foto von dir kannst du gern als Antwort auf diese Mail schicken (bitte mit Bildnachweis).\n\nAlternativ kannst du auch das PDF im Anhang ausfüllen und zurückschicken.\n\nHerzliche Grüße\nMike – Helene Fischer Fanwelt`;
+      const betreff = 'Hinter den Zeilen – dein Autoren-Zugang zur Helene Fischer Fanwelt';
+      const text = `Hallo ${e.name},\n\nvielen Dank, dass du bei unserer Rubrik „Hinter den Zeilen“ dabei sein möchtest! Hier ist dein persönlicher Autoren-Zugang:\n\n${link}\n\nÜber den Link registrierst du dich kostenlos (oder meldest dich an, falls du schon ein Konto hast). Danach findest du im Menü deinen Autorenbereich: Dort beantwortest du in Ruhe unsere Fragen, lädst ein Foto hoch, siehst die Vorschau deines Beitrags und veröffentlichst ihn selbst, wann du möchtest. Du kannst ihn jederzeit ändern.\n\nOb du in unserer Mitgliederliste erscheinst, entscheidest du selbst.\n\nLieber auf Papier? Im Autorenbereich gibt es den Fragebogen auch als PDF.\n\nHerzliche Grüße\nMike – Helene Fischer Fanwelt`;
       const a = e.antworten || {};
       return `<article class="card einl" data-id="${e.id}">
         <header class="einl-kopf"><div><h3>${esc(e.name)}</h3>

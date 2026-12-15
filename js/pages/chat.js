@@ -10,7 +10,7 @@ const feld = document.getElementById('nachricht');
 const zaehler = document.getElementById('zaehler');
 const neuBtn = document.getElementById('neu');
 const meldung = document.getElementById('chat-msg');
-let AUSWAHL = 'id,text,created_at,user_id,news_id,news(titel),profiles(username,is_admin)';
+let AUSWAHL = 'id,text,created_at,user_id,news_id,news(titel),profiles(username,is_admin,ist_autor)';
 const AUSWAHL_ALT = 'id,text,created_at,user_id,profiles(username,is_admin)';   // falls update-21 noch fehlt
 let letzterTag = '';
 const gemeldet = new Set();   // eigene Meldungen – Fähnchen bleibt markiert
@@ -50,7 +50,7 @@ function nachrichtHtml(n) {
   return tagesTrenner(n.created_at) + `<article class="chat-nachricht${eigen ? ' eigen' : ''}" data-id="${n.id}">
     <button class="chat-avatar" type="button" data-profil="${esc(n.user_id)}" tabindex="-1" aria-hidden="true">${esc(name.slice(0, 1).toUpperCase())}</button>
     <div class="chat-blase">
-      <header><button class="chat-name" type="button" data-profil="${esc(n.user_id)}" title="Profil von ${esc(name)} ansehen"><strong>${esc(name)}</strong></button>${n.profiles?.is_admin ? '<span class="chat-team">Team</span>' : ''}
+      <header><button class="chat-name" type="button" data-profil="${esc(n.user_id)}" title="Profil von ${esc(name)} ansehen"><strong>${esc(name)}</strong></button>${n.profiles?.is_admin ? '<span class="chat-team">Team</span>' : ''}${n.profiles?.ist_autor ? '<span class="chat-team chat-autor">✒️ Autor/in</span>' : ''}
         <time datetime="${n.created_at}">${uhrzeit(n.created_at)}</time>
         ${darfMelden ? `<button class="chat-aktion chat-melden${schonGemeldet ? ' gemeldet' : ''}" type="button" data-melden="${n.id}"
           ${schonGemeldet ? 'disabled aria-label="Bereits gemeldet" title="Bereits gemeldet – danke!"' : 'aria-label="Nachricht melden" title="Melden"'}>${FAHNE}</button>` : ''}
@@ -79,6 +79,7 @@ async function laden() {
   (meine || []).forEach(m => m.nachricht_id && gemeldet.add(String(m.nachricht_id)));
   const laden = () => supabase.from('chat_nachrichten').select(AUSWAHL).order('created_at', { ascending: false }).limit(100);
   let { data, error } = await laden();
+  if (error && /ist_autor/i.test(error.message || '')) { AUSWAHL = AUSWAHL.replace(',ist_autor', ''); ({ data, error } = await laden()); }   // update-90 fehlt noch
   if (error && /news/i.test(error.message || '')) { AUSWAHL = AUSWAHL_ALT; ({ data, error } = await laden()); }
   if (error) { verlauf.innerHTML = msgHtml(deFehler(error), 'error'); return; }
   letzterTag = '';

@@ -68,6 +68,15 @@ if (await getUser()) {
     pwText.textContent = v ? `Passwortstärke: ${t}` : 'Tipp: Ein langer Satz aus mehreren Wörtern ist sicher und leicht zu merken.';
   });
 
+  // ---------- ✒️ Autoren-Link: Begrüßung für Autorinnen und Autoren (update-90) ----------
+  let autorCode = null; try { autorCode = localStorage.getItem('fanwelt-autor'); } catch {}
+  if (autorCode) supabase.rpc('autor_link_info', { p_token: autorCode }).then(({ data }) => {
+    const box = document.getElementById('auth') || reg;
+    box?.insertAdjacentHTML('beforebegin', `<div class="ei-banner au-banner">✒️ <span><strong>Willkommen${data ? ', ' + esc(data) : ''}!</strong>
+      Mit diesem Link bekommst du deinen persönlichen Autoren-Zugang für „Hinter den Zeilen“.
+      <strong>Neu hier?</strong> Registriere dich unten kostenlos. <strong>Schon ein Konto?</strong> Dann melde dich einfach an – dein Konto wird automatisch zum Autoren-Konto.</span></div>`);
+  }, () => {});
+
   // ---------- Einladung: Code aus dem Link (oder gemerkt) ins Formular und Hinweis zeigen ----------
   const codeFeld = reg.elements['einladung'];
   const einladung = () => (codeFeld?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
@@ -102,7 +111,7 @@ if (await getUser()) {
     msg.innerHTML = '<p class="meta">Konto wird erstellt …</p>';
     const { data, error } = await supabase.auth.signUp({
       email, password: f['passwort'].value,
-      options: { data: { username, land, mitgliederinfo: !!f['mitgliederinfo'].checked, ...(einladung() ? { einladung: einladung() } : {}) }, emailRedirectTo: pageUrl('index.html'), captchaToken: capReg.token() },
+      options: { data: { username, land, mitgliederinfo: !!f['mitgliederinfo'].checked, ...(einladung() ? { einladung: einladung() } : {}), ...(autorCode ? { autor: autorCode } : {}) }, emailRedirectTo: pageUrl('index.html'), captchaToken: capReg.token() },
     });
     capReg.reset();
     btn.disabled = false;

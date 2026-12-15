@@ -43,7 +43,7 @@ root.innerHTML = `
     <span class="sb-avatar" aria-hidden="true">${esc((m.username || '?').slice(0, 1).toUpperCase())}</span>
     <div class="sb-pass-text">
       <p class="eyebrow">Fanpass ${m.nummer ? nr(m.nummer) : ''}</p>
-      <h1>${esc(m.username || 'Fan')}${m.team ? ' <span class="chat-team">Team</span>' : ''}</h1>
+      <h1>${esc(m.username || 'Fan')}${m.team ? ' <span class="chat-team">Team</span>' : ''}${m.autor ? ' ' : ''}${m.autor ? '<span class="chat-team chat-autor">✒️ Autor/in</span>' : ''}</h1>
       ${m.seit ? `<p class="meta">Mitglied seit ${fmtDate(m.seit)}</p>` : ''}
       ${ig ? `<a class="mg-insta" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener noreferrer nofollow">${esc(m.instagram)}</a>` : ''}
     </div>
