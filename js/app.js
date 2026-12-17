@@ -295,6 +295,9 @@ const SCHNELL = [['index.html', 'Start'], ['news.html', 'News'], ['chat.html', '
 // Zum Freischalten für alle Fans einfach auf true setzen.
 export const SAMMELALBUM_FUER_ALLE = true;
 
+// 🎁 Verlosung im Menü zeigen (vom 20.12. bis kurz nach der Ziehung)
+const VERLOSUNG_LAEUFT = () => { const t = heuteISO(); return t >= '2026-12-20' && t <= '2027-01-10'; };
+
 const MENUE = [
   ['Helene', [
     ['konzerte.html', 'Termine', 'Live-Konzerte & TV-Auftritte'],
@@ -372,6 +375,7 @@ export async function initLayout({ requireLogin = false } = {}) {
       ['Fans', [...fans, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]],
       ['Mitmachen', [
         ...weihnacht,
+        ...(VERLOSUNG_LAEUFT() || profile?.is_admin ? [['verlosung.html', '🎁 Verlosung', 'Gewinne die neue Single-CD']] : []),
         ['voting.html', 'Fan-Voting', 'Das Ergebnis: Top 20 aus „WIR“'],
         ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', 'Karten sammeln & Punkte holen']] : []),
         ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
@@ -450,7 +454,7 @@ export async function initLayout({ requireLogin = false } = {}) {
         <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
         <nav class="main-nav"><a href="index.html"${aktuell('index.html')}>Start</a>
           <a href="news.html"${aktuell('news.html')}>News</a>
-          <a href="voting.html"${aktuell('voting.html')}>Fan-Voting</a>
+          ${VERLOSUNG_LAEUFT() ? `<a href="verlosung.html"${aktuell('verlosung.html')}>🎁 Verlosung</a>` : `<a href="voting.html"${aktuell('voting.html')}>Fan-Voting</a>`}
           <a href="ueber-uns.html"${aktuell('ueber-uns.html')}>Über uns</a>
           <span class="nav-auth"><a href="login.html"${aktuell('login.html')}>Anmelden</a>
           <a class="btn btn-small" href="login.html#registrieren">Registrieren</a></span></nav>

@@ -15,6 +15,7 @@ const TABLES = {
   statistik: { label: 'Statistik', custom: true, zeigen: body => statistikZeigen(body) },
   meldungen: { label: 'Chat-Meldungen', custom: true, zeigen: body => meldungenZeigen(body) },
   freunde: { label: '💌 Freunde-Einladungen', custom: true, zeigen: body => freundeZeigen(body) },
+  verlosung: { label: '🎁 Verlosung', custom: true, zeigen: body => verlosungZeigen(body) },
   sammelkarten: {
     label: 'Sammelkarten', order: 'reihenfolge', desc: false,
     keinLoeschen: 'Sammelkarten werden nie gelöscht – die Fans behalten ihre Karten und ihren Sternenstaub. Zum Ausblenden „Aktiv“ abwählen.',
@@ -718,6 +719,45 @@ async function statistikZeigen(body) {
 //  CHAT-MELDUNGEN – von Fans gemeldete Chat-Nachrichten prüfen
 // =====================================================================
 var meldungFilter = 'offen';
+// 🎁 Verlosung (update-95): Stand ansehen und fair ziehen
+async function verlosungZeigen(body) {
+  body.innerHTML = '<p class="meta">Lade …</p>';
+  const { data: v, error } = await supabase.rpc('verlosung_aktuell');
+  if (error) { body.innerHTML = msgHtml(/verlosung_aktuell|schema cache/i.test(error.message || '') ? 'Bitte zuerst update-95-verlosung.sql in Supabase ausführen.' : error.message, 'warn'); return; }
+  if (!v) { body.innerHTML = '<p class="meta">Gerade gibt es keine Verlosung.</p>'; return; }
+  const { data: s } = await supabase.rpc('verlosung_admin', { p_verlosung: v.id });
+  const ende = new Date(v.ende_am), vorbei = Date.now() >= ende.getTime();
+  const zeit = d => new Date(d).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
+  body.innerHTML = `
+    <h2 class="form-title">${esc(v.titel)}</h2>
+    <p><strong>Preis:</strong> ${esc(v.preis)}<br><strong>Zeitraum:</strong> ${zeit(v.start_am)} bis ${zeit(v.ende_am)} Uhr</p>
+    <div class="stats">
+      <div class="stat"><div class="zahl">${s?.teilnehmer ?? '–'}</div><div class="label">Teilnehmer</div></div>
+      <div class="stat"><div class="zahl">${s?.lose ?? '–'}</div><div class="label">Lose im Topf</div></div>
+      <div class="stat"><div class="zahl">${s?.mit_bonus ?? '–'}</div><div class="label">mit Kugel-Bonuslos</div></div>
+    </div>
+    ${v.gezogen ? `<div class="notice success">🎉 Gezogen: <strong>${esc(v.gewinner_name || '–')}</strong></div>` : ''}
+    <div class="msg"></div>
+    <div class="actions">
+      ${!v.gezogen ? `<button class="btn" type="button" data-ziehen="0" ${vorbei ? '' : 'disabled'}>🍀 Jetzt ziehen</button>${vorbei ? '' : `<span class="meta">Ziehen geht ab ${zeit(v.ende_am)} Uhr.</span>`}`
+        : '<button class="btn btn-ghost" type="button" data-ziehen="1">🔁 Neu ziehen (Gewinner hat sich nicht gemeldet)</button>'}
+    </div>
+    <p class="meta">Die Ziehung ist zufällig, gewichtet nach Losen und wird mit Uhrzeit, Losanzahl und gezogenem Los protokolliert. Das Team ist automatisch ausgeschlossen. Beim Neu-Ziehen scheiden bisherige Gewinner aus.</p>`;
+  body.querySelector('[data-ziehen]')?.addEventListener('click', async e => {
+    const neu = e.currentTarget.dataset.ziehen === '1';
+    if (!confirm(neu ? 'Wirklich neu ziehen? Der bisherige Gewinner scheidet aus.' : 'Jetzt den Gewinner ziehen? Das geht nur einmal.')) return;
+    e.currentTarget.disabled = true;
+    const { data: z, error } = await supabase.rpc('verlosung_ziehen', { p_verlosung: v.id, p_neu: neu });
+    const msg = body.querySelector('.msg');
+    if (error) { msg.innerHTML = msgHtml(error.message, 'error'); e.currentTarget.disabled = false; return; }
+    const betreff = `Du hast gewonnen! 🎉 ${v.titel} der Helene Fischer Fanwelt`;
+    const text = `Hallo ${z.gewinner},\n\nherzlichen Glückwunsch! Du hast bei unserer ${v.titel} die ${v.preis} gewonnen! 🎉\n\nBitte antworte uns innerhalb von 14 Tagen auf diese E-Mail mit deiner Versandadresse (Name, Straße, PLZ, Ort, Land). Wir nutzen sie nur für den Versand und löschen sie danach.\n\nLiebe Grüße\nMike – Kogario\nHelene Fischer Fanwelt`;
+    msg.innerHTML = `<div class="notice success">🎉 Gewonnen hat <strong>${esc(z.gewinner)}</strong> (Los ${z.los} von ${z.lose}, ${z.teilnehmer} Teilnehmer).<br>
+      E-Mail: <strong>${esc(z.email || '–')}</strong><br>
+      ${z.email ? `<a class="btn btn-small" href="mailto:${encodeURIComponent(z.email)}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}">✉️ Gewinner-Mail öffnen</a>` : ''}</div>`;
+  });
+}
+
 // 💌 Einladungen (update-87): Prüffälle freigeben oder ablehnen
 async function freundeZeigen(body) {
   body.innerHTML = '<p class="meta">Lade …</p>';
