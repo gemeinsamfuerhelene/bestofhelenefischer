@@ -51,7 +51,8 @@ export async function zeigeMitglied(id) {
     <header class="mg-kopf">
       <span class="mg-avatar" aria-hidden="true">${esc((m.username || '?').slice(0, 1).toUpperCase())}</span>
       <div>
-        <h2>${esc(m.username)}${m.team ? ' <span class="chat-team">Team</span>' : ''}</h2>
+        <h2>${esc(m.username)}${m.team ? ' <span class="chat-team">Team</span>' : ''}${m.geburtstag ? ' <span class="chat-team geb-badge" title="Hat heute Geburtstag!">🎂 Geburtstag</span>' : ''}</h2>
+        ${m.geburtstag ? '<p class="geb-hinweis">🎂 Heute ist ein besonderer Tag – <a href="chat.html">gratuliere im Fan-Chat!</a></p>' : ''}
         ${m.seit ? `<p class="meta">Mitglied seit ${fmtDate(m.seit)}</p>` : ''}
         ${ig ? `<a class="mg-insta" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener noreferrer nofollow">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>

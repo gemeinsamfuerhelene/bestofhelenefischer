@@ -515,6 +515,11 @@ export async function initLayout({ requireLogin = false } = {}) {
     }, () => {});
   }
   if (user && configured) import('./chat-hinweis.js').then(m => m.starten(user, page)).catch(() => {});
+  if (user && configured) {   // 🎂 Geburtstage: einmal am Tag die Gratulation im Fan-Chat anstoßen
+    const tag = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+    let schon = null; try { schon = localStorage.getItem('fanwelt-geb-tick'); } catch {}
+    if (schon !== tag) supabase.rpc('geburtstag_tick').then(({ error }) => { if (!error) try { localStorage.setItem('fanwelt-geb-tick', tag); } catch {} }, () => {});
+  }
   if (user && configured) import('./gaestebuch-hinweis.js').then(m => m.starten(user, page)).catch(() => {});
   if (user && configured) {
     if (SAMMELALBUM_FUER_ALLE || profile?.is_admin) import('./sammelalbum-popup.js').then(m => m.starten()).catch(() => {});

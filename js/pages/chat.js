@@ -17,10 +17,21 @@ const feld = document.getElementById('nachricht');
 const zaehler = document.getElementById('zaehler');
 const neuBtn = document.getElementById('neu');
 const meldung = document.getElementById('chat-msg');
-let AUSWAHL = 'id,text,created_at,user_id,news_id,news(titel),profiles(username,is_admin,ist_autor)';
+let AUSWAHL = 'id,text,created_at,user_id,news_id,geburtstag_von,news(titel),profiles(username,is_admin,ist_autor)';
 const AUSWAHL_ALT = 'id,text,created_at,user_id,profiles(username,is_admin)';   // falls update-21 noch fehlt
 let letzterTag = '';
 const gemeldet = new Set();   // eigene Meldungen – Fähnchen bleibt markiert
+(() => {   // Stil für Geburtstags-Hinweise (eigener Block, damit ein alter Browser-Cache nicht stört)
+  if (document.getElementById('chat-geburtstag-stil')) return;
+  const st = document.createElement('style'); st.id = 'chat-geburtstag-stil';
+  st.textContent = `.chat-geburtstag .chat-geb-box{display:flex;align-items:center;gap:.9rem;width:min(100%,520px);padding:.85rem 1.1rem;border-radius:14px;
+background:linear-gradient(135deg,#b8892c,#e2b85a 55%,#b8892c);color:#3a0409;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.chat-geburtstag .chat-news-label{color:#5c0811}
+.chat-geb-knopf{flex:none;border:0;border-radius:999px;background:#8e0f1b;color:#fff;font:inherit;font-size:.8rem;font-weight:700;letter-spacing:.04em;padding:.5rem .9rem;cursor:pointer}
+.chat-geb-knopf:hover{background:#a3101a}
+@media (max-width:520px){.chat-geburtstag .chat-geb-box{flex-wrap:wrap}.chat-geb-knopf{margin-left:auto}}`;
+  document.head.append(st);
+})();
 const FAHNE = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
 
 // ---------- Darstellung ----------
@@ -58,6 +69,20 @@ function erwaehnungen(text) {
 }
 
 function nachrichtHtml(n) {
+  if (n.geburtstag_von) {   // automatische Geburtstags-Gratulation
+    const name = (n.text.match(/^🎂 Heute hat (.+?) Geburtstag!/) || [])[1] || '';
+    nameMerken(name);
+    const ichSelbst = n.geburtstag_von === user.id;
+    return tagesTrenner(n.created_at) + `<article class="chat-news chat-geburtstag" data-id="${n.id}">
+      <div class="chat-geb-box">
+        <span class="chat-news-icon" aria-hidden="true">🎂</span>
+        <span class="chat-news-text"><span class="chat-news-label">Geburtstag in der Fanwelt · <time datetime="${n.created_at}">${uhrzeit(n.created_at)}</time></span>
+          <strong>${ichSelbst ? `Alles Liebe zum Geburtstag, ${esc(name)}! Die ganze Fanwelt feiert mit dir 🥳` : `Heute hat ${esc(name)} Geburtstag! 🥳`}</strong></span>
+        ${ichSelbst || !name ? '' : `<button type="button" class="chat-geb-knopf" data-gratulieren="${esc(name)}">🎉 Gratulieren</button>`}
+      </div>
+      ${profile?.is_admin ? `<button class="chat-aktion chat-loeschen" type="button" data-del="${n.id}" aria-label="Hinweis löschen" title="Löschen">×</button>` : ''}
+    </article>`;
+  }
   if (n.news_id) {   // automatischer Hinweis auf eine neue News
     const titel = n.news?.titel || n.text.replace(/^📰 Neue News: /, '');
     return tagesTrenner(n.created_at) + `<article class="chat-news" data-id="${n.id}">
@@ -112,6 +137,7 @@ async function laden() {
   const laden = () => supabase.from('chat_nachrichten').select(AUSWAHL).order('created_at', { ascending: false }).limit(100);
   let { data, error } = await laden();
   if (error && /ist_autor|permission denied/i.test(error.message || '') && AUSWAHL.includes(',ist_autor')) { AUSWAHL = AUSWAHL.replace(',ist_autor', ''); ({ data, error } = await laden()); }   // update-90 fehlt noch
+  if (error && /geburtstag_von/i.test(error.message || '')) { AUSWAHL = AUSWAHL.replace(',geburtstag_von', ''); ({ data, error } = await laden()); }   // update-100 fehlt noch
   if (error && /news/i.test(error.message || '')) { AUSWAHL = AUSWAHL_ALT; ({ data, error } = await laden()); }
   if (error) { verlauf.innerHTML = msgHtml(deFehler(error), 'error'); return; }
   letzterTag = '';
@@ -122,10 +148,10 @@ async function laden() {
     : '<p class="chat-leer meta">Noch ist es ruhig hier – schreib die erste Nachricht! 💬</p>';
 
   // Erste ungelesene Nachricht (von anderen) seit dem letzten Besuch markieren
-  const erste = zuletztGelesen && liste.find(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id);
+  const erste = zuletztGelesen && liste.find(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id && !n.geburtstag_von);
   const el = erste && verlauf.querySelector(`[data-id="${erste.id}"]`);
   if (el) {
-    const neu = liste.filter(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id).length;
+    const neu = liste.filter(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id && !n.geburtstag_von).length;
     el.insertAdjacentHTML('beforebegin', `<div class="chat-ungelesen" id="ungelesen"><span>${neu === 1 ? '1 neue Nachricht' : neu + ' neue Nachrichten'}</span></div>`);
   }
   const erwaehnt = zuletztGelesen ? verlauf.querySelectorAll('.chat-nachricht.erwaehnt') : [];
@@ -352,6 +378,15 @@ form.addEventListener('submit', async e => {
 });
 
 // ---------- Löschen & Springen ----------
+// 🎉 Gratulieren: Glückwunsch mit @Name vorbereiten
+verlauf.addEventListener('click', e => {
+  const name = e.target.closest('[data-gratulieren]')?.dataset.gratulieren;
+  if (!name) return;
+  feld.value = `@${name} Alles Liebe zum Geburtstag! 🎂🥳 ` + feld.value.replace(/^@\S.*?Geburtstag! 🎂🥳 /, '');
+  feld.dispatchEvent(new Event('input', { bubbles: true }));
+  feld.focus();
+  feld.setSelectionRange(feld.value.length, feld.value.length);
+});
 verlauf.addEventListener('click', async e => {
   const id = e.target.closest('[data-del]')?.dataset.del;
   if (!id || !confirm('Diese Nachricht löschen?')) return;

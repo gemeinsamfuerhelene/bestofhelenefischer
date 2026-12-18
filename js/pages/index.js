@@ -43,6 +43,7 @@ if (!user) {
       k.innerHTML = `<a class="btn" href="weihnachten.html">🎄 ${tag >= '2026-12-24' ? 'Zum Weihnachtsbaum' : 'Meine Weihnachtskugel'}</a><a class="btn btn-ghost" href="sammelalbum.html">✦ Mein Sammelalbum</a>`; }
   document.getElementById('mitglieder').hidden = false;
   if (profile?.username) document.getElementById('begruessung').innerHTML = `Hallo <span class="glitzer">${esc(profile.username)}</span>`;
+  if (configured) geburtstagKachel();
 
   if (configured) {
     const [{ data }, gelesen] = await Promise.all([
@@ -139,4 +140,38 @@ async function votingBanner() {
     <span class="btn btn-small vt-banner-knopf">${esc(knopf)}</span>`;
   const ziel = document.querySelector('#mitglieder:not([hidden]) .hero, #gast:not([hidden]) .hero, .hero');
   (ziel || document.querySelector('main')).insertAdjacentElement(ziel ? 'afterend' : 'afterbegin', a);
+}
+
+// ---------- 🎂 Geburtstage: kleine Kachel im Begrüßungsbereich ----------
+async function geburtstagKachel() {
+  const [heute, mein] = await Promise.all([
+    supabase.rpc('geburtstage_heute').then(r => r.data || [], () => []),
+    supabase.rpc('mein_geburtstag').then(r => r.data || null, () => null),
+  ]);
+  const ichFeiere = !!mein?.heute;
+  const andere = (Array.isArray(heute) ? heute : []).filter(g => g.id !== user.id).map(g => esc(g.username));
+  if (!ichFeiere && !andere.length) return;
+  const liste = andere.length <= 1 ? andere.join('') : andere.slice(0, -1).join(', ') + ' und ' + andere.at(-1);
+  if (!document.getElementById('geb-stil')) {
+    const st = document.createElement('style'); st.id = 'geb-stil';
+    st.textContent = `.geb-kachel{display:flex;align-items:center;gap:1rem;margin:1.6rem auto 0;max-width:640px;padding:1rem 1.2rem;border-radius:18px;text-align:left;
+background:linear-gradient(135deg,#b8892c,#e9c46a 50%,#b8892c);color:#3a0409;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.geb-kachel .geb-icon{font-size:2.4rem;line-height:1}
+.geb-kachel strong{display:block;font-family:Cardo,Georgia,serif;font-size:1.35rem;font-weight:400;line-height:1.25;color:#5c0811}
+.geb-kachel p{margin:.2rem 0 0;font-size:.95rem;color:#3a0409}
+.geb-kachel .btn{flex:none;background:#8e0f1b;color:#fff;border-color:#8e0f1b}
+@media (max-width:560px){.geb-kachel{flex-wrap:wrap}.geb-kachel .btn{width:100%;text-align:center}}`;
+    document.head.append(st);
+  }
+  const div = document.createElement('div');
+  div.className = 'geb-kachel';
+  div.setAttribute('role', 'status');
+  div.innerHTML = ichFeiere
+    ? `<span class="geb-icon" aria-hidden="true">🎂</span><div><strong>Alles Liebe zum Geburtstag, ${esc(profile?.username || '')}!</strong>
+        <p>Die ganze Fanwelt feiert heute mit dir 🥳${andere.length ? ` – und mit ${liste}!` : ''}</p></div>
+        <a class="btn" href="chat.html">💬 Zum Fan-Chat</a>`
+    : `<span class="geb-icon" aria-hidden="true">🎂</span><div><strong>Heute hat ${liste} Geburtstag!</strong>
+        <p>Gratuliere im Fan-Chat und mach den Tag noch schöner 🥳</p></div>
+        <a class="btn" href="chat.html">🎉 Gratulieren</a>`;
+  document.querySelector('#mitglieder > .hero')?.append(div);
 }

@@ -2626,3 +2626,8 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 #verlosung .vl-gewinner p.vl-name { font-family: Cardo, Georgia, serif; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; color: #f3dc8c; }
 #verlosung .vl-gewinner p.vl-klein { font-size: .8rem; }
 #verlosung .vl-lose { font-size: 1.2rem; }
+
+/* ---------- 🎂 Geburtstage (update-100) ---------- */
+.chat-team.geb-badge { background: linear-gradient(135deg, #b8892c, #e9c46a); color: #3a0409; }
+.geb-hinweis { margin: .3rem 0 .8rem; padding: .55rem .8rem; border-radius: 10px; background: rgba(233,196,106,.14); border: 1px solid rgba(233,196,106,.45); font-size: .95rem; }
+.geb-hinweis a { color: #f3dc8c; }

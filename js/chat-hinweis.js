@@ -110,6 +110,32 @@ async function neueNachricht(neu) {
     else newsEinblenden(neu.news_id, titel);
     return;
   }
+  if (neu.geburtstag_von) {         // 🎂 Geburtstags-Gratulation: für alle
+    if (aufChat && !document.hidden) return;
+    ungelesen++;
+    zaehlerZeigen();
+    if (!hinweiseAn()) return;
+    const name = (String(neu.text || '').match(/^🎂 Heute hat (.+?) Geburtstag!/) || [])[1] || 'Jemand';
+    const fuerMich = neu.geburtstag_von === ich;
+    if (document.hidden) {
+      if (browserErlaubt()) try {
+        const b = new Notification(fuerMich ? '🎂 Alles Liebe zum Geburtstag!' : `🎂 ${name} hat heute Geburtstag!`, { body: fuerMich ? 'Die ganze Fanwelt feiert mit dir 🥳' : 'Gratuliere im Fan-Chat 🥳', tag: 'fanwelt-geburtstag', icon: 'img/intro-cover.webp.webp' });
+        b.onclick = () => { window.focus(); location.href = 'chat.html'; b.close(); };
+      } catch {}
+    } else {
+      document.querySelector('.chat-toast')?.remove();
+      const t = document.createElement('a');
+      t.className = 'chat-toast chat-toast-news';
+      t.href = 'chat.html';
+      t.setAttribute('role', 'status');
+      t.innerHTML = `<span class="chat-toast-icon" aria-hidden="true">🎂</span>
+        <span><strong>${fuerMich ? 'Alles Liebe zum Geburtstag!' : esc(name) + ' hat heute Geburtstag!'}</strong><br><span class="meta">${fuerMich ? 'Die ganze Fanwelt feiert mit dir 🥳' : 'Gratuliere im Fan-Chat 🥳'}</span></span>`;
+      document.body.append(t);
+      setTimeout(() => t.classList.add('weg'), 10000);
+      setTimeout(() => t.remove(), 10600);
+    }
+    return;
+  }
   if (neu.user_id === ich) return;
   if (aufChat && !document.hidden) { alsGelesen(); return; }
   ungelesen++;

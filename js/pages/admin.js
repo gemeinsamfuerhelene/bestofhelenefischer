@@ -16,6 +16,7 @@ const TABLES = {
   meldungen: { label: 'Chat-Meldungen', custom: true, zeigen: body => meldungenZeigen(body) },
   freunde: { label: '💌 Freunde-Einladungen', custom: true, zeigen: body => freundeZeigen(body) },
   verlosung: { label: '🎁 Verlosung', custom: true, zeigen: body => verlosungZeigen(body) },
+  geburtstage: { label: '🎂 Geburtstage', custom: true, zeigen: body => geburtstageZeigen(body) },
   sammelkarten: {
     label: 'Sammelkarten', order: 'reihenfolge', desc: false,
     keinLoeschen: 'Sammelkarten werden nie gelöscht – die Fans behalten ihre Karten und ihren Sternenstaub. Zum Ausblenden „Aktiv“ abwählen.',
@@ -755,6 +756,33 @@ async function verlosungZeigen(body) {
     msg.innerHTML = `<div class="notice success">🎉 Gewonnen hat <strong>${esc(z.gewinner)}</strong> (Los ${z.los} von ${z.lose}, ${z.teilnehmer} Teilnehmer).<br>
       E-Mail: <strong>${esc(z.email || '–')}</strong><br>
       ${z.email ? `<a class="btn btn-small" href="mailto:${encodeURIComponent(z.email)}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text)}">✉️ Gewinner-Mail öffnen</a>` : ''}</div>`;
+  });
+}
+
+// 🎂 Geburtstage (update-100): wer feiert bald – mit Zustimmung für Fanwelt bzw. Instagram
+async function geburtstageZeigen(body) {
+  body.innerHTML = '<p class="meta">Lade …</p>';
+  const [{ data, error }, { data: anzahl }] = await Promise.all([
+    supabase.rpc('geburtstage_admin', { p_tage: 31 }), supabase.rpc('geburtstage_anzahl')]);
+  if (error) { body.innerHTML = msgHtml(/geburtstage_admin|schema cache|does not exist/i.test(error.message || '') ? 'Bitte zuerst update-100-geburtstage.sql in Supabase ausführen.' : error.message, 'warn'); return; }
+  const liste = data || [];
+  const MON = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+  const wann = n => n === 0 ? '<strong>🎂 Heute!</strong>' : n === 1 ? 'Morgen' : `in ${n} Tagen`;
+  const instaText = g => `🎂 Happy Birthday, ${g.instagram_name || g.username}! 🥳\n\nDie ganze Helene Fischer Fanwelt wünscht dir alles Liebe zum Geburtstag – ganz viel Musik, Gänsehautmomente und einen wunderschönen Tag! ❤️\n\n#helenefischer #happybirthday #fanwelt`;
+  body.innerHTML = `
+    <p class="meta">${anzahl ?? '–'} Mitglieder haben ihren Geburtstag eingetragen. Hier siehst du alle, die in den nächsten 31 Tagen feiern.</p>
+    ${msgHtml('Auf Instagram nur gratulieren, wenn bei „Instagram“ ein ✓ steht – das hat das Mitglied selbst erlaubt. Den Instagram-Namen gibt es nur, wenn das Mitglied ihn im Profil eingetragen hat.', 'info')}
+    ${liste.length ? `<div class="table-wrap"><table class="admin-tabelle"><thead><tr><th>Wann</th><th>Datum</th><th>Mitglied</th><th>Instagram-Name</th><th>Fanwelt</th><th>Instagram</th><th></th></tr></thead><tbody>
+    ${liste.map((g, i) => { const n = Number(g.in_tagen); return `<tr${n === 0 ? ' class="ei-admin-pruefen"' : ''}>
+      <td>${wann(n)}</td><td>${g.tag}. ${MON[g.monat - 1]}</td><td>${esc(g.username || '–')}</td>
+      <td>${esc(g.instagram_name || '–')}</td><td>${g.fanwelt ? '✓' : '–'}</td><td>${g.instagram ? '✓' : '–'}</td>
+      <td>${g.instagram ? `<button class="btn btn-small" type="button" data-insta="${i}">📋 Insta-Text</button>` : ''}</td></tr>`; }).join('')}
+    </tbody></table></div>` : '<p class="meta">In den nächsten 31 Tagen hat niemand Geburtstag.</p>'}
+    <div class="msg"></div>`;
+  body.querySelectorAll('[data-insta]').forEach(b => b.onclick = async () => {
+    const text = instaText(liste[Number(b.dataset.insta)]);
+    try { await navigator.clipboard.writeText(text); body.querySelector('.msg').innerHTML = msgHtml('Text kopiert – jetzt in Instagram einfügen. 🎂', 'ok'); }
+    catch { prompt('Text zum Kopieren:', text); }
   });
 }
 

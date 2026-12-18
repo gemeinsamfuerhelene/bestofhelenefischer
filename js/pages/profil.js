@@ -4,6 +4,7 @@ import { studioalben } from '../album-songs.js';
 
 const { user, profile: p } = await initLayout({ requireLogin: true });
 const profile = p || {};
+const MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const LAENDER = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz', NL: 'Niederlande', XX: 'Anderes Land' };
 
 document.getElementById('profil').innerHTML = `
@@ -30,6 +31,19 @@ document.getElementById('profil').innerHTML = `
     <div class="msg" aria-live="polite"></div>
   </form>
   <div class="stack">
+    <form class="card form" id="geburtstag">
+      <h2>🎂 Mein Geburtstag</h2>
+      <p class="meta" style="margin-top:0">Freiwillig – nur Tag und Monat, kein Jahr. Dann feiert die Fanwelt an deinem Geburtstag mit dir!</p>
+      <div class="geb-felder">
+        <div class="field"><label for="g_tag">Tag</label><select id="g_tag" name="tag"><option value="">–</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}.</option>`).join('')}</select></div>
+        <div class="field"><label for="g_monat">Monat</label><select id="g_monat" name="monat"><option value="">–</option>${MONATE.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('')}</select></div>
+      </div>
+      <label class="check"><input type="checkbox" name="fanwelt" checked> <span><strong>In der Fanwelt gratulieren</strong> – im Fan-Chat, auf der Startseite und mit 🎂 an deinem Steckbrief (nur für Mitglieder sichtbar).</span></label>
+      <label class="check"><input type="checkbox" name="instagram"> <span><strong>Auf Instagram gratulieren</strong> – die Fanwelt darf dir mit deinem Fanwelt-Namen auf Instagram gratulieren (und dich markieren, wenn du oben deinen Instagram-Namen angegeben hast).</span></label>
+      <p class="meta">🎁 Kleines Extra: Wer seinen Geburtstag mindestens 7 Tage vorher einträgt, bekommt an seinem Geburtstag die Sammelkarte „Happy Birthday“.</p>
+      <div class="actions"><button class="btn" type="submit">Speichern</button><button class="btn btn-ghost" type="button" id="geb-weg" hidden>Geburtstag entfernen</button></div>
+      <div class="msg" aria-live="polite"></div>
+    </form>
     <form class="card form" id="passwort">
       <h2>Passwort ändern</h2>
       <div class="field"><label for="p_pw">Neues Passwort <small>(mind. 10 Zeichen)</small></label><input id="p_pw" name="pw" type="password" minlength="10" autocomplete="new-password" required></div>
@@ -76,6 +90,40 @@ pf.addEventListener('submit', async e => {
   vorschauNachSpeichern = false;
 });
 
+// ---------- 🎂 Geburtstag ----------
+const gf = document.getElementById('geburtstag');
+const gebWeg = document.getElementById('geb-weg');
+const gebStil = document.createElement('style');
+gebStil.textContent = '#geburtstag .geb-felder{display:grid;grid-template-columns:1fr 2fr;gap:.8rem} #geburtstag .check{align-items:flex-start}';
+document.head.append(gebStil);
+function gebZeigen(g) {
+  gf.elements['tag'].value = g?.tag ?? '';
+  gf.elements['monat'].value = g?.monat ?? '';
+  gf.elements['fanwelt'].checked = g ? !!g.fanwelt : true;
+  gf.elements['instagram'].checked = !!g?.instagram;
+  gebWeg.hidden = !g;
+}
+supabase.rpc('mein_geburtstag').then(({ data, error }) => {
+  if (error) { gf.hidden = true; return; }   // update-100 fehlt noch
+  gebZeigen(data);
+}, () => { gf.hidden = true; });
+gf.addEventListener('submit', async e => {
+  e.preventDefault();
+  const tag = Number(gf.elements['tag'].value), monat = Number(gf.elements['monat'].value);
+  const msg = gf.querySelector('.msg');
+  if (!tag || !monat) { msg.innerHTML = msgHtml('Bitte wähle Tag und Monat aus.', 'error'); return; }
+  const { data, error } = await supabase.rpc('geburtstag_speichern', { p_tag: tag, p_monat: monat,
+    p_fanwelt: gf.elements['fanwelt'].checked, p_instagram: gf.elements['instagram'].checked });
+  msg.innerHTML = error ? msgHtml(deFehler(error), 'error') : msgHtml(`Gespeichert! Wir merken uns den ${tag}. ${MONATE[monat - 1]} 🎂`, 'ok');
+  if (!error) gebZeigen(data);
+});
+gebWeg.addEventListener('click', async () => {
+  if (!confirm('Deinen Geburtstag wirklich entfernen?')) return;
+  const { error } = await supabase.rpc('geburtstag_speichern', { p_tag: null, p_monat: null, p_fanwelt: null, p_instagram: null });
+  gf.querySelector('.msg').innerHTML = error ? msgHtml(deFehler(error), 'error') : msgHtml('Dein Geburtstag wurde entfernt.', 'ok');
+  if (!error) gebZeigen(null);
+});
+
 // ---------- Passwort ----------
 const pw = document.getElementById('passwort');
 pw.addEventListener('submit', async e => {
@@ -105,6 +153,7 @@ document.getElementById('export').addEventListener('click', async () => {
     exportiert_am: new Date().toISOString(),
     konto: { email: user.email, registriert_am: user.created_at, letzte_anmeldung: user.last_sign_in_at },
     profil: prof.data, lieblingssongs: (await supabase.from('profil_lieblingssongs').select('album,song,updated_at')).data || [],
+    geburtstag: (await supabase.rpc('mein_geburtstag').then(r => r.data, () => null)) || null,
     sammelkarten: (await supabase.from('sammel_freischaltungen').select('karte_id,punkte,freigeschaltet_am,rueckwirkend')).data || [],
     top_listen: (await supabase.from('rankings').select('album,songs,oeffentlich,updated_at')).data || [], konzerterlebnisse: berichte.data || [], gaestebuch: gb.data || [], chat_nachrichten: chat.data || [],
   };
