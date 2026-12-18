@@ -1,5 +1,9 @@
 import { supabase, initLayout, configured, getUser, getProfile, esc, fmtDate, nl2p, msgHtml } from '../app.js';
 
+// Zeitpunkt des letzten Besuchs merken, bevor der Gästebuch-Hinweis ihn auf „jetzt“ setzt
+let zuletzt = null;
+try { zuletzt = localStorage.getItem('fanwelt-gb-gelesen'); } catch {}
+
 await initLayout({ requireLogin: true });
 
 const formWrap = document.getElementById('form-wrap');
@@ -12,8 +16,9 @@ async function laden() {
     .select('id,nachricht,created_at,user_id,profiles(username)')
     .eq('sichtbar', true).order('created_at', { ascending: false }).limit(100);
   if (error) { liste.innerHTML = msgHtml(error.message, 'error'); return; }
-  liste.innerHTML = data.length ? data.map(g => `<article class="card pad">
-      <p class="meta"><strong>${esc(g.profiles?.username || 'Fan')}</strong> · ${fmtDate(g.created_at, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+  const istNeu = g => zuletzt && user && g.user_id !== user.id && g.created_at > zuletzt;
+  liste.innerHTML = data.length ? data.map(g => `<article class="card pad${istNeu(g) ? ' gb-neu' : ''}">
+      <p class="meta">${istNeu(g) ? '<span class="gb-neu-label">Neu</span> ' : ''}<strong>${esc(g.profiles?.username || 'Fan')}</strong> · ${fmtDate(g.created_at, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
       ${nl2p(g.nachricht)}
       ${user && (g.user_id === user.id || profile?.is_admin) ? `<button class="btn btn-small btn-danger" data-del="${g.id}">Löschen</button>` : ''}
     </article>`).join('')
@@ -45,5 +50,13 @@ if (!user) {
     if (!error) { form.reset(); laden(); window.dispatchEvent(new Event('fanwelt:aktion')); }
   });
 }
+
+// Neuer Eintrag, während man im Gästebuch ist → Liste aktualisieren
+window.addEventListener('fanwelt:gaestebuch-neu', () => laden());
+
+const stil = document.createElement('style');
+stil.textContent = `.gb-neu{box-shadow:0 0 0 2px #b8892c inset}
+.gb-neu-label{display:inline-block;background:#b8892c;color:#fff;font-size:.72em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.15em .55em;border-radius:999px;vertical-align:.1em}`;
+document.head.append(stil);
 
 laden();

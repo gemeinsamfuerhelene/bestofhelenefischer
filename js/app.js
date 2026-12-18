@@ -515,6 +515,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     }, () => {});
   }
   if (user && configured) import('./chat-hinweis.js').then(m => m.starten(user, page)).catch(() => {});
+  if (user && configured) import('./gaestebuch-hinweis.js').then(m => m.starten(user, page)).catch(() => {});
   if (user && configured) {
     if (SAMMELALBUM_FUER_ALLE || profile?.is_admin) import('./sammelalbum-popup.js').then(m => m.starten()).catch(() => {});
     else supabase.rpc('sammel_besuch').then(() => {}, () => {});   // still: nur Besuchstage mitzählen
