@@ -520,6 +520,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     let schon = null; try { schon = localStorage.getItem('fanwelt-geb-tick'); } catch {}
     if (schon !== tag) supabase.rpc('geburtstag_tick').then(({ error }) => { if (!error) try { localStorage.setItem('fanwelt-geb-tick', tag); } catch {} }, () => {});
   }
+  if (configured) import('./menue-neu.js').then(m => m.starten(user, page)).catch(() => {});
   if (user && configured) import('./gaestebuch-hinweis.js').then(m => m.starten(user, page)).catch(() => {});
   if (user && configured) {
     if (SAMMELALBUM_FUER_ALLE || profile?.is_admin) import('./sammelalbum-popup.js').then(m => m.starten()).catch(() => {});
