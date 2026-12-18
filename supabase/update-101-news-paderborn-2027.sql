@@ -9,8 +9,8 @@ select 'Helene kommt nach Paderborn: Zwei Konzerte zum 1250. Stadtjubiläum! �
 
 Paderborn feiert 2027 seinen 1250. Geburtstag – und Helene feiert mit! Zum Stadtjubiläum gibt sie zwei Konzerte unter dem Titel „Helene Fischer – Das Konzert live mit Band“ auf dem Maspernplatz:
 
-📅 Freitag, 13. August 2027
-📅 Sonntag, 15. August 2027
+📅 Freitag, 13. August 2027, 20:30 Uhr
+📅 Sonntag, 15. August 2027, 18:00 Uhr
 
 Dazwischen, am Samstag, 14. August, steht Roland Kaiser auf derselben Bühne – ein echtes Schlager-Wochenende mit drei Highlights an drei Tagen! 🎉
 
@@ -39,8 +39,9 @@ Quelle: Stadt Paderborn (paderborn.de / paderborn1250.de)'::text as inhalt,
 update public.news set titel = 'Helene kommt nach Paderborn: Zwei Konzerte zum 1250. Stadtjubiläum! 🎤'
  where titel = 'Helene kommt nach Paderborn: Zwei Konzerte zum Stadtjubiläum 2027! 🎤'
    and not exists (select 1 from public.news where titel = 'Helene kommt nach Paderborn: Zwei Konzerte zum 1250. Stadtjubiläum! 🎤');
-update public.konzerte set tour = 'Das Konzert live mit Band – 1250 Jahre Paderborn'
- where stadt = 'Paderborn' and tour = 'Das Konzert live mit Band – Stadtjubiläum Paderborn 2027';
+update public.konzerte set tour = 'Das Konzert live mit Band – 1250 Jahre Paderborn',
+       uhrzeit = case datum when '2027-08-13' then '20:30' when '2027-08-15' then '18:00' else uhrzeit end
+ where stadt = 'Paderborn' and datum in ('2027-08-13', '2027-08-15');
 
 update public.news n set inhalt = x.inhalt, bild_url = x.bild_url, knopf1_text = x.knopf1_text, knopf1_url = x.knopf1_url,
        knopf2_text = x.knopf2_text, knopf2_url = x.knopf2_url
@@ -51,11 +52,11 @@ select titel, inhalt, bild_url, knopf1_text, knopf1_url, knopf2_text, knopf2_url
  where not exists (select 1 from public.news n where n.titel = x.titel);
 
 -- Live-Termine
-insert into public.konzerte (datum, stadt, location, land, tour, ticket_url, hinweis)
-select d::date, 'Paderborn', 'Maspernplatz', 'Deutschland', 'Das Konzert live mit Band – 1250 Jahre Paderborn',
+insert into public.konzerte (datum, uhrzeit, stadt, location, land, tour, ticket_url, hinweis)
+select d::date, u, 'Paderborn', 'Maspernplatz', 'Deutschland', 'Das Konzert live mit Band – 1250 Jahre Paderborn',
        'https://www.reservix.de', h
-  from (values ('2027-08-13', 'Vorverkauf ab 20.12.2026: 9 Uhr Kreis Paderborn, 18 Uhr bundesweit.'),
-               ('2027-08-15', 'Vergünstigte Tickets für Kinder und Jugendliche. Vorverkauf ab 20.12.2026: 9 Uhr Kreis Paderborn, 18 Uhr bundesweit.')) v(d, h)
+  from (values ('2027-08-13', '20:30', 'Vorverkauf ab 20.12.2026: 9 Uhr Kreis Paderborn, 18 Uhr bundesweit.'),
+               ('2027-08-15', '18:00', 'Vergünstigte Tickets für Kinder und Jugendliche. Vorverkauf ab 20.12.2026: 9 Uhr Kreis Paderborn, 18 Uhr bundesweit.')) v(d, u, h)
  where not exists (select 1 from public.konzerte k where k.datum = v.d::date and k.stadt = 'Paderborn');
 
 select id, titel, created_at from public.news order by created_at desc limit 3;
