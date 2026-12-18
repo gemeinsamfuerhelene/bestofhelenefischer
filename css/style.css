@@ -2595,6 +2595,7 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .chat-mention-ort { display: flex; justify-content: center; padding: .6rem 1rem 0; }
 .chat-mention-ort .chat-mention-hinweis { margin: 0; }
 #neu.chat-neu { left: 50% !important; right: auto !important; width: max-content !important; max-width: calc(100% - 2rem); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+#neu.chat-neu { font-size: .66rem !important; letter-spacing: .1em !important; padding: .42rem .95rem !important; min-height: 0 !important; line-height: 1.3 !important; }
 /* =========================================================
    🎁 Verlosung (update-95)
    ========================================================= */
