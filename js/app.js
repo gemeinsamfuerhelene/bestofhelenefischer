@@ -308,6 +308,7 @@ const MENUE = [
     ['erlebnisse.html', 'Fan-Erlebnisse', 'Konzertberichte & Fotos'],
     ['chat.html', 'Fan-Chat', 'Live mit anderen Fans schreiben'],
     ['gaestebuch.html', 'Gästebuch', 'Grüße an alle'],
+    ['song-contest.html', '🎤 Song Contest', 'Helene Fischer Song Contest 2027'],
     ['voting.html', 'Fan-Voting', 'Abstimmen & alle Ergebnisse'],
   ]],
   ['Magazin', [
@@ -369,13 +370,14 @@ export async function initLayout({ requireLogin = false } = {}) {
     const weihnacht = heute >= '2026-12-12' || profile?.is_admin
       ? [['weihnachten.html', festzeit ? '🎄 Fanwelt-Weihnacht' : 'Weihnachtsarchiv', festzeit ? 'Gestalte deine Weihnachtskugel' : 'Unsere Weihnachtsbäume']] : [];
     // Mitglieder-Menü: „Mitmachen“ bündelt alles, wo man selbst aktiv wird
-    const fans = MENUE.find(([n]) => n === 'Fans')[1].filter(([h]) => h !== 'voting.html');
+    const fans = MENUE.find(([n]) => n === 'Fans')[1].filter(([h]) => h !== 'voting.html' && h !== 'song-contest.html');
     const gruppen = [
       MENUE[0],
       ['Fans', [...fans, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]],
       ['Mitmachen', [
         ...weihnacht,
         ...(VERLOSUNG_LAEUFT() || profile?.is_admin ? [['verlosung.html', '🎁 Verlosung', 'Gewinne die neue Single-CD']] : []),
+        ['song-contest.html', '🎤 Song Contest', 'Helene Fischer Song Contest 2027'],
         ['voting.html', 'Fan-Voting', 'Abstimmen & alle Ergebnisse'],
         ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', 'Karten sammeln & Punkte holen']] : []),
         ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
