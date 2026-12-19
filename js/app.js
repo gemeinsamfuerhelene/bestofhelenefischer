@@ -308,7 +308,7 @@ const MENUE = [
     ['erlebnisse.html', 'Fan-Erlebnisse', 'Konzertberichte & Fotos'],
     ['chat.html', 'Fan-Chat', 'Live mit anderen Fans schreiben'],
     ['gaestebuch.html', 'Gästebuch', 'Grüße an alle'],
-    ['voting.html', 'Fan-Voting', 'Das Ergebnis: Top 20 aus „WIR“'],
+    ['voting.html', 'Fan-Voting', 'Abstimmen & alle Ergebnisse'],
   ]],
   ['Magazin', [
     ['news.html', 'News', 'Neuigkeiten rund um Helene'],
@@ -376,7 +376,7 @@ export async function initLayout({ requireLogin = false } = {}) {
       ['Mitmachen', [
         ...weihnacht,
         ...(VERLOSUNG_LAEUFT() || profile?.is_admin ? [['verlosung.html', '🎁 Verlosung', 'Gewinne die neue Single-CD']] : []),
-        ['voting.html', 'Fan-Voting', 'Das Ergebnis: Top 20 aus „WIR“'],
+        ['voting.html', 'Fan-Voting', 'Abstimmen & alle Ergebnisse'],
         ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', 'Karten sammeln & Punkte holen']] : []),
         ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
       ]],

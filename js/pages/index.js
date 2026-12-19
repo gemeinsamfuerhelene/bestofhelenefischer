@@ -113,6 +113,7 @@ async function gastVorschau() {
 }
 
 // ---------- Fan-Voting: Hinweis-Band auf der Startseite (für alle) ----------
+const ERGEBNIS_BAND_BIS = new Date('2026-12-19T00:00:00+01:00').getTime();
 async function votingBanner() {
   const { data } = await supabase.from('votings').select('*');
   if (!data?.length) return;
@@ -122,6 +123,8 @@ async function votingBanner() {
     || data.filter(x => t(x)[0] > jetzt && t(x)[0] - jetzt < 14 * tag).sort((a, b) => t(a)[0] - t(b)[0])[0]
     || data.filter(x => t(x)[1] <= jetzt && jetzt - t(x)[1] < 7 * tag).sort((a, b) => t(b)[1] - t(a)[1])[0];
   if (!v) return;
+  // Ergebnis ist überall gepostet → ab dem 19.12. kein Ergebnis-Band mehr, damit die ZDF-Show direkt unter der Begrüßung steht
+  if (v.ergebnis_frei && jetzt >= ERGEBNIS_BAND_BIS && jetzt >= t(v)[1]) return;
   const [s, e] = t(v);
   const rest = ms => { const d = Math.floor(ms / tag), h = Math.floor(ms % tag / 36e5);
     return d >= 1 ? `noch ${d} ${d === 1 ? 'Tag' : 'Tage'}` : h >= 1 ? `noch ${h} ${h === 1 ? 'Stunde' : 'Stunden'}` : 'nur noch kurz'; };

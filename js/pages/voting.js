@@ -60,7 +60,8 @@ const regeln = `<ul class="vt-regeln">
 if (!configured) inhalt.innerHTML = msgHtml('Die Seite ist noch nicht eingerichtet.', 'warn');
 else {
   const { data: liste, error } = await supabase.from('votings').select('*');
-  const v = error ? null : waehle(liste || []);
+  const gewuenscht = Number(new URLSearchParams(location.search).get('id')) || null;   // ?id=… → Voting aus dem Archiv
+  const v = error ? null : ((liste || []).find(x => x.id === gewuenscht && Date.now() >= new Date(x.ende_am)) || waehle(liste || []));
   if (!v) {
     inhalt.innerHTML = `<header class="vt-kopf"><p class="eyebrow">Fan-Voting</p><h1 class="fb-titel">Fan-<span class="schrift">Voting</span></h1>
       <p class="vt-intro">Gerade läuft kein Voting. Schau bald wieder vorbei – das nächste kommt bestimmt!</p></header>`;
@@ -69,6 +70,7 @@ else {
     const status = jetzt < new Date(v.start_am) ? 'vor' : jetzt < new Date(v.ende_am) ? 'laeuft' : 'vorbei';
     if (status === 'vorbei') await ergebnisZeigen(v);
     else await abstimmungZeigen(v, status);
+    archivAnhaengen(liste || [], v);
   }
 }
 
@@ -277,4 +279,35 @@ function gastAnsicht(v, status) {
       </div>
     </div>`;
   countdownStarten();
+}
+
+// ---------- 🗂️ Archiv: alle beendeten Votings mit Ergebnis ----------
+function archivAnhaengen(liste, aktuell) {
+  const alt = liste.filter(x => x.id !== aktuell.id && x.ergebnis_frei && Date.now() >= new Date(x.ende_am))
+    .sort((a, b) => new Date(b.ende_am) - new Date(a.ende_am));
+  const zurueck = new URLSearchParams(location.search).get('id') && waehle(liste)?.id !== aktuell.id;
+  if (!alt.length && !zurueck) return;
+  const monat = d => new Date(d).toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
+  if (!document.getElementById('vt-archiv-stil')) {
+    const st = document.createElement('style'); st.id = 'vt-archiv-stil';
+    st.textContent = `.vt-archiv{margin:3rem 0 1rem;padding-top:2rem;border-top:1px solid rgba(243,220,140,.25)}
+.vt-archiv h2{font-family:Cardo,Georgia,serif;font-weight:400;margin:0 0 1rem}
+.vt-archiv-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;list-style:none;padding:0;margin:0}
+.vt-archiv-liste a{display:flex;flex-direction:column;gap:.25rem;padding:1rem 1.2rem;border-radius:16px;border:1px solid rgba(243,220,140,.35);background:rgba(255,255,255,.04);color:inherit;text-decoration:none;transition:background .2s,border-color .2s}
+.vt-archiv-liste a:hover{background:rgba(243,220,140,.1);border-color:#f3dc8c}
+.vt-archiv-liste .eyebrow{margin:0}
+.vt-archiv-liste strong{font-size:1.05rem}
+.vt-archiv-liste span.meta{margin:0}
+.vt-archiv-zurueck{display:inline-block;margin-bottom:1rem}`;
+    document.head.append(st);
+  }
+  const sec = document.createElement('section');
+  sec.className = 'vt-archiv';
+  sec.setAttribute('aria-labelledby', 'vt-archiv-titel');
+  sec.innerHTML = `${zurueck ? '<a class="btn btn-ghost btn-small vt-archiv-zurueck" href="voting.html">← Zum aktuellen Voting</a>' : ''}
+    ${alt.length ? `<h2 id="vt-archiv-titel">🗂️ Voting-Archiv</h2>
+    <ul class="vt-archiv-liste">${alt.map(x => `<li><a href="voting.html?id=${x.id}">
+      <span class="eyebrow">${esc(monat(x.ende_am))}</span><strong>${esc(x.titel)}</strong>
+      <span class="meta">${x.album ? 'Album „' + esc(x.album) + '“ · ' : ''}Ergebnis ansehen →</span></a></li>`).join('')}</ul>` : ''}`;
+  inhalt.append(sec);
 }

@@ -1268,3 +1268,28 @@ async function weihnachtenZeigen(body) {
   }
   laden();
 }
+
+// ---------- 📱 Admin-Tabellen auf dem Handy als Kärtchen ----------
+(() => {
+  const st = document.createElement('style');
+  st.textContent = `@media (max-width:700px){
+.table-wrap:has(.admin-tabelle){overflow:visible;border:0;background:none}
+.admin-tabelle,.admin-tabelle tbody,.admin-tabelle tr,.admin-tabelle td{display:block;width:100%}
+.admin-tabelle thead{display:none}
+.admin-tabelle tr{margin:0 0 .8rem;padding:.7rem .95rem;border:1px solid var(--border,rgba(255,255,255,.15));border-radius:14px;background:var(--surface,rgba(255,255,255,.04))}
+.admin-tabelle tr.ei-admin-pruefen{border-color:#e9c46a;box-shadow:0 0 0 1px rgba(233,196,106,.35) inset;background:rgba(233,196,106,.12)}
+.admin-tabelle tr td{background:none!important}
+.admin-tabelle td{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.32rem 0;border:0;text-align:right}
+.admin-tabelle td::before{content:attr(data-label);flex:none;text-align:left;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.admin-tabelle td:not([data-label])::before,.admin-tabelle td[data-label=""]::before{content:none}
+.admin-tabelle td[data-label=""]{justify-content:flex-end;flex-wrap:wrap;padding-top:.55rem}
+.admin-tabelle td:empty{display:none}}`;
+  document.head.append(st);
+  const beschriften = () => document.querySelectorAll('.admin-tabelle:not([data-beschriftet])').forEach(t => {
+    const koepfe = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => td.setAttribute('data-label', koepfe[i] || '')));
+    t.dataset.beschriftet = '1';
+  });
+  new MutationObserver(beschriften).observe(document.body, { childList: true, subtree: true });
+  beschriften();
+})();
