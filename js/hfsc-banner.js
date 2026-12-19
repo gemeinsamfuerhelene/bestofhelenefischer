@@ -38,6 +38,7 @@ background:radial-gradient(120% 140% at 15% 40%,#7a0d18 0%,#4a0710 55%,#22030a 1
 .hb-knoepfe{display:flex;gap:.7rem;flex-wrap:wrap}
 .hb-modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:1rem}
 .hb-modal video{max-height:86vh;max-width:min(92vw,480px);border-radius:14px;display:block}
+.hb-quelle{max-width:min(92vw,480px);margin:.5rem auto 0;font-size:.72rem;line-height:1.4;color:#f6dede;text-align:center}.hb-quelle a{color:#f3dc8c}
 .hb-zu{position:absolute;top:1rem;right:1rem;width:48px;height:48px;border-radius:50%;border:0;font-size:1.6rem;cursor:pointer}
 @media (max-width:640px){.hb{flex-direction:column;text-align:center;gap:1rem;padding:1.4rem 1.1rem}.hb-logo{width:60%}.hb-cd,.hb-knoepfe{justify-content:center}.hb-cd small{width:100%;margin:0}.hb-cd div{min-width:3.1rem}}
 </style>
@@ -56,7 +57,7 @@ background:radial-gradient(120% 140% at 15% 40%,#7a0d18 0%,#4a0710 55%,#22030a 1
   ziel.querySelector('.hb-trailer').onclick = () => {
     const d = document.createElement('div');
     d.className = 'hb-modal'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Trailer zum Helene Fischer Song Contest');
-    d.innerHTML = '<button type="button" class="hb-zu" aria-label="Schließen">×</button><video src="video/hfsc-2027-trailer.mp4" controls autoplay playsinline></video>';
+    d.innerHTML = '<button type="button" class="hb-zu" aria-label="Schließen">×</button><div><video src="video/hfsc-2027-trailer.mp4" controls autoplay playsinline></video><p class="hb-quelle">Musik: M.-A. Charpentier, Te Deum H.146, Prélude – Collegium Instrumentale Carmeli, Ltg. Michael Stenov (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via IMSLP) · Trailer: Helene Fischer Fanwelt (CC BY-SA 4.0)</p></div>';
     const zu = () => d.remove();
     d.onclick = e => { if (e.target === d || e.target.closest('.hb-zu')) zu(); };
     document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { zu(); document.removeEventListener('keydown', esc); } });

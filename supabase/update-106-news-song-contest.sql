@@ -25,15 +25,16 @@ Euer Mike – Kogario
 Eine inoffizielle Aktion der Helene Fischer Fanwelt – keine Aktion von Helene Fischer, ihrem Label oder der EBU.'::text as inhalt,
 'img/news-hfsc-2027.jpg'::text as bild_url,
 'video/hfsc-2027-trailer.mp4'::text as video_url,
+'Musik: M.-A. Charpentier, Te Deum H.146, Prélude – Collegium Instrumentale Carmeli, Ltg. Michael Stenov (CC BY-SA 4.0, via IMSLP) · Trailer: Helene Fischer Fanwelt (CC BY-SA 4.0)'::text as bild_quelle,
 '🎤 Zum Song Contest'::text as knopf1_text, 'song-contest.html'::text as knopf1_url,
 '💬 Zum Fan-Chat'::text as knopf2_text, 'chat.html'::text as knopf2_url;
 
-update public.news n set inhalt = x.inhalt, bild_url = x.bild_url, video_url = x.video_url, knopf1_text = x.knopf1_text, knopf1_url = x.knopf1_url,
+update public.news n set inhalt = x.inhalt, bild_url = x.bild_url, video_url = x.video_url, bild_quelle = x.bild_quelle, knopf1_text = x.knopf1_text, knopf1_url = x.knopf1_url,
        knopf2_text = x.knopf2_text, knopf2_url = x.knopf2_url
   from neue_news x where n.titel = x.titel;
 
-insert into public.news (titel, inhalt, bild_url, video_url, knopf1_text, knopf1_url, knopf2_text, knopf2_url, veroeffentlicht, created_at)
-select titel, inhalt, bild_url, video_url, knopf1_text, knopf1_url, knopf2_text, knopf2_url, true, now() from neue_news x
+insert into public.news (titel, inhalt, bild_url, video_url, bild_quelle, knopf1_text, knopf1_url, knopf2_text, knopf2_url, veroeffentlicht, created_at)
+select titel, inhalt, bild_url, video_url, bild_quelle, knopf1_text, knopf1_url, knopf2_text, knopf2_url, true, now() from neue_news x
  where not exists (select 1 from public.news n where n.titel = x.titel);
 
 select id, titel, created_at from public.news order by created_at desc limit 3;
