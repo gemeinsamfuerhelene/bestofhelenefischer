@@ -2632,3 +2632,8 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .chat-team.geb-badge { background: linear-gradient(135deg, #b8892c, #e9c46a); color: #3a0409; }
 .geb-hinweis { margin: .3rem 0 .8rem; padding: .55rem .8rem; border-radius: 10px; background: rgba(233,196,106,.14); border: 1px solid rgba(233,196,106,.45); font-size: .95rem; }
 .geb-hinweis a { color: #f3dc8c; }
+
+/* 🎤 Song Contest: Logo statt Symbol, wenn eine News kein eigenes Bild hat */
+.news-grafik.news-contest { background: radial-gradient(120% 140% at 30% 40%, #7a0d18 0%, #4a0710 55%, #22030a 100%); }
+.news-logo { position: relative; width: 46%; max-width: 220px; height: auto; filter: drop-shadow(0 0 18px rgba(255, 217, 138, .35)); }
+.news-gross .news-logo { max-width: 300px; }

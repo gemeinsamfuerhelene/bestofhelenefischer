@@ -132,6 +132,9 @@ export function newsKnoepfe(n, klein = false) {
 
 // ---------- News: Thema erkennen & kleine Infografik ----------
 const NEWS_THEMEN = [
+  // Song Contest vor allem anderen – sonst greift „Song“ → Musik
+  { key: 'contest', label: 'Song Contest', re: /song[- ]?contest/i,
+    icon: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/>' },
   // Sammelalbum vor „Musik“ prüfen – sonst greift das Wort „Album“
   { key: 'fanwelt', label: 'Neu in der Fanwelt', re: /sammelalbum|sammelkarte|steckbrief|mitgliederliste/i,
     icon: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>' },
@@ -154,7 +157,7 @@ function newsKopf(n, th) {
   const bild = safeUrl(n.bild_url);
   const grafik = `<div class="news-grafik news-${th.key}"${bild ? ' hidden' : ''} aria-hidden="true">
       <svg class="news-welle" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M-10 108 C 70 118, 140 92, 210 100 S 330 118, 410 88"/></svg>
-      <span class="news-icon"><svg viewBox="0 0 24 24">${th.icon}</svg></span>
+      ${th.key === 'contest' ? '<img class="news-logo" src="img/hfsc-herz.svg" alt="">' : `<span class="news-icon"><svg viewBox="0 0 24 24">${th.icon}</svg></span>`}
       ${d ? `<span class="news-datum"><b>${d.toLocaleDateString('de-DE', { day: '2-digit' })}</b>${d.toLocaleDateString('de-DE', { month: 'short' }).replace('.', '')}</span>` : ''}
     </div>`;
   return `<div class="news-kopf">
