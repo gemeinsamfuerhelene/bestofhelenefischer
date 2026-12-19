@@ -66,7 +66,9 @@ background:radial-gradient(120% 140% at 15% 40%,#7a0d18 0%,#4a0710 55%,#22030a 1
   const platzieren = () => {
     const hero = document.querySelector(user ? '#mitglieder > .hero' : '#gast > .hero');
     const sb = document.getElementById('show-banner');
-    const vor = sb && sb.previousElementSibling === hero && sb.childElementCount ? sb : hero;
+    const pb = document.getElementById('pb-banner');
+    let vor = sb && sb.previousElementSibling === hero && sb.childElementCount ? sb : hero;
+    if (pb && pb.isConnected) vor = pb;
     if (vor) vor.after(ziel); else document.querySelector('main')?.prepend(ziel);
   };
   platzieren(); setTimeout(platzieren, 1500);
