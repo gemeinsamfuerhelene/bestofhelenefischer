@@ -37,8 +37,8 @@ background:radial-gradient(120% 140% at 15% 40%,#7a0d18 0%,#4a0710 55%,#22030a 1
 .hb-cd span{font-size:.65rem;opacity:.75}
 .hb-knoepfe{display:flex;gap:.7rem;flex-wrap:wrap}
 .hb-modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:1rem}
-.hb-modal video{max-height:86vh;max-width:min(92vw,480px);border-radius:14px;display:block}
-.hb-quelle{max-width:min(92vw,480px);margin:.5rem auto 0;font-size:.72rem;line-height:1.4;color:#f6dede;text-align:center}.hb-quelle a{color:#f3dc8c}
+.hb-modal video{max-height:80vh;max-width:min(94vw,960px);width:100%;border-radius:14px;display:block}
+.hb-quelle{max-width:min(94vw,960px);margin:.5rem auto 0;font-size:.72rem;line-height:1.4;color:#f6dede;text-align:center}.hb-quelle a{color:#f3dc8c}
 .hb-zu{position:absolute;top:1rem;right:1rem;width:48px;height:48px;border-radius:50%;border:0;font-size:1.6rem;cursor:pointer}
 @media (max-width:640px){.hb{flex-direction:column;text-align:center;gap:1rem;padding:1.4rem 1.1rem}.hb-logo{width:60%}.hb-cd,.hb-knoepfe{justify-content:center}.hb-cd small{width:100%;margin:0}.hb-cd div{min-width:3.1rem}}
 </style>
