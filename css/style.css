@@ -2637,3 +2637,7 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .news-grafik.news-contest { background: radial-gradient(120% 140% at 30% 40%, #7a0d18 0%, #4a0710 55%, #22030a 100%); }
 .news-logo { position: relative; width: 46%; max-width: 220px; height: auto; filter: drop-shadow(0 0 18px rgba(255, 217, 138, .35)); }
 .news-gross .news-logo { max-width: 300px; }
+
+/* Hochkant-Videos (z. B. Reels/Trailer) in News nicht beschneiden */
+.news-video { object-fit: contain; }
+.news-video.news-video-hoch { width: auto; max-width: min(100%, 420px); height: auto; max-height: 82vh; margin: 0 auto; border-radius: 14px; }

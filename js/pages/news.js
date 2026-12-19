@@ -54,7 +54,8 @@ if (configured && !user) {
       <p class="meta" style="margin-top:1rem">${fmtDate(n.created_at)}</p>
       <h1>${esc(n.titel)}</h1>
       ${safeUrl(n.video_url)
-        ? `<video class="card-img news-video" src="${esc(safeUrl(n.video_url))}" ${bild ? `poster="${esc(bild)}"` : ''} controls playsinline preload="none"></video>`
+        ? `<video class="card-img news-video" src="${esc(safeUrl(n.video_url))}" ${bild ? `poster="${esc(bild)}"` : ''} controls playsinline preload="metadata"
+            onloadedmetadata="if(this.videoWidth&&this.videoHeight){this.style.aspectRatio=this.videoWidth+'/'+this.videoHeight;if(this.videoHeight>this.videoWidth){this.classList.add('news-video-hoch');this.removeAttribute('poster')}}"></video>`
         : bild ? `<img class="card-img" src="${esc(bild)}" alt="" onerror="this.remove()">` : ''}
       ${n.bild_quelle ? `<p class="news-quelle">${esc(n.bild_quelle)}</p>` : ''}
       ${nl2p(n.inhalt)}
