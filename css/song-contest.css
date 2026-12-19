@@ -1,0 +1,98 @@
+/* Helene Fischer Song Contest 2027 */
+.sc-kopf { text-align: center; padding: 1.5rem 0 1rem; display: flex; flex-direction: column; align-items: center; }
+.sc-herz { width: min(380px, 78vw); height: auto; filter: drop-shadow(0 0 40px rgba(255, 217, 138, .28)); }
+.sc-hf { margin: .4rem 0 0; font-size: .95rem; font-weight: 600; letter-spacing: .3em; color: #f3dc8c; }
+.sc-titel { margin: 0; font-family: Cardo, Georgia, serif; font-weight: 400; font-size: clamp(2.8rem, 9vw, 4.6rem); line-height: 1.15; padding: 0 .06em .16em; margin-bottom: -.16em;
+  background: linear-gradient(180deg, #fffaf0 0%, #fbe9b8 45%, #e2b85a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sc-jahr { margin: 0; font-size: .95rem; font-weight: 700; letter-spacing: .35em; color: #f3dc8c; }
+.sc-slogan { margin: .7rem 0 0; font-family: Cardo, Georgia, serif; font-style: italic; font-size: 1.35rem; color: #ffe7a8; }
+.sc-countdown { margin-top: 1.4rem; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+.sc-countdown .sc-cd-text { margin: 0; font-size: .8rem; letter-spacing: .25em; font-weight: 700; color: #f3dc8c; text-transform: uppercase; }
+.sc-cd-zahlen { display: flex; gap: .6rem; }
+.sc-cd-zahlen div { min-width: 4.2rem; padding: .6rem .4rem; border: 1px solid rgba(243, 220, 140, .45); border-radius: 14px; background: rgba(0, 0, 0, .2); }
+.sc-cd-zahlen b { display: block; font-family: Cardo, Georgia, serif; font-weight: 400; font-size: 1.9rem; line-height: 1; color: #fff; }
+.sc-cd-zahlen span { font-size: .7rem; opacity: .75; letter-spacing: .08em; }
+
+.sc-block { margin: 2.6rem 0; }
+.sc-block h2 { font-family: Cardo, Georgia, serif; font-weight: 400; margin: 0 0 .4rem; }
+
+/* aktuelle Runde */
+.sc-runde { border: 1px solid rgba(243, 220, 140, .35); border-radius: 22px; padding: 1.4rem 1.4rem 1.6rem; background: rgba(255, 255, 255, .04); }
+.sc-runde-kopf { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+.sc-feder { width: 14px; height: 38px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset; }
+.sc-runde-kopf .eyebrow { margin: 0; }
+.sc-runde-kopf h2 { margin: .1rem 0 0; font-size: 1.7rem; }
+.sc-stimmzettel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; margin-top: 1.2rem; }
+@media (max-width: 760px) { .sc-stimmzettel { grid-template-columns: 1fr; } }
+.sc-plaetze { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.sc-platz { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .45rem .55rem; border-radius: 12px;
+  border: 1px dashed rgba(243, 220, 140, .35); min-height: 2.9rem; }
+.sc-platz.voll { border-style: solid; background: rgba(243, 220, 140, .08); }
+.sc-pkt { display: inline-flex; align-items: center; justify-content: center; height: 2.1rem; border-radius: 9px; font-weight: 800; font-size: 1.05rem;
+  background: linear-gradient(180deg, #f3dc8c, #c9952f); color: #3a0409; }
+.sc-platz[data-pos="0"] .sc-pkt { background: linear-gradient(180deg, #fff3c8, #e2b85a); box-shadow: 0 0 14px rgba(255, 217, 138, .55); }
+.sc-platz-song { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-platz-song:empty::before { content: 'frei'; opacity: .45; font-style: italic; }
+.sc-platz-knoepfe { display: flex; gap: .25rem; }
+.sc-mini { min-width: 2.2rem; min-height: 2.2rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(0, 0, 0, .25); color: inherit; font: inherit; cursor: pointer; }
+.sc-mini:disabled { opacity: .3; cursor: default; }
+.sc-songs { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.sc-song { width: 100%; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .6rem .8rem; border-radius: 12px; text-align: left;
+  border: 1px solid rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .04); color: inherit; font: inherit; cursor: pointer; min-height: 2.9rem; }
+.sc-song:hover:not(:disabled) { border-color: #f3dc8c; }
+.sc-song.vergeben { opacity: .5; }
+.sc-song .sc-nr { opacity: .55; font-variant-numeric: tabular-nums; }
+.sc-song .sc-hat { font-weight: 800; color: #f3dc8c; }
+.sc-aktionen { margin-top: 1rem; display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
+.sc-region { display: flex; gap: .7rem; flex-wrap: wrap; align-items: end; margin-top: 1rem; }
+.sc-region select { min-width: 16rem; }
+
+/* Qualifikanten-Board */
+.sc-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; margin-top: 1rem; }
+.sc-board-album { border-radius: 16px; padding: .9rem 1rem; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1); }
+.sc-board-album h3 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .6rem; font-size: 1rem; }
+.sc-board-album h3 .sc-feder { width: 9px; height: 24px; }
+.sc-board-album h3 small { margin-left: auto; font-weight: 400; opacity: .6; font-size: .8rem; }
+.sc-board-album ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.sc-board-album li { padding: .35rem .6rem; border-radius: 8px; background: rgba(0, 0, 0, .2); font-size: .92rem; }
+.sc-board-album li.offen { opacity: .45; font-style: italic; }
+.sc-board-album li.drin::before { content: '✓ '; color: #f3dc8c; font-weight: 700; }
+
+/* Fahrplan */
+.sc-plan { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .45rem; }
+.sc-plan li { display: grid; grid-template-columns: 3.4rem 7.5rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .6rem .9rem; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .08); }
+.sc-plan li.jetzt { border-color: #f3dc8c; background: rgba(243, 220, 140, .1); }
+.sc-plan li.fertig { opacity: .7; }
+.sc-plan .sc-woche { font-weight: 700; color: #f3dc8c; font-size: .85rem; letter-spacing: .08em; }
+.sc-plan .sc-zeit { font-size: .85rem; opacity: .8; }
+.sc-plan .sc-name { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+.sc-plan .sc-name .sc-feder { width: 8px; height: 22px; }
+.sc-plan .sc-status { font-size: .8rem; opacity: .85; white-space: nowrap; }
+@media (max-width: 600px) { .sc-plan li { grid-template-columns: 3rem minmax(0, 1fr); } .sc-plan .sc-zeit { grid-column: 2; grid-row: 2; } .sc-plan .sc-name { grid-column: 2; grid-row: 1; } .sc-plan .sc-status { grid-column: 2; } }
+
+/* Ergebnis */
+.sc-ergebnis { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.sc-ergebnis th, .sc-ergebnis td { padding: .5rem .6rem; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.sc-ergebnis td.z, .sc-ergebnis th.z { text-align: right; font-variant-numeric: tabular-nums; }
+.sc-ergebnis tr.weiter td:first-child { color: #f3dc8c; font-weight: 700; }
+.sc-badge { display: inline-block; margin-left: .4rem; padding: .1rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; background: #f3dc8c; color: #3a0409; }
+.sc-regeln ul { padding-left: 1.2rem; }
+.sc-regeln li { margin: .4rem 0; }
+
+/* gegen die Theme-Überschriften (Großbuchstaben, andere Schrift) absichern */
+html .sc-kopf h1.sc-titel, html[data-theme] .sc-kopf h1.sc-titel {
+  font-family: Cardo, Georgia, serif !important; text-transform: none !important; letter-spacing: .02em !important; font-weight: 400 !important;
+  font-size: clamp(2.8rem, 9vw, 4.6rem) !important; line-height: 1.15 !important;
+  background: linear-gradient(180deg, #fffaf0 0%, #fbe9b8 45%, #e2b85a 100%) !important; -webkit-background-clip: text !important; background-clip: text !important;
+  color: transparent !important; -webkit-text-fill-color: transparent; }
+html[data-theme] .sc-kopf p.sc-slogan { font-family: Cardo, Georgia, serif !important; font-style: italic !important; font-size: 1.35rem !important; }
+.sc-plan li { grid-template-columns: 5.2rem 7.5rem minmax(0, 1fr) auto; }
+.sc-plan .sc-woche { white-space: nowrap; }
+/* Handy: erst die Songs antippen, darunter die Punkteliste zum Sortieren */
+@media (max-width: 760px) { .sc-stimmzettel > section:first-child { order: 2; } .sc-stimmzettel > section:last-child { order: 1; } }
+@media (max-width: 600px) { .sc-plan li { grid-template-columns: 4.8rem minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  html[data-theme] .sc-kopf p.sc-slogan, .sc-kopf p.sc-slogan { font-size: 1.08rem !important; }
+  .sc-countdown .sc-cd-text { letter-spacing: .14em; font-size: .72rem; }
+  .sc-cd-zahlen div { min-width: 3.6rem; }
+}
