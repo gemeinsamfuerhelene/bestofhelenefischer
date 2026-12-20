@@ -2641,3 +2641,12 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 /* Hochkant-Videos (z. B. Reels/Trailer) in News nicht beschneiden */
 .news-video { object-fit: contain; }
 .news-video.news-video-hoch { width: auto; max-width: min(100%, 420px); height: auto; max-height: 82vh; margin: 0 auto; border-radius: 14px; }
+
+/* Sammelalbum: neue Karten (10 Tage) */
+.sa-eintrag { position: relative; }
+.sa-neu-badge { position: absolute; top: -.55rem; left: 50%; transform: translateX(-50%); z-index: 3; background: linear-gradient(180deg,#fff3c4,#f3dc8c); color: #5a0b13;
+  font-size: .68rem; font-weight: 800; letter-spacing: .12em; padding: .2rem .6rem; border-radius: 999px; box-shadow: 0 0 14px rgba(243,220,140,.6); white-space: nowrap; pointer-events: none; }
+.sa-neu .sk, .sa-neu .sk-dreh { box-shadow: 0 0 0 2px rgba(243,220,140,.55), 0 0 22px rgba(243,220,140,.35); border-radius: 14px; }
+.sa-neu-zahl { font-size: .78rem; font-weight: 700; color: #5a0b13; background: #f3dc8c; border-radius: 999px; padding: .1rem .55rem; margin-left: .4rem; white-space: nowrap; align-self: center; font-family: inherit; }
+.sa-neu-hinweis { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; padding: .8rem 1.1rem; margin: 0 0 1rem;
+  border: 1px solid rgba(243,220,140,.5); background: linear-gradient(90deg, rgba(243,220,140,.14), rgba(243,220,140,.04)); }
