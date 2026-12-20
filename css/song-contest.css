@@ -96,3 +96,10 @@ html[data-theme] .sc-kopf p.sc-slogan { font-family: Cardo, Georgia, serif !impo
   .sc-countdown .sc-cd-text { letter-spacing: .14em; font-size: .72rem; }
   .sc-cd-zahlen div { min-width: 3.6rem; }
 }
+
+/* News zum Contest */
+.sc-news { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.sc-news a { display: flex; gap: .8rem; align-items: center; padding: .7rem .9rem; border: 1px solid var(--border); border-radius: 12px; color: inherit; text-decoration: none; background: rgba(255,255,255,.03); }
+.sc-news a:hover, .sc-news a:focus-visible { background: rgba(255,255,255,.08); }
+.sc-news img { flex: 0 0 auto; }
+.sc-news span { display: flex; flex-direction: column; } .sc-news small { opacity: .7; }

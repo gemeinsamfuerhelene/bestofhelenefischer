@@ -203,3 +203,23 @@ async function ergebnisAnhaengen(r) {
       <td class="z">${s.jury}</td><td class="z">${s.tele}</td><td class="z"><strong>${s.gesamt}</strong></td></tr>`).join('')}</tbody></table></div>`;
   $('runde').append(sec);
 }
+
+// ---------- News zum Contest ----------
+(async () => {
+  const ziel = document.getElementById('cn-liste');
+  if (!ziel || !configured) return;
+  let liste = [];
+  if (user) {
+    const { data } = await supabase.from('news').select('id,titel,created_at').eq('veroeffentlicht', true)
+      .or('titel.ilike.%song contest%,titel.ilike.%song-contest%,titel.ilike.%hfsc%').order('created_at', { ascending: false }).limit(12);
+    liste = data || [];
+  } else {
+    const { data } = await supabase.rpc('gast_leseproben', {});
+    liste = (data || []).filter(n => /song[- ]?contest|hfsc/i.test(n.titel)).slice(0, 12);
+  }
+  const datum = d => new Date(d).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
+  ziel.innerHTML = liste.length
+    ? liste.map(n => `<li><a href="news.html?id=${n.id}"><img src="img/hfsc-herz.svg" alt="" width="34" height="30"><span><strong>${esc(n.titel)}</strong><small>${datum(n.created_at)}</small></span></a></li>`).join('')
+    : '<li class="meta">Bald gibt es hier alle Neuigkeiten zum Contest.</li>';
+  if (location.hash === '#contest-news') document.getElementById('contest-news').scrollIntoView();
+})();

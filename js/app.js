@@ -311,8 +311,6 @@ const MENUE = [
     ['erlebnisse.html', 'Fan-Erlebnisse', 'Konzertberichte & Fotos'],
     ['chat.html', 'Fan-Chat', 'Live mit anderen Fans schreiben'],
     ['gaestebuch.html', 'Gästebuch', 'Grüße an alle'],
-    ['song-contest.html', '🎤 Song Contest', 'Helene Fischer Song Contest 2027'],
-    ['voting.html', 'Fan-Voting', 'Abstimmen & alle Ergebnisse'],
   ]],
   ['Magazin', [
     ['news.html', 'News', 'Neuigkeiten rund um Helene'],
@@ -373,17 +371,21 @@ export async function initLayout({ requireLogin = false } = {}) {
     const weihnacht = heute >= '2026-12-12' || profile?.is_admin
       ? [['weihnachten.html', festzeit ? '🎄 Fanwelt-Weihnacht' : 'Weihnachtsarchiv', festzeit ? 'Gestalte deine Weihnachtskugel' : 'Unsere Weihnachtsbäume']] : [];
     // Mitglieder-Menü: „Mitmachen“ bündelt alles, wo man selbst aktiv wird
-    const fans = MENUE.find(([n]) => n === 'Fans')[1].filter(([h]) => h !== 'voting.html' && h !== 'song-contest.html');
+    const fans = MENUE.find(([n]) => n === 'Fans')[1];
     const gruppen = [
       MENUE[0],
       ['Fans', [...fans, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]],
       ['Mitmachen', [
         ...weihnacht,
         ...(VERLOSUNG_LAEUFT() || profile?.is_admin ? [['verlosung.html', '🎁 Verlosung', 'Gewinne die neue Single-CD']] : []),
-        ['song-contest.html', '🎤 Song Contest', 'Helene Fischer Song Contest 2027'],
-        ['voting.html', 'Fan-Voting', 'Abstimmen & alle Ergebnisse'],
         ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', 'Karten sammeln & Punkte holen']] : []),
         ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
+      ]],
+      // 🎤 Unser großes Projekt bekommt eine eigene Reihe
+      ['🎤 Song Contest', [
+        ['song-contest.html', 'Abstimmen', 'Aktuelle Runde & Stimmzettel'],
+        ['song-contest.html#ergebnisse', 'Ergebnisse', 'Qualifikanten, Punkte & Archiv'],
+        ['song-contest.html#contest-news', 'Contest-News', 'Alles rund um den Contest'],
       ]],
       MENUE.find(([n]) => n === 'Magazin'),
       ['Mein Bereich', [
@@ -459,7 +461,7 @@ export async function initLayout({ requireLogin = false } = {}) {
         <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">☰</button>
         <nav class="main-nav"><a href="index.html"${aktuell('index.html')}>Start</a>
           <a href="news.html"${aktuell('news.html')}>News</a>
-          ${VERLOSUNG_LAEUFT() ? `<a href="verlosung.html"${aktuell('verlosung.html')}>🎁 Verlosung</a>` : `<a href="voting.html"${aktuell('voting.html')}>Fan-Voting</a>`}
+          ${VERLOSUNG_LAEUFT() ? `<a href="verlosung.html"${aktuell('verlosung.html')}>🎁 Verlosung</a>` : `<a href="song-contest.html"${aktuell('song-contest.html')}>🎤 Song Contest</a>`}
           <a href="ueber-uns.html"${aktuell('ueber-uns.html')}>Über uns</a>
           <span class="nav-auth"><a href="login.html"${aktuell('login.html')}>Anmelden</a>
           <a class="btn btn-small" href="login.html#registrieren">Registrieren</a></span></nav>
