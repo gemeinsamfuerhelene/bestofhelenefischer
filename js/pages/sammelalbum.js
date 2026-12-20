@@ -43,6 +43,11 @@ const linkVon = k => ['topliste_album', 'topliste_geteilt_album'].includes(k.bed
   ? [`ranking.html?album=${encodeURIComponent(k.bedingung_text)}`, k.bedingung === 'topliste_album' ? 'Top-Liste puzzeln' : 'Zur Top-Liste']
   : LINK[k.bedingung];
 
+// Fanpass-Daten für den Einband des Buch-Albums
+let fanpass = { username: profile?.username || '', seit: profile?.created_at || null, nummer: null };
+try { const r = await supabase.rpc('mein_fanpass'); if (!r.error && r.data) fanpass = { ...fanpass, ...r.data }; } catch { /* ohne Nummer */ }
+fanpass.lieblingssong = profile?.lieblingssong || ''; fanpass.lieblingsalbum = profile?.lieblingsalbum || ''; fanpass.fan_seit = profile?.fan_seit || null;
+
 let daten;
 try {
   const { data, error } = await supabase.rpc('mein_sammelalbum');
@@ -68,7 +73,13 @@ for (const k of karten) if (k.bedingung === 'edition_komplett') {
 }
 const gesammelt = karten.filter(k => k.hat);
 const neue = karten.filter(k => k.neu);
-const prozent = karten.length ? Math.round(gesammelt.length / karten.length * 100) : 0;
+// Album komplett = alle Pflichtkarten; Bonuskarten (zeitlich begrenzt, Glück, nur für wenige) zählen nicht mit
+const pflicht = karten.filter(k => !k.bonus);
+const pflichtHat = pflicht.filter(k => k.hat);
+const bonus = karten.filter(k => k.bonus);
+const prozent = pflicht.length ? Math.round(pflichtHat.length / pflicht.length * 100) : 0;
+const albumEnde = daten.album?.ende ? new Date(daten.album.ende + 'T23:59:59+02:00') : null;
+const restTage = albumEnde ? Math.max(0, Math.ceil((albumEnde - Date.now()) / 864e5)) : null;
 
 // Nächster Meilenstein: die offene Karte, der du am nächsten bist
 const anteil = k => k.aktuell == null || !k.ziel || k.ziel <= 1 ? -1 : Math.min(1, k.aktuell / k.ziel);
@@ -100,7 +111,7 @@ const rueckInfo = k => `<small>Erhalten am</small><strong>${kurzDatum(k.am)}</st
   <small>Karte</small><strong>Nr. ${karten.indexOf(k) + 1} von ${karten.length}</strong><hr>
   <small>Seltenheit</small><strong>${esc(k.seltenheit)}</strong>`;
 const eintrag = k => `<li class="sa-eintrag${k.hat ? ' sa-hat' : ''}${k.neu ? ' sa-neu' : ''}" data-kat="${k.kategorie_id ?? ''}" data-selt="${esc(k.seltenheit)}" data-hat="${k.hat ? 1 : 0}" data-neu="${k.neu ? 1 : 0}">
-    ${k.neu ? '<span class="sa-neu-badge">✨ NEU</span>' : ''}
+    ${k.neu ? '<span class="sa-neu-badge">✨ NEU</span>' : ''}${k.bonus ? `<span class="sa-bonus-badge">${k.bedingung === 'album_komplett' ? 'Belohnung' : 'Bonus'}</span>` : ''}
     ${k.hat ? drehkarteHtml(k, { drehbar: true, info: rueckInfo(k) }) : karteHtml(k, { gesperrt: true })}
     <div class="sa-info">${infoHtml(k)}</div>
   </li>`;
@@ -132,10 +143,12 @@ root.innerHTML = `
 
   <section class="sa-stats" aria-label="Dein Stand">
     <div class="sa-stat"><strong>${zahl(daten.punkte)}</strong><span>Punkte</span></div>
-    <div class="sa-stat"><strong>${gesammelt.length}<small> / ${karten.length}</small></strong><span>Karten gesammelt</span></div>
-    <div class="sa-stat sa-stat-fortschritt"><strong>${prozent} %</strong><span>Sammelfortschritt</span>
+    <div class="sa-stat"><strong>${pflichtHat.length}<small> / ${pflicht.length}</small></strong><span>Album-Karten${bonus.length ? ` · dazu ${bonus.filter(k => k.hat).length} von ${bonus.length} Bonuskarten` : ''}</span></div>
+    <div class="sa-stat sa-stat-fortschritt"><strong>${prozent} %</strong><span>${prozent >= 100 ? 'Album komplett! 🎉' : 'Album komplett'}</span>
       <div class="sa-balken" aria-hidden="true"><span style="width:${prozent}%"></span></div></div>
   </section>
+  ${albumEnde ? `<p class="sa-saison">📖 <strong>${esc(daten.album.name || 'Edition')}</strong> · Sammeln bis Ostersonntag, 4. April 2027${restTage ? ` – noch ${restTage} Tage` : ''}.
+    Bonuskarten zählen nicht mit – so kann jeder sein Album vollbekommen. Danach startet ein neues Album!</p>` : ''}
 
   ${naechste ? `<section class="sa-naechste card" aria-label="Nächster Meilenstein">
     <div class="sa-naechste-karte">${karteHtml(naechste, { gesperrt: true })}</div>
@@ -190,7 +203,7 @@ function ansicht(a) {
   buchHost.hidden = a !== 'buch';
   listenTeile().forEach(el => { el.hidden = a === 'buch'; });
   root.querySelectorAll('[data-ansicht]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ansicht === a)));
-  if (a === 'buch' && !buch) buch = sammelbuch(buchHost, { karten, kategorien, editionen, daten, esc, zahl, karteHtml, drehkarteHtml, infoHtml, rueckInfo, gesammelt, prozent });
+  if (a === 'buch' && !buch) buch = sammelbuch(buchHost, { karten, kategorien, editionen, daten, esc, zahl, karteHtml, drehkarteHtml, infoHtml, rueckInfo, gesammelt, prozent, pflicht, pflichtHat, bonus, fanpass, downloadFrei: prozent >= 100 || !!profile?.is_admin });
 }
 let startAnsicht = 'buch';
 try { startAnsicht = localStorage.getItem('sa-ansicht') === 'liste' ? 'liste' : 'buch'; } catch { /* egal */ }

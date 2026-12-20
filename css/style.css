@@ -2650,3 +2650,6 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .sa-neu-zahl { font-size: .78rem; font-weight: 700; color: #5a0b13; background: #f3dc8c; border-radius: 999px; padding: .1rem .55rem; margin-left: .4rem; white-space: nowrap; align-self: center; font-family: inherit; }
 .sa-neu-hinweis { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; padding: .8rem 1.1rem; margin: 0 0 1rem;
   border: 1px solid rgba(243,220,140,.5); background: linear-gradient(90deg, rgba(243,220,140,.14), rgba(243,220,140,.04)); }
+.sa-bonus-badge { position: absolute; top: -.55rem; right: .2rem; z-index: 3; background: #4b2a6b; color: #fff; font-size: .62rem; font-weight: 800; letter-spacing: .12em;
+  text-transform: uppercase; padding: .18rem .55rem; border-radius: 999px; pointer-events: none; }
+.sa-saison { text-align: center; margin: -.4rem auto 1.4rem; max-width: 46rem; font-size: .92rem; opacity: .9; }

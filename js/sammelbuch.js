@@ -3,7 +3,9 @@
 const PRO_SEITE = 6;
 
 export function sammelbuch(host, o) {
-  const { karten, kategorien, editionen, daten, esc, zahl, karteHtml, drehkarteHtml, infoHtml, rueckInfo, gesammelt, prozent } = o;
+  const { karten, kategorien, editionen, daten, esc, zahl, karteHtml, drehkarteHtml, infoHtml, rueckInfo, gesammelt, prozent, pflicht = karten, pflichtHat = gesammelt, bonus = [], fanpass = {}, downloadFrei = false } = o;
+  const fpNr = fanpass.nummer ? '#' + String(fanpass.nummer).padStart(4, '0') : '';
+  const fpSeit = fanpass.seit ? new Date(fanpass.seit).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' }) : '';
   const katVon = id => kategorien.find(c => c.id === id) || { name: 'Weitere Karten', icon: '✦' };
   const nr = k => karten.indexOf(k) + 1;
 
@@ -37,13 +39,13 @@ export function sammelbuch(host, o) {
   const platz = k => k.hat
     ? `<button type="button" class="sb-platz sb-hat${k.neu ? ' sb-neu' : ''}" data-id="${k.id}" style="--kipp:${kipp(k)}deg" aria-label="${esc(k.titel)} – gesammelt">
          <span class="sb-ecke sb-e1"></span><span class="sb-ecke sb-e2"></span><span class="sb-ecke sb-e3"></span><span class="sb-ecke sb-e4"></span>
-         ${karteHtml(k)}${k.neu ? '<span class="sb-sticker">NEU</span>' : ''}</button>`
+         ${karteHtml(k)}${k.neu ? '<span class="sb-sticker">NEU</span>' : ''}${k.bonus ? `<span class="sb-bonus">${k.bedingung === 'album_komplett' ? 'Belohnung' : 'Bonus'}</span>` : ''}</button>`
     : `<button type="button" class="sb-platz sb-leer sb-${esc(k.seltenheit).replace('ä', 'ae').replace('ö', 'oe').toLowerCase()}${k.neu ? ' sb-neu' : ''}" data-id="${k.id}" aria-label="Platz ${nr(k)}: ${esc(k.titel)} – noch offen">
          <span class="sb-nr">Nr. ${nr(k)}</span>
          <span class="sb-symbol" aria-hidden="true">${k.bedingung === 'geheim' ? '?' : esc(k.icon === '💿' && katVon(k.kategorie_id).name !== 'Album-Editionen' ? katVon(k.kategorie_id).icon || '✦' : k.icon || '✦')}</span>
          <span class="sb-name">${esc(k.titel)}</span>
          <span class="sb-fuss"><span>${sterne(k.seltenheit)}</span><span>+${Number(k.punkte) || 0}</span></span>
-         ${k.neu ? '<span class="sb-sticker">NEU</span>' : ''}</button>`;
+         ${k.neu ? '<span class="sb-sticker">NEU</span>' : ''}${k.bonus ? `<span class="sb-bonus">${k.bedingung === 'album_komplett' ? 'Belohnung' : 'Bonus'}</span>` : ''}</button>`;
   const fuss = i => `<footer class="sb-seitenfuss"><span>helene-fanwelt.de</span><span>${i}</span></footer>`;
 
   function seiteHtml(i) {
@@ -54,9 +56,19 @@ export function sammelbuch(host, o) {
           <p class="sb-e-oben">✦ WIR SAMMELN ✦</p>
           <p class="sb-titel">Mein<br>Sammelalbum</p>
           <p class="sb-e-unter">Helene Fischer Fanwelt</p>
-          <div class="sb-schild"><small>gehört</small><strong>${esc(daten.name || 'dir')}</strong></div>
+          <div class="sb-fanpass" aria-label="Fanpass">
+            <span class="sb-ecke sb-e1"></span><span class="sb-ecke sb-e2"></span><span class="sb-ecke sb-e3"></span><span class="sb-ecke sb-e4"></span>
+            <div class="sb-fp-kopf"><span>✦ FANPASS</span><span>${esc(fpNr)}</span></div>
+            <strong class="sb-fp-name">${esc(fanpass.username || daten.name || 'Fan')}</strong>
+            <dl class="sb-fp-daten">
+              ${fpSeit ? `<div><dt>Mitglied seit</dt><dd>${esc(fpSeit)}</dd></div>` : ''}
+              ${fanpass.fan_seit ? `<div><dt>Helene-Fan seit</dt><dd>${esc(String(fanpass.fan_seit))}</dd></div>` : ''}
+              ${fanpass.lieblingssong ? `<div class="sb-fp-breit"><dt>Lieblingssong</dt><dd>„${esc(fanpass.lieblingssong)}“</dd></div>` : ''}
+              ${!fanpass.lieblingssong && fanpass.lieblingsalbum ? `<div class="sb-fp-breit"><dt>Lieblingsalbum</dt><dd>„${esc(fanpass.lieblingsalbum)}“</dd></div>` : ''}
+            </dl>
+            <div class="sb-fp-fuss">HELENE FISCHER FANWELT</div>
+          </div>
           <p class="sb-e-jahr">Edition 2026 / 27</p>
-          <div class="sb-ornament" aria-hidden="true"><span></span>✦<span></span></div>
         </div>
         <button type="button" class="sb-oeffnen" data-geh="1">Album öffnen ›</button>
       </div>`;
@@ -72,9 +84,13 @@ export function sammelbuch(host, o) {
         <div class="sb-stempel" aria-hidden="true"><span>✦</span><small>FANWELT<br>WIR SAMMELN</small></div>
         <div class="sb-zahlen">
           <div><strong>${zahl(daten.punkte)}</strong><span>Punkte</span></div>
-          <div><strong>${gesammelt.length}<small>/${karten.length}</small></strong><span>Karten</span></div>
-          <div><strong>${prozent}%</strong><span>geschafft</span></div>
+          <div><strong>${pflichtHat.length}<small>/${pflicht.length}</small></strong><span>Album-Karten</span></div>
+          <div><strong>${prozent}%</strong><span>${prozent >= 100 ? 'komplett!' : 'geschafft'}</span></div>
         </div>
+        ${bonus.length ? `<p class="sb-hinweis">+ ${bonus.filter(k => k.hat).length} von ${bonus.length} Bonuskarten – die zählen nicht mit, sind aber ein schönes Extra.</p>` : ''}
+        ${daten.album?.ende ? `<p class="sb-schrift sb-saison">Sammeln bis Ostersonntag, 4. April 2027</p>` : ''}
+        ${downloadFrei ? '<button type="button" class="sb-download">⬇️ Mein Album herunterladen</button>'
+          : '<p class="sb-download-zu">🔒 Ist dein Album komplett, kannst du es hier als Erinnerung herunterladen.</p>'}
         <p class="sb-hinweis">Tippe auf einen Platz, um zu sehen, wie du die Karte bekommst –<br>und auf eine eingeklebte Karte, um sie dir genauer anzusehen.</p>
         ${fuss(i)}</div>`;
     if (s.typ === 'inhalt') return `<div class="sb-seite sb-inhalt">
@@ -150,6 +166,7 @@ export function sammelbuch(host, o) {
     const g = e.target.closest('[data-geh]'); if (g) return gehe(Number(g.dataset.geh));
     const p = e.target.closest('.sb-platz'); if (p) return zeigen(karten.find(k => String(k.id) === p.dataset.id));
     if (e.target.closest('.sb-zu') || e.target === dialog) dialog.close();
+    const d = e.target.closest('.sb-download'); if (d) herunterladen(d);
   });
   // Wischen auf dem Handy
   let x0 = null;
@@ -172,6 +189,62 @@ export function sammelbuch(host, o) {
       <div class="sb-dialog-text"><p class="sb-klein">Platz Nr. ${nr(k)} · ${esc(katVon(k.kategorie_id).name)}</p>
         <h3>${esc(k.titel)}</h3>${infoHtml(k)}</div>`;
     dialog.showModal();
+  }
+
+  // ---------- Download: das komplette Album als Bild (Erinnerung) ----------
+  async function herunterladen(knopf) {
+    const alt = knopf.textContent; knopf.disabled = true; knopf.textContent = 'Album wird gebunden …';
+    try {
+      const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      const SERIF = 'Georgia, "Times New Roman", serif', SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+      const SCRIPT = '"Fanwelt Script", Sacramento, "Segoe Script", cursive';
+      try { await document.fonts.load('60px "Fanwelt Script"'); } catch { /* egal */ }
+      const g = x.createRadialGradient(W / 2, 420, 50, W / 2, 600, 900); g.addColorStop(0, '#9e1422'); g.addColorStop(.55, '#5c0a12'); g.addColorStop(1, '#22030a');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.strokeStyle = 'rgba(243,220,140,.7)'; x.lineWidth = 3; x.strokeRect(34, 34, W - 68, H - 68);
+      x.strokeStyle = 'rgba(243,220,140,.25)'; x.lineWidth = 1; x.strokeRect(46, 46, W - 92, H - 92);
+      x.textAlign = 'center'; x.fillStyle = '#f3dc8c';
+      x.font = `800 26px ${SANS}`; x.fillText('✦  W I R   S A M M E L N  ✦', W / 2, 112);
+      x.font = `700 70px ${SERIF}`; x.fillText(prozent >= 100 ? 'Mein Album ist komplett!' : 'Mein Sammelalbum', W / 2, 196);
+      x.fillStyle = '#ffffff'; x.font = `400 76px ${SCRIPT}`; x.fillText(fanpass.username || daten.name || 'Fan', W / 2, 290);
+      x.fillStyle = '#ffe7a8'; x.font = `italic 28px ${SERIF}`;
+      x.fillText([fpNr && 'Fanpass ' + fpNr, daten.album?.name || 'Edition 2026/27'].filter(Boolean).join('  ·  '), W / 2, 340);
+      // Zahlen
+      const zahlen = [[zahl(daten.punkte), 'PUNKTE'], [`${pflichtHat.length}/${pflicht.length}`, 'ALBUM-KARTEN'], [`${bonus.filter(k => k.hat).length}`, 'BONUSKARTEN']];
+      zahlen.forEach(([z, t], i) => {
+        const cx = W / 2 + (i - 1) * 260;
+        x.fillStyle = 'rgba(0,0,0,.25)'; x.strokeStyle = 'rgba(243,220,140,.5)'; x.lineWidth = 2;
+        x.beginPath(); x.roundRect(cx - 115, 372, 230, 110, 18); x.fill(); x.stroke();
+        x.fillStyle = '#f3dc8c'; x.font = `700 46px ${SERIF}`; x.fillText(z, cx, 434);
+        x.fillStyle = '#f6dede'; x.font = `800 17px ${SANS}`; x.fillText(t, cx, 464);
+      });
+      // alle gesammelten Karten als kleine Bilder
+      const liste = gesammelt.filter(k => k.bild_url).slice(0, 160);
+      // so groß wie möglich, aber alle Karten passen auf das Bild
+      let spalten = 4, kw, kh;
+      for (; spalten <= 16; spalten++) {
+        kw = Math.floor((W - 140 - (spalten - 1) * 8) / spalten); kh = Math.round(kw * 0.6);
+        if (Math.ceil(liste.length / spalten) * (kh + 8) <= H - 130 - 520) break;
+      }
+      const bilder = await Promise.all(liste.map(k => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = k.bild_url; })));
+      bilder.forEach((img, i) => {
+        const sx = 70 + (i % spalten) * (kw + 8), sy = 520 + Math.floor(i / spalten) * (kh + 8);
+        if (sy + kh > H - 120) return;
+        x.save(); x.beginPath(); x.roundRect(sx, sy, kw, kh, 6); x.clip();
+        if (img) x.drawImage(img, sx, sy, kw, kh); else { x.fillStyle = '#8f1a24'; x.fillRect(sx, sy, kw, kh); }
+        x.restore();
+        x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; x.beginPath(); x.roundRect(sx, sy, kw, kh, 6); x.stroke();
+      });
+      x.fillStyle = '#f3dc8c'; x.font = `800 22px ${SANS}`; x.fillText('HELENE-FANWELT.DE', W / 2, H - 78);
+      x.fillStyle = 'rgba(255,255,255,.6)'; x.font = `16px ${SANS}`; x.fillText('Inoffizielle Fanseite · Sammelalbum ' + (daten.album?.name || '2026/27'), W / 2, H - 52);
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `Mein Sammelalbum ${(fanpass.username || 'Fanwelt').replace(/[^\p{L}\p{N} _-]/gu, '')}.png`;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      knopf.textContent = '✓ Heruntergeladen';
+    } catch (err) { console.error(err); knopf.textContent = 'Hat nicht geklappt – bitte noch einmal'; }
+    setTimeout(() => { knopf.disabled = false; knopf.textContent = alt; }, 2500);
   }
 
   zeichnen();

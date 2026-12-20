@@ -127,3 +127,20 @@
 .sb-ornament { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: 2.2rem; font-size: 2.4rem; color: #f3dc8c; text-shadow: 0 0 18px rgba(243,220,140,.5); }
 .sb-ornament span { width: 70px; height: 2px; background: linear-gradient(90deg, transparent, #f3dc8c); }
 .sb-ornament span:last-child { transform: scaleX(-1); }
+.sb-bonus { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); z-index: 3; background: #4b2a6b; color: #fff; font-size: .6rem; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; padding: .15rem .55rem; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.sb-leer:has(.sb-bonus) { border-color: rgba(75,42,107,.4); }
+.sb-saison { font-size: 1.7rem !important; margin-top: .6rem !important; }
+.sb-fanpass { position: relative; margin: 1.6rem auto 0; width: min(88%, 330px); transform: rotate(-2deg); text-align: left; color: #3b0a10; text-shadow: none;
+  background: linear-gradient(180deg, #fffaf0, #f6e6bd); border-radius: 12px; padding: 0 0 .7rem; box-shadow: 0 10px 24px rgba(0,0,0,.45); overflow: visible; }
+.sb-fanpass .sb-ecke { width: 34px; }
+.sb-fp-kopf { display: flex; justify-content: space-between; background: #a3101a; color: #fff; font-weight: 800; letter-spacing: .14em; font-size: .78rem; padding: .5rem .9rem; border-radius: 12px 12px 0 0; }
+.sb-fp-name { display: block; font-family: 'Fanwelt Script', cursive; font-weight: 400; font-size: 2.4rem; line-height: 1.15; color: #8f1a24; padding: .4rem .9rem 0; overflow-wrap: anywhere; }
+.sb-fp-daten { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .8rem; margin: .3rem .9rem 0; }
+.sb-fp-daten div { min-width: 0; } .sb-fp-breit { grid-column: 1 / -1; }
+.sb-fp-daten dt { font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; opacity: .6; font-weight: 800; }
+.sb-fp-daten dd { margin: 0; font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.sb-fp-fuss { margin: .6rem .9rem 0; padding-top: .4rem; border-top: 1px dashed rgba(143,26,36,.4); font-size: .6rem; letter-spacing: .2em; font-weight: 800; color: #a3101a; text-align: center; }
+.sb-download { border: 0; border-radius: 999px; padding: .7rem 1.4rem; font: inherit; font-weight: 800; background: #8f1a24; color: #fff; cursor: pointer; box-shadow: 0 6px 16px rgba(143,26,36,.35); }
+.sb-download:disabled { opacity: .7; cursor: progress; }
+.sb-download-zu { font-size: .82rem; opacity: .65; margin: 0; }
