@@ -31,11 +31,17 @@ const TABLES = {
                'Vollständige Top-Listen', 'Fan-Votings', 'Konzerterlebnisse (max. 2 je Tour)', 'Verschiedene Tourneen', 'Chat-Nachrichten', 'Gästebuch-Einträge',
                'Profil vollständig', 'Manuell durch den Admin',
                'Album: vollständige Top-Liste', 'Album: Top-Liste geteilt', 'Album: Lieblingssong im Profil', 'Album: Fan-Voting', 'Tournee: Konzerterlebnis', 'Quiz (kommt mit Etappe 3)', 'Edition komplett (goldene Karte)',
-               'Bereiche entdeckt', 'News gelesen', 'Hinter-den-Zeilen-Beiträge gelesen', 'Steckbriefe angeschaut', 'Fanpass gespeichert', 'Besuch nachts (0–4 Uhr)', 'Besuch früh (5–7 Uhr)', 'Wochenende (Sa + So)', 'Tage mit Chat-Nachrichten', 'Steckbrief komplett', 'Lieblingssongs gewählt', 'Hall of Fame: Monatsplatz bis …'],
+               'Bereiche entdeckt', 'News gelesen', 'Hinter-den-Zeilen-Beiträge gelesen', 'Steckbriefe angeschaut', 'Fanpass gespeichert', 'Besuch nachts (0–4 Uhr)', 'Besuch früh (5–7 Uhr)', 'Wochenende (Sa + So)', 'Tage mit Chat-Nachrichten', 'Steckbrief komplett', 'Lieblingssongs gewählt', 'Hall of Fame: Monatsplatz bis …',
+               'Eingeladene Fans (aktiv)', 'Über Einladung registriert', 'Geburtstag (Besuch am Ehrentag)', 'Karten gesammelt', 'Punkte gesamt', '@-Erwähnungen im Chat', 'Geburtstagsgruß im Chat',
+               'Song Contest: Region gewählt', 'Song Contest: Stimmzettel', 'Song Contest: Vorrunden', 'Song Contest: Halbfinale', 'Song Contest: Finale', 'Song Contest: alle Runden', 'Song Contest: 12 Punkte an Sieger',
+               'Chat im Zeitfenster (Text: HH:MM-HH:MM, Tage = Aktionszeitraum)', 'Besuchstage im Aktionszeitraum'],
         werte: ['registriert', 'mitglied_tage', 'fanpass_nummer', 'besuchstage', 'besuch_serie', 'besuch_im_zeitraum', 'toplisten', 'voting',
                 'erlebnisse', 'touren', 'chat', 'gaestebuch', 'profil', 'manuell',
                 'topliste_album', 'topliste_geteilt_album', 'lieblingssong_album', 'voting_album', 'tour', 'quiz', 'edition_komplett',
-                'seiten', 'news', 'artikel', 'steckbriefe', 'fanpass', 'nachteule', 'fruehaufsteher', 'wochenende', 'chattage', 'steckbrief_komplett', 'lieblingssongs', 'hof_platz'] },
+                'seiten', 'news', 'artikel', 'steckbriefe', 'fanpass', 'nachteule', 'fruehaufsteher', 'wochenende', 'chattage', 'steckbrief_komplett', 'lieblingssongs', 'hof_platz',
+                'eingeladen', 'eingeladen_worden', 'geburtstag', 'karten', 'punkte_gesamt', 'erwaehnungen', 'geburtstagsgruss',
+                'hfsc_region', 'hfsc_stimmen', 'hfsc_vorrunden', 'hfsc_halbfinale', 'hfsc_finale', 'hfsc_alle', 'hfsc_douze',
+                'chat_zeitfenster', 'besuche_im_zeitraum'] },
       { n: 'bedingung_text', l: 'Album / Tournee', hint: 'nur bei Album- und Tour-Bedingungen: genauer Albumtitel, z. B. Farbenspiel' },
       { n: 'bedingung_wert', l: 'Benötigte Anzahl', t: 'number', req: 1, def: 1, hint: 'z. B. 30 Tage, 3 Top-Listen; bei Fanpass: höchste Nummer' },
       { n: 'punkte', l: 'Punkte', t: 'number', req: 1, def: 10 },
@@ -1121,7 +1127,10 @@ var BEDINGUNG = { registriert: 'Registrierung', mitglied_tage: 'Tage Mitglied', 
   besuch_serie: 'Besuchstage in Folge', besuch_im_zeitraum: 'Besuch im Aktionszeitraum', toplisten: 'Top-Listen', voting: 'Fan-Votings',
   topliste_album: 'Top-Liste', topliste_geteilt_album: 'Liste geteilt', lieblingssong_album: 'Lieblingssong', voting_album: 'Album-Voting', tour: 'Tournee', quiz: 'Quiz', edition_komplett: 'Edition komplett',
   seiten: 'Bereiche', news: 'News gelesen', artikel: 'Beiträge gelesen', steckbriefe: 'Steckbriefe', fanpass: 'Fanpass', nachteule: 'Nachteule', fruehaufsteher: 'Frühaufsteher', wochenende: 'Wochenende', chattage: 'Chat-Tage', steckbrief_komplett: 'Steckbrief komplett', lieblingssongs: 'Lieblingssongs', hof_platz: 'HoF-Platz bis',
-  erlebnisse: 'Konzerterlebnisse', touren: 'Tourneen', chat: 'Chat-Nachrichten', gaestebuch: 'Gästebuch-Einträge', profil: 'Profil vollständig', manuell: 'manuell' };
+  erlebnisse: 'Konzerterlebnisse', touren: 'Tourneen', chat: 'Chat-Nachrichten', gaestebuch: 'Gästebuch-Einträge', profil: 'Profil vollständig', manuell: 'manuell',
+  eingeladen: 'Eingeladene Fans', eingeladen_worden: 'Eingeladen worden', geburtstag: 'Geburtstag', karten: 'Karten gesammelt', punkte_gesamt: 'Punkte gesamt', erwaehnungen: '@-Erwähnungen', geburtstagsgruss: 'Geburtstagsgruß',
+  hfsc_region: 'Contest: Region', hfsc_stimmen: 'Contest: Stimmzettel', hfsc_vorrunden: 'Contest: Vorrunden', hfsc_halbfinale: 'Contest: Halbfinale', hfsc_finale: 'Contest: Finale', hfsc_alle: 'Contest: alle Runden', hfsc_douze: 'Contest: 12 an Sieger',
+  chat_zeitfenster: 'Chat im Zeitfenster', besuche_im_zeitraum: 'Besuchstage im Zeitraum' };
 
 async function sammelVerwaltung(body) {
   body.innerHTML = '<p class="meta">Lade …</p>';

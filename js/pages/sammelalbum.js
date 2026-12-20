@@ -22,6 +22,8 @@ const EINHEIT = {
   touren: 'Tourneen', chat: 'Chat-Nachrichten', gaestebuch: 'Gästebuch-Einträgen',
   seiten: 'Bereichen entdeckt', news: 'gelesenen News', artikel: 'gelesenen Beiträgen', steckbriefe: 'Steckbriefen angeschaut',
   chattage: 'Chat-Tagen', lieblingssongs: 'Lieblingssongs gewählt',
+  karten: 'gesammelten Karten', punkte_gesamt: 'Punkten', erwaehnungen: '@-Erwähnungen', geburtstagsgruss: 'Geburtstagsgrüßen',
+  hfsc_stimmen: 'Stimmzetteln', hfsc_vorrunden: 'Vorrunden abgestimmt', hfsc_halbfinale: 'Halbfinalen abgestimmt', hfsc_alle: 'Runden abgestimmt',
 };
 const LINK = {
   toplisten: ['ranking.html', 'Zu den Top-Listen'], voting: ['voting.html', 'Zum Fan-Voting'], erlebnisse: ['erlebnisse.html', 'Erlebnis teilen'],
@@ -31,6 +33,10 @@ const LINK = {
   news: ['news.html', 'Zu den News'], artikel: ['hinter-den-zeilen.html', 'Hinter den Zeilen lesen'], steckbriefe: ['mitglieder.html', 'Zu den Mitgliedern'],
   fanpass: ['fanpass.html', 'Zum Fanpass'], chattage: ['chat.html', 'Zum Fan-Chat'], steckbrief_komplett: ['profil.html#steckbrief', 'Steckbrief ausfüllen'],
   lieblingssongs: ['profil.html#steckbrief', 'Lieblingssongs wählen'], hof_platz: ['hall-of-fame.html', 'Zur Hall of Fame'],
+  erwaehnungen: ['chat.html', 'Zum Fan-Chat'], geburtstagsgruss: ['chat.html', 'Zum Fan-Chat'], chat_zeitfenster: ['chat.html', 'Zum Fan-Chat'],
+  hfsc_region: ['song-contest.html', 'Zum Song Contest'], hfsc_stimmen: ['song-contest.html', 'Zum Song Contest'],
+  hfsc_vorrunden: ['song-contest.html', 'Zum Song Contest'], hfsc_halbfinale: ['song-contest.html', 'Zum Song Contest'],
+  hfsc_finale: ['song-contest.html', 'Zum Song Contest'], hfsc_alle: ['song-contest.html', 'Zum Song Contest'], hfsc_douze: ['song-contest.html', 'Zum Song Contest'],
 };
 const linkVon = k => ['topliste_album', 'topliste_geteilt_album'].includes(k.bedingung) && k.bedingung_text
   ? [`ranking.html?album=${encodeURIComponent(k.bedingung_text)}`, k.bedingung === 'topliste_album' ? 'Top-Liste puzzeln' : 'Zur Top-Liste']
