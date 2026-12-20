@@ -495,6 +495,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     </div>
     <div>
       <p><strong>Fragen oder Bedenken zu deinen Daten?</strong><br>Schreib uns jederzeit: ${CONTACT_EMAIL ? `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : 'siehe Impressum'}</p>
+      <p><a class="footer-wa" href="https://whatsapp.com/channel/0029Vb9lHWdBA1evwLpd3T1k" target="_blank" rel="noopener">💬 Fanwelt-Kanal auf WhatsApp folgen</a><br><span class="meta" style="font-size:.8rem">Deine Nummer bleibt dabei unsichtbar.</span></p>
       <p><a href="ueber-uns.html">Über uns</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
     </div>
   </div>`;
