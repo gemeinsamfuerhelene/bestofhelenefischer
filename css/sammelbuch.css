@@ -144,3 +144,5 @@
 .sb-download { border: 0; border-radius: 999px; padding: .7rem 1.4rem; font: inherit; font-weight: 800; background: #8f1a24; color: #fff; cursor: pointer; box-shadow: 0 6px 16px rgba(143,26,36,.35); }
 .sb-download:disabled { opacity: .7; cursor: progress; }
 .sb-download-zu { font-size: .82rem; opacity: .65; margin: 0; }
+.sb-downloads { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+.sb-bild { background: transparent; color: #8f1a24; box-shadow: inset 0 0 0 2px #8f1a24; }

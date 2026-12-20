@@ -89,7 +89,7 @@ export function sammelbuch(host, o) {
         </div>
         ${bonus.length ? `<p class="sb-hinweis">+ ${bonus.filter(k => k.hat).length} von ${bonus.length} Bonuskarten – die zählen nicht mit, sind aber ein schönes Extra.</p>` : ''}
         ${daten.album?.ende ? `<p class="sb-schrift sb-saison">Sammeln bis Ostersonntag, 4. April 2027</p>` : ''}
-        ${downloadFrei ? '<button type="button" class="sb-download">⬇️ Mein Album herunterladen</button>'
+        ${downloadFrei ? '<div class="sb-downloads"><button type="button" class="sb-download sb-pdf">📖 Album als PDF herunterladen</button><button type="button" class="sb-download sb-bild">📸 Bild für Instagram</button></div>'
           : '<p class="sb-download-zu">🔒 Ist dein Album komplett, kannst du es hier als Erinnerung herunterladen.</p>'}
         <p class="sb-hinweis">Tippe auf einen Platz, um zu sehen, wie du die Karte bekommst –<br>und auf eine eingeklebte Karte, um sie dir genauer anzusehen.</p>
         ${fuss(i)}</div>`;
@@ -166,7 +166,8 @@ export function sammelbuch(host, o) {
     const g = e.target.closest('[data-geh]'); if (g) return gehe(Number(g.dataset.geh));
     const p = e.target.closest('.sb-platz'); if (p) return zeigen(karten.find(k => String(k.id) === p.dataset.id));
     if (e.target.closest('.sb-zu') || e.target === dialog) dialog.close();
-    const d = e.target.closest('.sb-download'); if (d) herunterladen(d);
+    const d = e.target.closest('.sb-bild'); if (d) herunterladen(d);
+    const pdf = e.target.closest('.sb-pdf'); if (pdf) alsPdf(pdf);
   });
   // Wischen auf dem Handy
   let x0 = null;
@@ -189,6 +190,20 @@ export function sammelbuch(host, o) {
       <div class="sb-dialog-text"><p class="sb-klein">Platz Nr. ${nr(k)} · ${esc(katVon(k.kategorie_id).name)}</p>
         <h3>${esc(k.titel)}</h3>${infoHtml(k)}</div>`;
     dialog.showModal();
+  }
+
+  // ---------- Download: das ganze Buch als PDF ----------
+  async function alsPdf(knopf) {
+    const alt = knopf.textContent; knopf.disabled = true; knopf.textContent = 'Album wird gebunden …';
+    try {
+      const { albumPdf } = await import('./sammelbuch-pdf.js');
+      const blob = await albumPdf(o, (i, n) => { knopf.textContent = `Seite ${i} von ${n} …`; });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `Mein Sammelalbum ${(fanpass.username || 'Fanwelt').replace(/[^\p{L}\p{N} _-]/gu, '')}.pdf`;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      knopf.textContent = '✓ Heruntergeladen';
+    } catch (err) { console.error(err); knopf.textContent = 'Hat nicht geklappt – bitte noch einmal'; }
+    setTimeout(() => { knopf.disabled = false; knopf.textContent = alt; }, 3000);
   }
 
   // ---------- Download: das komplette Album als Bild (Erinnerung) ----------
