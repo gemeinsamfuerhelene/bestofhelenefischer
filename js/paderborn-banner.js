@@ -45,9 +45,9 @@ background:radial-gradient(120% 140% at 85% 30%,#8a1020 0%,#4a0710 60%,#22030a 1
   <p class="pb-oben"></p>
   <h2 id="pb-titel"></h2>
   <p class="pb-info"></p>
-  <div class="pb-termine"><span>📅 Fr 13.08.2027 · 20:30</span><span>📅 So 15.08.2027 · 18:00</span><span>📍 Maspernplatz</span></div>
+  <div class="pb-termine"><span>Fr 13.08.2027 · 20:30</span><span>So 15.08.2027 · 18:00</span><span>📍 Maspernplatz</span></div>
   <div class="pb-cd" role="timer" aria-label="Countdown"><small></small>${['Tage', 'Std.', 'Min.', 'Sek.'].map(e => `<div><b>–</b><span>${e}</span></div>`).join('')}</div>
-  <div class="pb-knoepfe">${knoepfe}<a class="btn btn-ghost" href="konzerte.html">📅 Alle Live-Termine</a></div>
+  <div class="pb-knoepfe">${knoepfe}<a class="btn btn-ghost" href="konzerte.html">Alle Live-Termine</a></div>
   <p class="pb-hinweis">Tickets bei Reservix · Für das Sonntagskonzert gibt es vergünstigte Tickets für Kinder und Jugendliche · Angaben ohne Gewähr</p>`;
   const $ = s => ziel.querySelector(s);
   const felder = ziel.querySelectorAll('.pb-cd b');
@@ -64,5 +64,5 @@ background:radial-gradient(120% 140% at 85% 30%,#8a1020 0%,#4a0710 60%,#22030a 1
     const hero = document.querySelector(user ? '#mitglieder > .hero' : '#gast > .hero');
     if (hero) hero.after(ziel); else document.querySelector('main')?.prepend(ziel);
   };
-  platzieren(); setTimeout(platzieren, 1200);
+  platzieren(); setTimeout(platzieren, 1200); setTimeout(platzieren, 3200);
 }
