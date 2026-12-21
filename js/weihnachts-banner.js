@@ -1,6 +1,7 @@
 // Großer Weihnachts-Banner ganz oben auf der Startseite – für Gäste und Mitglieder.
 import { supabase, configured, getUser, getProfile } from './app.js';
 import { silhouetteHtml, silhouetteAktualisieren } from './weihnachts-silhouette.js';
+import { einhaengen } from './aktuell.js';
 
 const ziel = document.getElementById('weihnachts-banner');
 if (ziel && configured) start();
@@ -59,6 +60,9 @@ async function start() {
     };
     tick(); setInterval(tick, 1000);
   }
+  // in die Leiste „Gerade aktuell“ (vor der ZDF-Show – die Enthüllung kommt zuerst)
+  ziel.querySelector('.xb')?.style.setProperty('margin', '0');
+  einhaengen(ziel, 1.5, '🎄 Weihnachtsbaum');
   // Live: neue Kugeln leuchten im Baum auf
   setInterval(async () => {
     if (document.hidden) return;
