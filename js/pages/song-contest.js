@@ -212,18 +212,42 @@ function regionWaehlen(r, box, kopf, probe) {
 }
 
 const ruhigBitte = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** Punkte-Chip fliegt von der Songkarte auf den Platz in der Tafel */
+/** Punkte-Chip fliegt von der Songkarte auf die Leiste (Handy, wenn die Tafel nicht im Bild ist) */
 function flug(von, nach, text) {
   if (ruhigBitte() || !von || !nach) return;
   const a = von.getBoundingClientRect(), b = nach.getBoundingClientRect();
   const el = document.createElement('span');
   el.className = 'sc-flug'; el.textContent = text; el.setAttribute('aria-hidden', 'true');
-  const x0 = a.right - 48, y0 = a.top + a.height / 2 - 20, x1 = b.left + 6, y1 = b.top + b.height / 2 - 20;
+  const x0 = a.right - 48, y0 = a.top + a.height / 2 - 20, x1 = b.left + b.width / 2 - 20, y1 = b.top + b.height / 2 - 20;
   Object.assign(el.style, { left: x0 + 'px', top: y0 + 'px' });
   document.body.append(el);
   const dx = x1 - x0, dy = y1 - y0;
-  el.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: `translate(${dx * .45}px,${dy * .45 - 70}px) scale(1.4)`, opacity: 1, offset: .45 },
-    { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: .15 }], { duration: 650, easing: 'cubic-bezier(.3,.7,.35,1)' }).onfinish = () => el.remove();
+  el.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: `translate(${dx * .5}px,${dy * .5 - 50}px) scale(1.3)`, opacity: 1, offset: .5 },
+    { transform: `translate(${dx}px,${dy}px) scale(.9)`, opacity: 0 }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => el.remove();
+}
+
+/** Die ganze Songkarte gleitet als Zeile in die Punktetafel und rastet dort ein */
+function reinfahren(karteRect, platz, punkte, titel, douze) {
+  if (ruhigBitte() || !karteRect || !platz) return Promise.resolve();
+  const b = platz.getBoundingClientRect(), a = karteRect;
+  const el = document.createElement('div');
+  el.className = 'sc-flugkarte' + (douze ? ' douze' : ''); el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<span class="sc-pkt">${punkte}</span><span class="sc-flugkarte-titel">${esc(titel)}</span>`;
+  Object.assign(el.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  document.body.append(el);
+  platz.classList.add('wartet');
+  const mitteX = (a.left + b.left) / 2, mitteY = Math.min(a.top, b.top) - 24;
+  const anim = el.animate([
+    { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', transform: 'scale(1)', boxShadow: '0 4px 12px rgba(0,0,0,.3)' },
+    { left: mitteX + 'px', top: mitteY + 'px', width: (a.width + b.width) / 2 + 'px', height: (a.height + b.height) / 2 + 'px', transform: 'scale(1.06) rotate(-1.5deg)', boxShadow: '0 22px 44px rgba(0,0,0,.5), 0 0 30px rgba(255,217,138,.45)', offset: .45 },
+    { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', transform: 'scale(1)', boxShadow: '0 0 0 rgba(0,0,0,0)' },
+  ], { duration: 720, easing: 'cubic-bezier(.65,0,.25,1)' });
+  return new Promise(fertig => {
+    const ende = () => { el.remove(); platz.classList.remove('wartet'); platz.classList.add('neu'); fertig(); };
+    anim.onfinish = ende; anim.oncancel = ende;
+    // Scrollt jemand währenddessen, einfach landen lassen
+    addEventListener('scroll', () => anim.finish(), { once: true, passive: true });
+  });
 }
 
 /** Eigenes Bestätigungsfenster statt confirm() */
@@ -285,12 +309,13 @@ function stimmzettel(r, box, kopf, liste, region, probe) {
     const i = +b.dataset.i, p = wahl.indexOf(i);
     if (p >= 0) { wahl[p] = null; zeichnen(); return; }
     const frei = wahl.indexOf(null); if (frei < 0) return;
+    const karteRect = b.getBoundingClientRect();
     wahl[frei] = i;
     zeichnen();
-    const platz = plaetze.querySelector(`[data-pos="${frei}"]`);
-    const sichtbar = platz.getBoundingClientRect().top < innerHeight - 60 && platz.getBoundingClientRect().bottom > 0;
-    flug(songsEl.querySelector(`[data-i="${i}"]`), sichtbar ? platz : naechster, PUNKTE[frei]);
-    platz.classList.add('neu');
+    const platz = plaetze.querySelector(`[data-pos="${frei}"]`), pr = platz.getBoundingClientRect();
+    const sichtbar = pr.top > 0 && pr.bottom < innerHeight;
+    if (sichtbar) reinfahren(karteRect, platz, PUNKTE[frei], liste[i], frei === 0);
+    else { flug(songsEl.querySelector(`[data-i="${i}"]`), naechster, PUNKTE[frei]); platz.classList.add('neu'); }
     naechster.classList.remove('hopp'); void naechster.offsetWidth; naechster.classList.add('hopp');
   };
   plaetze.onclick = e => {
