@@ -52,20 +52,20 @@ if (!user) {
     ]);
     const ziel = document.getElementById('news');
     if (!data?.length) ziel.innerHTML = '<p class="meta">Noch keine News veröffentlicht.</p>';
-    else if (!gelesen) ziel.innerHTML = data.slice(0, 6).map(n => newsCard(n)).join('');
+    else if (!gelesen) ziel.innerHTML = data.slice(0, 8).map(n => newsCard(n)).join('');
     else {
       // nur Ungelesenes – was schon gelesen ist, steht im Archiv auf der News-Seite
       const neu = data.filter(n => newsIstNeu(n, gelesen));
       const titel = ziel.closest('section')?.querySelector('h2');
       if (titel) titel.textContent = neu.length ? 'Neu für dich' : 'News';
       ziel.innerHTML = neu.length
-        ? neu.slice(0, 6).map(n => newsCard(n, { neu: true })).join('')
-          + (neu.length > 6 ? `<p class="meta na-mehr">… und ${neu.length - 6} weitere neue News</p>` : '')
+        ? neu.slice(0, 10).map(n => newsCard(n, { neu: true })).join('')
         : `<div class="na-aktuell card"><p class="na-haken" aria-hidden="true">✓</p><div><strong>Du bist auf dem neuesten Stand!</strong>
             <p class="meta">Alle neuen News hast du gelesen. Ältere Beiträge findest du im <a href="news.html">News-Archiv</a>.</p></div></div>`;
       const mehr = ziel.closest('section')?.querySelector('.more');
       if (mehr) mehr.textContent = 'Alle News & Archiv →';
     }
+    newsSlider(ziel);
   }
 }
 
@@ -177,4 +177,25 @@ background:linear-gradient(135deg,#b8892c,#e9c46a 50%,#b8892c);color:#3a0409;box
         <p>Gratuliere im Fan-Chat und mach den Tag noch schöner 🥳</p></div>
         <a class="btn" href="chat.html">🎉 Gratulieren</a>`;
   document.querySelector('#mitglieder > .hero')?.append(div);
+}
+
+// ---------- News auf der Startseite: kompakt zum Durchwischen ----------
+function newsSlider(ziel) {
+  const karten = [...ziel.children].filter(k => !k.classList.contains('na-aktuell'));
+  if (karten.length < 2) return;
+  ziel.classList.add('news-slider');
+  const kopf = ziel.closest('section')?.querySelector('h2');
+  if (!kopf || kopf.parentElement.classList.contains('ns-kopf')) return;
+  const box = document.createElement('div'); box.className = 'ns-kopf';
+  kopf.before(box); box.append(kopf);
+  box.insertAdjacentHTML('beforeend', `<span class="ns-zahl meta">${karten.length} Beiträge</span><div class="ak-nav ns-nav">
+    <button type="button" data-ns="-1" aria-label="Vorherige News">‹</button><button type="button" data-ns="1" aria-label="Nächste News">›</button></div>`);
+  const schritt = () => (karten[0].getBoundingClientRect().width + parseFloat(getComputedStyle(ziel).columnGap || 0));
+  const knoepfe = () => {
+    box.querySelector('[data-ns="-1"]').disabled = ziel.scrollLeft < 8;
+    box.querySelector('[data-ns="1"]').disabled = ziel.scrollLeft + ziel.clientWidth >= ziel.scrollWidth - 8;
+  };
+  box.addEventListener('click', e => { const b = e.target.closest('[data-ns]'); if (b) ziel.scrollBy({ left: Number(b.dataset.ns) * schritt(), behavior: 'smooth' }); });
+  ziel.addEventListener('scroll', knoepfe, { passive: true });
+  addEventListener('resize', knoepfe); knoepfe();
 }
