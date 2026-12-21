@@ -15,6 +15,7 @@ const TABLES = {
   statistik: { label: 'Statistik', custom: true, zeigen: body => statistikZeigen(body) },
   meldungen: { label: 'Chat-Meldungen', custom: true, zeigen: body => meldungenZeigen(body) },
   freunde: { label: '💌 Freunde-Einladungen', custom: true, zeigen: body => freundeZeigen(body) },
+  songcontest: { label: '🎤 Song Contest', custom: true, zeigen: body => import('../admin-songcontest.js').then(m => m.zeigen(body)) },
   verlosung: { label: '🎁 Verlosung', custom: true, zeigen: body => verlosungZeigen(body) },
   geburtstage: { label: '🎂 Geburtstage', custom: true, zeigen: body => geburtstageZeigen(body) },
   sammelkarten: {
