@@ -186,6 +186,11 @@ async function show(r, e, farben, demo, { live, start }) {
       <div class="hs-chips" id="hs-chips"></div>
     </div>
     <div class="hs-tafel" id="hs-tafel" role="list" aria-label="Punktetafel"></div>
+    <ul class="hs-legende" id="hs-legende" aria-label="Legende">
+      <li><span class="hs-l gold"></span>Steht gerade auf einem Qualifikationsplatz (Top ${r.qualifikanten || 0})</li>
+      <li class="nur-fans"><span class="hs-l rose"></span>Ist gerade dran</li>
+      <li class="nur-fans"><span class="hs-l weiss"></span>Hat die Fan-Punkte schon bekommen</li>
+    </ul>
     <div class="hs-steuer">${live
       ? '<p class="meta">🔴 Live-Show – alle sehen gerade dasselbe. Danach kannst du sie dir jederzeit nochmal ansehen.</p>'
       : `<button class="btn btn-ghost btn-sm" type="button" id="hs-pause">⏸ Pause</button>
@@ -281,14 +286,16 @@ async function show(r, e, farben, demo, { live, start }) {
       neuWeg();
       phase.textContent = 'Jetzt wird es spannend …';
       wer.textContent = '💛 Die Fan-Wertung';
-      chips.innerHTML = '<span class="hs-erkl">Alle Stimmen der Fanwelt zusammen, egal aus welchem Bundesland – vom Song mit den wenigsten Jury-Punkten bis zum Spitzenreiter.</span>';
+      $('hs-legende').classList.add('fans');
+      chips.innerHTML = '<span class="hs-erkl">Alle Stimmen der Fanwelt zusammen, egal aus welchem Bundesland – vom Song mit den wenigsten Jury-Punkten bis zum Spitzenreiter. Songs mit weißem Rahmen haben ihre Fan-Punkte schon.</span>';
     } };
     if (x.typ === 'tele') return { dauer: x.dauer, tun: async sofort => {
       if (fertig) return;
       neuWeg();
       phase.textContent = `Fan-Wertung · ${x.n + 1} von ${x.von}`;
+      $('hs-legende').classList.add('fans');
       wer.textContent = `„${x.s.song}“`;
-      if (sofort) { chips.innerHTML = `<span class="hs-tele"><b>${x.s.tele}</b> Punkte von den Fans</span>`; vergeben(x.s.song, x.s.tele, true); return; }
+      if (sofort) { chips.innerHTML = `<span class="hs-tele"><b>${x.s.tele}</b> Punkte von den Fans</span>`; vergeben(x.s.song, x.s.tele, true); zeilen[x.s.song].classList.add('fans-fertig'); return; }
       chips.innerHTML = '<span class="hs-tele hs-trommel">🥁 Die Fans vergeben …</span>';
       zeilen[x.s.song].classList.add('dran');
       const warten = ruhig ? 600 : (x.n >= x.von - 4 ? 4500 : 2600);
@@ -299,6 +306,7 @@ async function show(r, e, farben, demo, { live, start }) {
       if (fertig) return;
       chips.innerHTML = `<span class="hs-tele"><b>${x.s.tele}</b> Punkte von den Fans</span>`;
       vergeben(x.s.song, x.s.tele); ordnen();
+      zeilen[x.s.song].classList.add('fans-fertig');
     } };
     return { dauer: 0, tun: () => finale() };
   });
@@ -316,6 +324,7 @@ async function show(r, e, farben, demo, { live, start }) {
     wer.textContent = r.art === 'finale' ? `🏆 „${weiter[0]?.song || ''}“` : `${weiter.length === 1 ? 'Dieser Song zieht' : `Diese ${weiter.length} Songs ziehen`} weiter! 🎉`;
     chips.innerHTML = weiter.map(s => `<span class="hs-quali">✓ ${esc(s.song)}</span>`).join('');
     main.querySelector('.hs-live-ecke')?.remove();
+    $('hs-legende').innerHTML = `<li><span class="hs-l gold"></span>${r.art === 'finale' ? 'Sieger' : 'Qualifiziert für die nächste Runde'}</li>`;
     main.querySelector('.hs-steuer').innerHTML = `<a class="btn" href="song-contest.html#runde">Zum Song Contest</a><button class="btn btn-ghost" type="button" id="hs-nochmal">↺ Nochmal ansehen</button>`;
     $('hs-nochmal').onclick = () => show(r, e, farben, demo, { live: false });
     fw?.finale(8);

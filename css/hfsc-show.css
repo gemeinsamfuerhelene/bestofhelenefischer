@@ -125,4 +125,18 @@ html .hs .hs-zwoelf.klein p.hs-z-zahl { font-size: clamp(4.5rem, 16vw, 7rem) !im
 .hs-chips .hs-gross { background: linear-gradient(180deg, #f8e7a8, #d8a84a); color: #3a0409; border: 0; font-weight: 700; }
 .hs-chips .hs-gross b { color: #3a0409; }
 .hs-trommel { animation: hs-blink 1s ease-in-out infinite !important; }
-.hs-zeile.dran { border-color: #fff3c8; box-shadow: 0 0 0 2px rgba(255, 243, 200, .6), 0 0 22px rgba(255, 217, 138, .45); }
+.hs-zeile.dran { border: 2px solid #ff8fb1; animation: hs-dran 1.1s ease-in-out infinite; }
+@keyframes hs-dran { 50% { box-shadow: 0 0 22px rgba(255, 143, 177, .6); } }
+
+/* Fan-Wertung: Songs, die ihre Fan-Punkte schon haben – deutlicher weißer Rahmen */
+.hs-zeile.fans-fertig:not(.qualifiziert):not(.raus) { border: 2px solid #ffffff; box-shadow: 0 0 12px rgba(255, 255, 255, .35); }
+
+/* Legende unter der Punktetafel */
+.hs-legende { list-style: none; margin: .9rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; justify-content: center; font-size: .82rem; opacity: .9; }
+.hs-legende li { display: flex; align-items: center; gap: .45rem; }
+.hs-legende .nur-fans { display: none; }
+.hs-legende.fans .nur-fans { display: flex; }
+.hs-l { width: 1.6rem; height: .95rem; border-radius: 5px; background: rgba(255, 255, 255, .06); flex: none; }
+.hs-l.gold { border: 2px solid #f3dc8c; }
+.hs-l.rose { border: 2px solid #ff8fb1; }
+.hs-l.weiss { border: 2px solid #fff; }
