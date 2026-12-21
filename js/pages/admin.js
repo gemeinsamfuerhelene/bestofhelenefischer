@@ -311,8 +311,24 @@ function fuellen(form, cfg, r) {
   }
 }
 
+const GRUPPEN = [
+  { id: 'uebersicht', label: '📊 Übersicht', tabs: ['statistik', 'meldungen'] },
+  { id: 'aktionen', label: '🎉 Aktionen', tabs: ['songcontest', 'verlosung', 'voting', 'weihnachtskugeln', 'geburtstage', 'freunde'] },
+  { id: 'inhalte', label: '📰 Inhalte', tabs: ['news', 'konzerte', 'tv_termine', 'konzert_berichte', 'gaestebuch'] },
+  { id: 'musik', label: '💿 Musik', tabs: ['releases', 'chartplatzierungen', 'musikpreise', 'auszeichnungen'] },
+  { id: 'zeilen', label: '✒️ Hinter den Zeilen', tabs: ['autoren', 'song_autoren', 'einladungen'] },
+  { id: 'sammelalbum', label: '🃏 Sammelalbum', tabs: ['sammelkarten', 'sammel_kategorien', 'sammel_editionen', 'sammel_verwaltung'] },
+  { id: 'einstellungen', label: '⚙️ Einstellungen', tabs: ['werbung', 'sperrwoerter', 'sicherung'] },
+];
+function gruppeZeigen(key) {
+  const g = GRUPPEN.find(x => x.tabs.includes(key)) || GRUPPEN[0];
+  root.querySelectorAll('.admin-gruppe').forEach(b => b.classList.toggle('active', b.dataset.gruppe === g.id));
+  root.querySelectorAll('.admin-reiter .tab').forEach(b => { b.hidden = !g.tabs.includes(b.dataset.tab); b.style.order = g.tabs.indexOf(b.dataset.tab); });
+}
+
 async function tabOeffnen(key) {
   const cfg = TABLES[key];
+  gruppeZeigen(key);
   if (cfg.custom) {
     root.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
     history.replaceState(null, '', `?tab=${key}`);
@@ -554,12 +570,37 @@ if (!profile?.is_admin) {
   // Wer kein Admin ist, wird ohne Hinweis zur Startseite geschickt
   location.replace('index.html');
 } else {
-  root.innerHTML = `<div class="tabs">${Object.entries(TABLES).map(([k, c]) => `<button class="tab" data-tab="${k}">${esc(c.label)}</button>`).join('')}</div>
+  // Reiter in Bereiche sortiert: oben der Bereich, darunter nur dessen Reiter
+  const bekannt = new Set(GRUPPEN.flatMap(g => g.tabs));
+  const sonstige = Object.keys(TABLES).filter(k => !bekannt.has(k));
+  if (sonstige.length) GRUPPEN.find(g => g.id === 'einstellungen').tabs.push(...sonstige);
+  root.innerHTML = `<style>
+.admin-gruppen{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.7rem}
+.admin-gruppe{padding:.55rem 1.05rem;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font:inherit;font-weight:700;font-size:.92rem}
+.admin-gruppe:hover{border-color:var(--accent)}
+.admin-gruppe.active{background:linear-gradient(180deg,#f8e7a8,#d8a84a);color:#3a0409;border-color:transparent}
+.admin-gruppe .nav-badge{margin-left:.3rem}
+.tabs.admin-reiter{padding:.6rem .7rem;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid var(--border)}
+.tabs.admin-reiter .tab[hidden]{display:none}
+</style>
+    <div class="admin-gruppen" role="tablist" aria-label="Bereiche">${GRUPPEN.map(g => `<button class="admin-gruppe" type="button" data-gruppe="${g.id}">${g.label}</button>`).join('')}</div>
+    <div class="tabs admin-reiter">${Object.entries(TABLES).map(([k, c]) => `<button class="tab" data-tab="${k}">${esc(c.label)}</button>`).join('')}</div>
     <div class="admin-body"></div>`;
-  root.querySelector('.tabs').addEventListener('click', e => {
+  root.querySelector('.admin-gruppen').addEventListener('click', e => {
+    const b = e.target.closest('[data-gruppe]'); if (!b) return;
+    const g = GRUPPEN.find(x => x.id === b.dataset.gruppe);
+    tabOeffnen(g.tabs.find(k => k in TABLES));
+  });
+  root.querySelector('.admin-reiter').addEventListener('click', e => {
     const b = e.target.closest('[data-tab]');
     if (b) tabOeffnen(b.dataset.tab);
   });
+  // Offene Chat-Meldungen auch am Bereich „Übersicht“ anzeigen
+  new MutationObserver(() => {
+    const n = root.querySelector('[data-tab="meldungen"] .nav-badge')?.textContent;
+    const g = root.querySelector('[data-gruppe="uebersicht"]');
+    g.innerHTML = '📊 Übersicht' + (n ? ` <span class="nav-badge">${esc(n)}</span>` : '');
+  }).observe(root.querySelector('[data-tab="meldungen"]'), { childList: true, subtree: true });
   const start = new URLSearchParams(location.search).get('tab');
   tabOeffnen(start in TABLES ? start : 'statistik');
 }
