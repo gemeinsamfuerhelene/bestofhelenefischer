@@ -1,0 +1,54 @@
+/* 🎆 Silvester-Countdown 2027 */
+body.nj-seite { background: radial-gradient(ellipse 120% 80% at 50% 0%, #2a0610 0%, #12020a 45%, #050106 100%) fixed !important; }
+#nj-himmel { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+body.nj-seite main, body.nj-seite .site-header, body.nj-seite footer { position: relative; z-index: 1; }
+#neujahr { text-align: center; padding: 1.2rem 0 2rem; }
+.nj-eyebrow { margin: 0; font-size: .85rem; letter-spacing: .35em; font-weight: 800; color: #f3dc8c; text-transform: uppercase; }
+html .nj-titel, html[data-theme] .nj-titel { margin: .6rem 0 1.2rem !important; font-family: Cardo, Georgia, serif !important; font-weight: 400 !important; text-transform: none !important;
+  letter-spacing: .01em !important; font-size: clamp(2.6rem, 8vw, 4.6rem) !important; line-height: 1.1 !important; color: #fff !important; }
+.nj-titel span { background: linear-gradient(180deg, #fffaf0, #fbe9b8 45%, #e2b85a); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .05em .1em; }
+.nj-zahlen { display: flex; justify-content: center; gap: clamp(.4rem, 2vw, 1rem); }
+.nj-zahlen div { min-width: clamp(4.4rem, 18vw, 8rem); padding: clamp(.6rem, 2vw, 1.1rem) .4rem; border-radius: 18px; border: 1px solid rgba(243,220,140,.5);
+  background: rgba(20, 2, 8, .55); backdrop-filter: blur(4px); box-shadow: 0 0 30px rgba(243,220,140,.12); }
+.nj-zahlen b { display: block; font-family: Cardo, Georgia, serif; font-weight: 400; font-size: clamp(2.2rem, 8vw, 4.4rem); line-height: 1; color: #f3dc8c; text-shadow: 0 0 22px rgba(243,220,140,.45); font-variant-numeric: tabular-nums; }
+.nj-zahlen small { display: block; margin-top: .4rem; font-size: clamp(.62rem, 2vw, .8rem); letter-spacing: .2em; text-transform: uppercase; opacity: .8; }
+/* letzte zehn Sekunden */
+.nj-zehn { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 5; font-family: Cardo, Georgia, serif; font-size: min(48vw, 22rem);
+  color: #f3dc8c; text-shadow: 0 0 60px rgba(243,220,140,.6); opacity: 0; }
+.nj-zehn.an { animation: nj-puls .95s ease-out; }
+@keyframes nj-puls { 0% { opacity: 0; transform: scale(1.6); } 25% { opacity: .95; transform: scale(1); } 100% { opacity: 0; transform: scale(.85); } }
+/* Mitternacht */
+.nj-jahr { font-size: clamp(5rem, 22vw, 11rem) !important; margin: .2rem 0 .4rem !important;
+  background: linear-gradient(180deg, #fffaf0, #fbe9b8 45%, #e2b85a); -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: nj-glanz 2.4s ease-in-out infinite; }
+@keyframes nj-glanz { 50% { filter: drop-shadow(0 0 30px rgba(243,220,140,.7)); } }
+.nj-gruss { font-family: Cardo, Georgia, serif; font-style: italic; font-size: clamp(1.4rem, 4vw, 2.2rem); color: #ffe7a8; margin: 0 0 .4rem; }
+/* Bühne mit Folien */
+.nj-buehne { margin: 2.2rem auto 0; max-width: 760px; border-radius: 26px; border: 1px solid rgba(243,220,140,.35); background: rgba(30, 3, 10, .62); backdrop-filter: blur(6px);
+  padding: 1rem 1.4rem 1rem; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+.nj-kapitel { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
+.nj-kapitel button { border: 1px solid rgba(243,220,140,.35); background: transparent; color: var(--text); border-radius: 999px; padding: .35rem .9rem; font: inherit; font-size: .82rem; cursor: pointer; opacity: .75; }
+.nj-kapitel button[aria-selected="true"] { background: #f3dc8c; color: #4a0710; border-color: #f3dc8c; opacity: 1; font-weight: 700; }
+.nj-folie { min-height: 300px; padding: 1.2rem .4rem .6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.nj-folie.rein { animation: nj-rein .6s ease-out; }
+@keyframes nj-rein { from { opacity: 0; transform: translateX(calc(var(--r, 1) * 30px)); } to { opacity: 1; transform: none; } }
+.nj-art { margin: 0; font-size: .76rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 800; color: #f3dc8c; }
+.nj-icon { font-size: 2.8rem; margin: .5rem 0 .2rem; filter: drop-shadow(0 0 14px rgba(243,220,140,.4)); }
+html .nj-folie h2, html[data-theme] .nj-folie h2 { margin: .2rem 0 .5rem !important; font-family: Cardo, Georgia, serif !important; font-weight: 700 !important; text-transform: none !important;
+  letter-spacing: .01em !important; font-size: clamp(1.5rem, 4.5vw, 2.1rem) !important; color: #fff !important; }
+.nj-text { margin: 0 auto; max-width: 34em; color: #f6dede; line-height: 1.55; }
+.nj-text b { color: #f3dc8c; }
+.nj-leiste { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; }
+.nj-pfeil, .nj-pause { width: 38px; height: 38px; flex: 0 0 auto; border-radius: 50%; border: 1px solid var(--border); background: rgba(255,255,255,.05); color: var(--text); cursor: pointer; font-size: 1.1rem; line-height: 1; }
+.nj-pause { font-size: .7rem; }
+.nj-fortschritt { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+.nj-fortschritt span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e2b85a, #f3dc8c); }
+/* Wünsche */
+.nj-wunsch { display: flex; gap: .5rem; width: 100%; max-width: 520px; margin: .6rem auto 0; flex-wrap: wrap; justify-content: center; }
+.nj-wunsch input { flex: 1 1 240px; min-width: 0; border-radius: 999px; border: 1px solid rgba(243,220,140,.5); background: rgba(0,0,0,.35); color: #fff; padding: .7rem 1.1rem; font: inherit; }
+.nj-wunschliste { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; width: 100%; max-width: 560px; }
+.nj-wunschliste li { border-radius: 16px; padding: .6rem .9rem; background: rgba(243,220,140,.08); border: 1px solid rgba(243,220,140,.25); animation: nj-rein .7s ease-out both; }
+.nj-wunschliste li:nth-child(2) { animation-delay: .15s; } .nj-wunschliste li:nth-child(3) { animation-delay: .3s; }
+.nj-wunschliste q { font-family: Cardo, Georgia, serif; font-style: italic; font-size: 1.08rem; }
+.nj-wunschliste span { display: block; font-size: .8rem; opacity: .75; margin-top: .15rem; }
+.nj-tipp { margin: 1.2rem 0 0; font-size: .85rem; opacity: .7; }
+@media (max-width: 600px) { .nj-buehne { padding: .8rem .8rem .8rem; } .nj-folie { min-height: 340px; } .nj-kapitel button { font-size: .74rem; padding: .3rem .65rem; } }

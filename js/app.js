@@ -370,12 +370,16 @@ export async function initLayout({ requireLogin = false } = {}) {
     const festzeit = heute < '2027-01-01' || heute.slice(5) >= '12-01';
     const weihnacht = heute >= '2026-12-12' || profile?.is_admin
       ? [['weihnachten.html', festzeit ? '🎄 Fanwelt-Weihnacht' : 'Weihnachtsarchiv', festzeit ? 'Gestalte deine Weihnachtskugel' : 'Unsere Weihnachtsbäume']] : [];
+    // 🎆 Silvester-Countdown: 27.12. bis 6.1. (Team schon vorher)
+    const neujahr = (heute >= '2026-12-27' && heute <= '2027-01-06') || profile?.is_admin
+      ? [['neujahr.html', heute >= '2027-01-01' ? '🎆 Frohes neues Jahr!' : '🎆 Silvester-Countdown', 'Feuerwerk, Wünsche & Jahresrückblick']] : [];
     // Mitglieder-Menü: „Mitmachen“ bündelt alles, wo man selbst aktiv wird
     const fans = MENUE.find(([n]) => n === 'Fans')[1];
     const gruppen = [
       MENUE[0],
       ['Fans', [...fans, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]],
       ['Mitmachen', [
+        ...neujahr,
         ...weihnacht,
         ...(VERLOSUNG_LAEUFT() || profile?.is_admin ? [['verlosung.html', '🎁 Verlosung', 'Gewinne die neue Single-CD']] : []),
         ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', 'Karten sammeln & Punkte holen']] : []),

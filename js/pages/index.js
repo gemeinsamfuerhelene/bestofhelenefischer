@@ -1,6 +1,7 @@
 import { zeigeIntro } from '../intro.js';
 import { zeigeVotingIntro } from '../voting-intro.js';
 import { zeigeWeihnachtsIntro } from '../weihnachts-intro.js';
+import { zeigeNeujahrIntro } from '../neujahr-intro.js';
 import { gastVorteileHtml } from '../gast-vorteile.js';
 import { supabase, initLayout, configured, esc, newsCard, newsGelesenLaden, newsIstNeu, trustHtml, albumButtonsHtml } from '../app.js';
 
@@ -21,6 +22,8 @@ async function vorseiten() {
   // Heiligabend: erst das Geschenk 🎁
   try { const { geschenkPruefen } = await import('../weihnachtsgeschenk.js'); if (await geschenkPruefen(user, profile)) return; } catch (e) { console.error(e); }
   if (await zeigeVotingIntro(user, { ohneErgebnis: true })) return;
+  // ab dem 27.12.: Silvester statt Weihnachtsbaum
+  if (await zeigeNeujahrIntro(user).catch(() => false)) return;
   await zeigeWeihnachtsIntro(user).catch(() => false);
   // Keine „Das Ergebnis ist da“-Vorseite mehr – das Ergebnis gibt's auf der Voting-Seite und in den News
 }
@@ -40,7 +43,9 @@ if (!user) {
   // Begrüßungs-Knöpfe passend zur Jahreszeit
   { const tag = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()), k = document.getElementById('mitglied-knoepfe');
     if (k && tag >= '2026-12-12' && tag <= '2026-12-26')
-      k.innerHTML = `<a class="btn" href="weihnachten.html">🎄 ${tag >= '2026-12-24' ? 'Zum Weihnachtsbaum' : 'Meine Weihnachtskugel'}</a><a class="btn btn-ghost" href="sammelalbum.html">✦ Mein Sammelalbum</a>`; }
+      k.innerHTML = `<a class="btn" href="weihnachten.html">🎄 ${tag >= '2026-12-24' ? 'Zum Weihnachtsbaum' : 'Meine Weihnachtskugel'}</a><a class="btn btn-ghost" href="sammelalbum.html">✦ Mein Sammelalbum</a>`;
+    else if (k && tag >= '2026-12-27' && tag <= '2027-01-02')
+      k.innerHTML = `<a class="btn" href="neujahr.html">🎆 ${tag >= '2027-01-01' ? 'Frohes neues Jahr!' : 'Silvester-Countdown'}</a><a class="btn btn-ghost" href="sammelalbum.html">✦ Mein Sammelalbum</a>`; }
   document.getElementById('mitglieder').hidden = false;
   if (profile?.username) document.getElementById('begruessung').innerHTML = `Hallo <span class="glitzer">${esc(profile.username)}</span>`;
   if (configured) geburtstagKachel();
