@@ -118,3 +118,11 @@ html .hs p.hs-z-song { font-family: Cardo, Georgia, serif !important; font-size:
 .hs-cd-info { margin-top: 1rem; line-height: 1.6; }
 .hs-live-ecke { position: absolute; top: .9rem; left: 1rem; margin: 0; }
 .hs-tafel.ohne-anim .hs-zeile { transition: none !important; }
+
+/* 8 und 10 Punkte: gleiche Enthüllung, etwas kleiner als die 12 */
+html .hs .hs-zwoelf.klein p.hs-z-zahl { font-size: clamp(4.5rem, 16vw, 7rem) !important; }
+.hs-zwoelf.an .hs-z-song { animation-delay: 1.5s !important; }
+.hs-chips .hs-gross { background: linear-gradient(180deg, #f8e7a8, #d8a84a); color: #3a0409; border: 0; font-weight: 700; }
+.hs-chips .hs-gross b { color: #3a0409; }
+.hs-trommel { animation: hs-blink 1s ease-in-out infinite !important; }
+.hs-zeile.dran { border-color: #fff3c8; box-shadow: 0 0 0 2px rgba(255, 243, 200, .6), 0 0 22px rgba(255, 217, 138, .45); }

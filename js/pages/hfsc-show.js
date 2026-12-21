@@ -8,7 +8,13 @@
  * Admins: …&demo zeigt die Show mit ausgedachten Punkten (zum Ausprobieren, nichts wird gespeichert)
  */
 import { supabase, initLayout, configured, esc, msgHtml, deFehler, safeUrl, getProfile } from '../app.js';
-import { feuerwerk, tonKnopf } from '../feuerwerk.js';
+import { feuerwerk, tonKnopf, feuerwerkTon } from '../feuerwerk.js';
+import { musikStart, musikStopp, trommelwirbel, tusch, musikFinale } from '../show-musik.js';
+
+// Musik folgt dem Ton-Knopf – aber nur, solange die Show läuft
+let showLaeuft = false;
+document.addEventListener('click', e => { if (e.target.closest('.fw-ton')) setTimeout(() => (feuerwerkTon() && showLaeuft ? musikStart() : musikStopp()), 0); });
+document.addEventListener('pointerdown', () => { if (feuerwerkTon() && showLaeuft) musikStart(); });
 
 const { user } = await initLayout({ requireLogin: false });
 const $ = id => document.getElementById(id);
@@ -69,7 +75,7 @@ async function start() {
 function wartezimmer(r, cover, liveStart, holen, farben, demo) {
   kopfbild(r, cover, demo, `<p class="hs-live-text"><span class="hs-live">LIVE</span> Die Show beginnt für alle gleichzeitig in</p>
     <div class="hs-cd" role="timer">${['Std.', 'Min.', 'Sek.'].map(t => `<div><b>–</b><small>${t}</small></div>`).join('')}</div>
-    <p class="meta hs-cd-info">${wann(liveStart)} · Einfach die Seite offen lassen – sie startet von allein. 🍿<br>Tipp: Unten rechts den Ton einschalten, bei jeder 12 knallt's. 🎆</p>`);
+    <p class="meta hs-cd-info">${wann(liveStart)} · Einfach die Seite offen lassen – sie startet von allein. 🍿<br>Tipp: Unten rechts den Ton einschalten – mit Show-Musik und Trommelwirbel. 🎵</p>`);
   const zahlen = main.querySelectorAll('.hs-cd b');
   let gestartet = false;
   const tick = async () => {
@@ -141,17 +147,29 @@ function kopfbild(r, cover, demo, unten) {
 function intro(r, e, cover, farben, demo) {
   kopfbild(r, cover, demo, `<p class="hs-info" style="margin-top:1rem">🗳️ ${e.stimmzettel} Stimmzettel · ${e.jurys.length} Jurys + Televoting</p>
     <button class="btn hs-start" type="button">▶ ${demo ? 'Show starten' : 'Show nochmal ansehen'}</button>
-    <p class="meta">Tipp: Unten rechts den Ton einschalten – bei jeder 12 knallt's. 🎆</p>`);
+    <p class="meta">Tipp: Unten rechts den Ton einschalten – mit Show-Musik, Trommelwirbel und Knall bei der 12. 🎵🎆</p>`);
   main.querySelector('.hs-start').onclick = () => show(r, e, farben, demo, { live: false });
 }
 
 // ---------- Ablauf: feste Zeiten, damit die Live-Show bei allen gleich läuft ----------
-const DAUER = { jury: 3400, zwoelf: 3600, teleStart: 3200, tele: 2400, teleSpannend: 3600 };
-function showDauer(e) {
-  const zwoelfer = e.jurys.filter(j => j.punkte.some(p => p.punkte === 12)).length;
-  const n = e.songs.length;
-  return e.jurys.length * DAUER.jury + zwoelfer * DAUER.zwoelf + DAUER.teleStart + Math.max(0, n - 4) * DAUER.tele + Math.min(4, n) * DAUER.teleSpannend + 2000;
+// Ruhig und feierlich: 1–7 Punkte auf einmal, dann einzeln „8 / 10 / 12 Punkte gehen an …“
+const DAUER = { juryAuftritt: 3500, klein: 6000, acht: 7000, zehn: 7500, zwoelf: 9500, teleStart: 6000, tele: 6500, teleSpannend: 11000 };
+const EINZELN = [[8, 'acht'], [10, 'zehn'], [12, 'zwoelf']];
+/** Der komplette Ablauf mit festen Zeiten – gleich für alle (Live) */
+function plan(e) {
+  const p = [];
+  e.jurys.forEach((j, n) => {
+    p.push({ typ: 'auftritt', dauer: DAUER.juryAuftritt, j, n });
+    p.push({ typ: 'klein', dauer: DAUER.klein, j, n });
+    for (const [punkte, k] of EINZELN) { const x = j.punkte.find(q => q.punkte === punkte); if (x) p.push({ typ: 'einzeln', dauer: DAUER[k], j, n, punkte, song: x.song }); }
+  });
+  const reihe = e.songs.slice().sort((a, b) => a.jury - b.jury || b.song.localeCompare(a.song, 'de'));
+  p.push({ typ: 'teleStart', dauer: DAUER.teleStart });
+  reihe.forEach((s, n) => p.push({ typ: 'tele', dauer: n >= reihe.length - 4 ? DAUER.teleSpannend : DAUER.tele, s, n, von: reihe.length }));
+  p.push({ typ: 'ende', dauer: 0 });
+  return p;
 }
+const showDauer = e => plan(e).reduce((t, x) => t + x.dauer, 0) + 2000;
 
 // ---------- Die Show ----------
 async function show(r, e, farben, demo, { live, start }) {
@@ -221,47 +239,70 @@ async function show(r, e, farben, demo, { live, start }) {
   const neuWeg = () => { for (const z of Object.values(zeilen)) { z.querySelector('.hs-neu').classList.remove('an'); z.classList.remove('zwoelfer'); } };
 
   // ---- Ablauf als Schritte; tun(sofort) – sofort = ohne Animation (zum Aufholen, wer später dazukommt)
-  const schritte = [];
-  e.jurys.forEach((j, n) => {
-    const klein = j.punkte.filter(p => p.punkte < 12), gross = j.punkte.find(p => p.punkte === 12);
-    schritte.push({ dauer: DAUER.jury, tun: sofort => {
+  const jurys = e.jurys.length;
+  const enthuellen = async (titel, zahl, song, warten) => {   // großes „X Punkte gehen an …“
+    zwoelf.querySelector('.hs-z-jury').textContent = titel;
+    zwoelf.querySelector('.hs-z-zahl').textContent = zahl;
+    zwoelf.querySelector('.hs-z-text').textContent = zahl === 1 ? 'Punkt geht an' : 'Punkte gehen an';
+    zwoelf.querySelector('.hs-z-song').textContent = `„${song}“`;
+    zwoelf.classList.toggle('klein', zahl < 12);
+    zwoelf.hidden = false; zwoelf.classList.remove('an'); void zwoelf.offsetWidth; zwoelf.classList.add('an');
+    trommelwirbel(1.45);
+    setTimeout(() => tusch(zahl === 12), 1500);
+    await pause(ruhig ? 900 : warten);
+    zwoelf.hidden = true;
+  };
+  const schritte = plan(e).map(x => {
+    if (x.typ === 'auftritt') return { dauer: x.dauer, tun: () => {
       neuWeg();
-      phase.textContent = `Jury-Wertung ${n + 1} von ${e.jurys.length}`;
-      wer.textContent = `Die Jury aus ${j.jury}`;
-      chips.innerHTML = klein.slice().sort((a, b) => a.punkte - b.punkte).map(p => `<span><b>${p.punkte}</b> ${esc(p.song)}</span>`).join('');
+      phase.textContent = `Jury-Wertung ${x.n + 1} von ${jurys}`;
+      wer.textContent = `Die Jury aus ${x.j.jury}`;
+      chips.innerHTML = '<span class="hs-erkl">🎙️ Wir schalten zur Jury … Hier kommen ihre Punkte!</span>';
+    } };
+    if (x.typ === 'klein') return { dauer: x.dauer, tun: sofort => {
+      neuWeg();
+      phase.textContent = `Jury-Wertung ${x.n + 1} von ${jurys}`;
+      wer.textContent = `Die Jury aus ${x.j.jury}`;
+      const klein = x.j.punkte.filter(p => p.punkte <= 7).sort((a, b) => a.punkte - b.punkte);
+      chips.innerHTML = klein.map(p => `<span><b>${p.punkte}</b> ${esc(p.song)}</span>`).join('');
       klein.forEach(p => vergeben(p.song, p.punkte, sofort));
       if (!sofort) ordnen();
-    } });
-    if (gross) schritte.push({ dauer: DAUER.zwoelf, tun: async sofort => {
+    } };
+    if (x.typ === 'einzeln') return { dauer: x.dauer, tun: async sofort => {
       if (fertig) return;
-      if (sofort) { vergeben(gross.song, 12, true); return; }
-      zwoelf.querySelector('.hs-z-jury').textContent = `Jury ${j.jury}`;
-      zwoelf.querySelector('.hs-z-song').textContent = `„${gross.song}“`;
-      zwoelf.hidden = false; zwoelf.classList.remove('an'); void zwoelf.offsetWidth; zwoelf.classList.add('an');
-      await pause(ruhig ? 600 : 1700);
-      zwoelf.hidden = true;
+      if (sofort) { vergeben(x.song, x.punkte, true); return; }
+      await enthuellen(`Jury ${x.j.jury}`, x.punkte, x.song, x.punkte === 12 ? 5200 : 4000);
       if (fertig) return;
-      vergeben(gross.song, 12); ordnen();
-      if (fw) { const b = zeilen[gross.song].getBoundingClientRect(), c = main.querySelector('.hs-himmel').getBoundingClientRect(); fw.abschiessen(b.left - c.left + b.width * .6, Math.max(40, b.top - c.top - 30)); }
-    } });
+      vergeben(x.song, x.punkte); ordnen();
+      chips.insertAdjacentHTML('beforeend', `<span class="hs-gross"><b>${x.punkte}</b> ${esc(x.song)}</span>`);
+      if (fw && x.punkte === 12) { const b = zeilen[x.song].getBoundingClientRect(), c = main.querySelector('.hs-himmel').getBoundingClientRect(); fw.abschiessen(b.left - c.left + b.width * .6, Math.max(40, b.top - c.top - 30)); }
+    } };
+    if (x.typ === 'teleStart') return { dauer: x.dauer, tun: () => {
+      neuWeg();
+      phase.textContent = 'Jetzt wird es spannend …';
+      wer.textContent = '📱 Das Televoting';
+      chips.innerHTML = '<span class="hs-erkl">Alle Stimmen der Fanwelt zusammen – vom Song mit den wenigsten Jury-Punkten bis zum Spitzenreiter.</span>';
+    } };
+    if (x.typ === 'tele') return { dauer: x.dauer, tun: async sofort => {
+      if (fertig) return;
+      neuWeg();
+      phase.textContent = `Televoting · ${x.n + 1} von ${x.von}`;
+      wer.textContent = `„${x.s.song}“`;
+      if (sofort) { chips.innerHTML = `<span class="hs-tele"><b>${x.s.tele}</b> Punkte vom Publikum</span>`; vergeben(x.s.song, x.s.tele, true); return; }
+      chips.innerHTML = '<span class="hs-tele hs-trommel">🥁 Das Publikum vergibt …</span>';
+      zeilen[x.s.song].classList.add('dran');
+      const warten = ruhig ? 600 : (x.n >= x.von - 4 ? 4500 : 2600);
+      trommelwirbel(warten / 1000);
+      await pause(warten);
+      tusch(x.n === x.von - 1);
+      zeilen[x.s.song].classList.remove('dran');
+      if (fertig) return;
+      chips.innerHTML = `<span class="hs-tele"><b>${x.s.tele}</b> Punkte vom Publikum</span>`;
+      vergeben(x.s.song, x.s.tele); ordnen();
+    } };
+    return { dauer: 0, tun: () => finale() };
   });
-  // Televoting: vom wenigsten Jury-Punkte aufwärts
-  const teleReihe = songs.slice().sort((a, b) => a.jury - b.jury || b.song.localeCompare(a.song, 'de'));
-  schritte.push({ dauer: DAUER.teleStart, tun: () => {
-    neuWeg();
-    phase.textContent = 'Jetzt wird es spannend …';
-    wer.textContent = '📱 Das Televoting';
-    chips.innerHTML = '<span class="hs-erkl">Alle Stimmen der Fanwelt zusammen – vom Song mit den wenigsten Jury-Punkten bis zum Spitzenreiter.</span>';
-  } });
-  teleReihe.forEach((s, n) => schritte.push({ dauer: n >= teleReihe.length - 4 ? DAUER.teleSpannend : DAUER.tele, tun: sofort => {
-    neuWeg();
-    phase.textContent = `Televoting · ${n + 1} von ${teleReihe.length}`;
-    wer.textContent = `„${s.song}“`;
-    chips.innerHTML = `<span class="hs-tele"><b>${s.tele}</b> Punkte vom Publikum</span>`;
-    vergeben(s.song, s.tele, sofort);
-    if (!sofort) ordnen();
-  } }));
-  schritte.push({ dauer: 0, tun: () => finale() });
+
 
   const finale = () => {
     neuWeg();
@@ -278,9 +319,13 @@ async function show(r, e, farben, demo, { live, start }) {
     main.querySelector('.hs-steuer').innerHTML = `<a class="btn" href="song-contest.html#runde">Zum Song Contest</a><button class="btn btn-ghost" type="button" id="hs-nochmal">↺ Nochmal ansehen</button>`;
     $('hs-nochmal').onclick = () => show(r, e, farben, demo, { live: false });
     fw?.finale(8);
+    musikFinale();
+    showLaeuft = false;
     fertig = true;
   };
 
+  showLaeuft = true;
+  if (feuerwerkTon()) musikStart();
   let i = 0;
   if (live) {
     // ---- LIVE: jeder Schritt hat eine feste Uhrzeit ab Showbeginn – so sehen alle dasselbe
