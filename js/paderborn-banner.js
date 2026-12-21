@@ -1,5 +1,6 @@
 // 🎟️ Paderborn 2027 – Vorverkaufs-Kachel mit Countdown auf der Startseite (bis 6.1.2027).
 import { getUser } from './app.js';
+import { einhaengen } from './aktuell.js';
 
 const T13 = 'https://www.reservix.de/tickets-helene-fischer-das-konzert-live-mit-band-in-paderborn-maspernplatz-am-13-8-2027/e2657628';
 const T15 = 'https://www.reservix.de/tickets-helene-fischer-das-konzert-live-mit-band-in-paderborn-maspernplatz-am-15-8-2027/e2657732';
@@ -60,9 +61,6 @@ background:radial-gradient(120% 140% at 85% 30%,#8a1020 0%,#4a0710 60%,#22030a 1
     [864e5, 36e5, 6e4, 1e3].forEach((e, i) => { const v = Math.floor(r / e); r -= v * e; felder[i].textContent = String(v).padStart(i ? 2 : 1, '0'); });
   };
   tick(); setInterval(tick, 1000);
-  const platzieren = () => {
-    const hero = document.querySelector(user ? '#mitglieder > .hero' : '#gast > .hero');
-    if (hero) hero.after(ziel); else document.querySelector('main')?.prepend(ziel);
-  };
-  platzieren(); setTimeout(platzieren, 1200); setTimeout(platzieren, 3200);
+  // vor dem Vorverkauf ganz vorne, danach hinter der ZDF-Show (deren Countdown kommt zuerst)
+  einhaengen(ziel, Date.now() < BUND ? 1 : 2.5, '🎟️ Paderborn');
 }

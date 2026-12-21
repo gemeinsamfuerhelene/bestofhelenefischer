@@ -103,3 +103,9 @@ html[data-theme] .sc-kopf p.sc-slogan { font-family: Cardo, Georgia, serif !impo
 .sc-news a:hover, .sc-news a:focus-visible { background: rgba(255,255,255,.08); }
 .sc-news img { flex: 0 0 auto; }
 .sc-news span { display: flex; flex-direction: column; } .sc-news small { opacity: .7; }
+
+/* Handy: Logo etwas kleiner, damit man schneller zur aktuellen Runde kommt */
+@media (max-width: 600px) {
+  .sc-kopf { padding-top: .6rem; }
+  .sc-herz { width: min(230px, 58vw); }
+}

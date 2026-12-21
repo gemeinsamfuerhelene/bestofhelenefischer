@@ -27,10 +27,10 @@ const EINHEIT = {
   hfsc_stimmen: 'Stimmzetteln', hfsc_vorrunden: 'Vorrunden abgestimmt', hfsc_halbfinale: 'Halbfinalen abgestimmt', hfsc_alle: 'Runden abgestimmt',
 };
 const LINK = {
-  toplisten: ['ranking.html', 'Zu den Top-Listen'], voting: ['voting.html', 'Zum Fan-Voting'], erlebnisse: ['erlebnisse.html', 'Erlebnis teilen'],
+  toplisten: ['ranking.html', 'Zu den Top-Listen'], voting: ['voting.html', 'Zum Voting-Archiv'], erlebnisse: ['erlebnisse.html', 'Erlebnis teilen'],
   touren: ['erlebnisse.html', 'Erlebnis teilen'], chat: ['chat.html', 'Zum Fan-Chat'], gaestebuch: ['gaestebuch.html', 'Zum Gästebuch'],
   profil: ['profil.html', 'Profil ergänzen'], lieblingssong_album: ['profil.html#steckbrief', 'Im Steckbrief wählen'],
-  voting_album: ['voting.html', 'Zum Fan-Voting'], tour: ['erlebnisse.html', 'Erlebnis teilen'],
+  voting_album: ['voting.html', 'Zum Voting-Archiv'], tour: ['erlebnisse.html', 'Erlebnis teilen'],
   news: ['news.html', 'Zu den News'], artikel: ['hinter-den-zeilen.html', 'Hinter den Zeilen lesen'], steckbriefe: ['mitglieder.html', 'Zu den Mitgliedern'],
   fanpass: ['fanpass.html', 'Zum Fanpass'], chattage: ['chat.html', 'Zum Fan-Chat'], steckbrief_komplett: ['profil.html#steckbrief', 'Steckbrief ausfüllen'],
   lieblingssongs: ['profil.html#steckbrief', 'Lieblingssongs wählen'], hof_platz: ['hall-of-fame.html', 'Zur Hall of Fame'],

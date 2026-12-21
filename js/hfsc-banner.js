@@ -1,5 +1,6 @@
 // 🎤 Helene Fischer Song Contest 2027 – Kachel mit Logo und Countdown auf der Startseite (für alle).
 import { supabase, getUser, configured } from './app.js';
+import { einhaengen } from './aktuell.js';
 
 const ziel = document.createElement('section');
 ziel.className = 'hb';
@@ -63,15 +64,5 @@ background:radial-gradient(120% 140% at 15% 40%,#7a0d18 0%,#4a0710 55%,#22030a 1
     document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { zu(); document.removeEventListener('keydown', esc); } });
     ziel.append(d);
   };
-  const platzieren = () => {
-    const hero = document.querySelector(user ? '#mitglieder > .hero' : '#gast > .hero');
-    const sb = document.getElementById('show-banner');
-    // Reihenfolge nach Countdown: Paderborn (20.12.) → ZDF-Show (25.12.) → Song Contest (4.1.)
-    const pb = document.getElementById('pb-banner');
-    let vor = hero;
-    if (pb && pb.isConnected && pb.parentElement === hero?.parentElement) vor = pb;
-    if (sb && sb.childElementCount && sb.parentElement === hero?.parentElement) { vor.after(sb); vor = sb; }
-    if (vor) vor.after(ziel); else document.querySelector('main')?.prepend(ziel);
-  };
-  platzieren(); setTimeout(platzieren, 1500); setTimeout(platzieren, 3500);
+  einhaengen(ziel, 3, '🎤 Song Contest');
 }

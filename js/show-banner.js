@@ -1,6 +1,7 @@
 // 📺 „Die Helene Fischer-Show“ (ZDF, 25.12.2026, 20:15 Uhr) – Countdown-Kachel auf der Startseite.
 // Pressematerial: honorarfrei nur für diese Sendung, Quelle ZDF/Sandra Ludewig bzw. ZDF.
 import { getUser } from './app.js';
+import { einhaengen } from './aktuell.js';
 
 const START = new Date('2026-12-25T20:15:00+01:00').getTime();
 const ENDE = new Date('2026-12-25T23:30:00+01:00').getTime();
@@ -13,8 +14,7 @@ if (ziel && jetzt() < ENDE) start();
 async function start() {
   const user = await getUser().catch(() => null);
   // Erst die Begrüßung, dann die Show: Kachel unter den Willkommens-Bereich verschieben
-  const hero = document.querySelector(user ? '#mitglieder > .hero' : '#gast > .hero');
-  if (hero) hero.after(ziel);
+  einhaengen(ziel, 2, '📺 ZDF-Show');
   const live = jetzt() >= START;
   const tag = d => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(d);
   const heute = tag(new Date(jetzt())) === tag(new Date(START));

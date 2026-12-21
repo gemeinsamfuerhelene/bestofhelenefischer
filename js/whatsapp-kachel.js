@@ -20,8 +20,8 @@ leiste.innerHTML = `<style>
 
 const user = await getUser().catch(() => null);
 const platzieren = () => {
-  const nach = [...document.querySelectorAll('.hb, #pb-banner, #show-banner')].filter(e => e.isConnected && e.childElementCount).pop()
-    || document.querySelector(user ? '#mitglieder > .hero' : '#gast > .hero');
+  const ak = document.getElementById('aktuell');
+  const nach = (ak && !ak.hidden && ak.isConnected ? ak : null) || document.querySelector(user ? '#mitglieder > .hero' : '#gast > .hero');
   if (nach) nach.after(leiste); else document.querySelector('main')?.prepend(leiste);
 };
 platzieren(); setTimeout(platzieren, 1800); setTimeout(platzieren, 3800);

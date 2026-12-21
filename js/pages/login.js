@@ -15,6 +15,8 @@ const pageUrl = p => new URL(p, location.href).href;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 if (await getUser()) {
+  // Schon angemeldet (z. B. alter Lesezeichen-Link): direkt weiter, ohne Umweg über die Anmeldeseite
+  if (!location.hash) location.replace(next);
   document.getElementById('auth').innerHTML = `<div class="card pad"><p>Du bist bereits angemeldet.</p><a class="btn" href="${next}">Weiter zur Fanwelt</a></div>`;
 } else {
   const login = document.getElementById('login-form');
