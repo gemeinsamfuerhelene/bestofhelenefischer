@@ -78,8 +78,9 @@ export function feuerwerk(canvas, { rate = 1, ruhig = false } = {}) {
   }
   addEventListener('resize', groesse); groesse();
 
-  function rakete(x = zufall(W * .12, W * .88), zielY = zufall(H * .12, H * .45), art) {
-    raketen.push({ x, y: H + 10, vx: zufall(-.6, .6), vy: -Math.sqrt(2 * .09 * (H - zielY + 10)), farbe: wahl(FARBEN), art: art || wahl(['kugel', 'kugel', 'ring', 'weide', 'herz', 'doppel']), spur: [] });
+  function rakete(x = zufall(W * .12, W * .88), zielY = zufall(H * .12, H * .45), art, schnell = false) {
+    const g = schnell ? .55 : .09;   // getippte Raketen fliegen viel schneller, damit es sofort knallt
+    raketen.push({ x, y: H + 10, vx: schnell ? 0 : zufall(-.6, .6), vy: -Math.sqrt(2 * g * (H - zielY + 10)), g, farbe: wahl(FARBEN), art: art || wahl(['kugel', 'kugel', 'ring', 'weide', 'herz', 'doppel']), spur: [] });
   }
   function explodieren(r) {
     const n = ruhig ? 50 : r.art === 'weide' ? 110 : 90, f2 = wahl(FARBEN);
@@ -115,10 +116,10 @@ export function feuerwerk(canvas, { rate = 1, ruhig = false } = {}) {
     if (takt > 55) { takt = 0; rakete(); if (tempo > 2 && Math.random() < .5) rakete(); }
     for (let i = raketen.length - 1; i >= 0; i--) {
       const r = raketen[i];
-      r.x += r.vx * dt; r.y += r.vy * dt; r.vy += .09 * dt;
+      r.x += r.vx * dt; r.y += r.vy * dt; r.vy += r.g * dt;
       ctx.fillStyle = '#ffe7a8'; ctx.beginPath(); ctx.arc(r.x, r.y, 2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgba(255,200,120,.35)'; ctx.beginPath(); ctx.arc(r.x + zufall(-1, 1), r.y + 6, 1.4, 0, Math.PI * 2); ctx.fill();
-      if (r.vy >= -.4) { explodieren(r); raketen.splice(i, 1); }
+      if (r.vy >= -.4 * Math.max(1, r.g / .09)) { explodieren(r); raketen.splice(i, 1); }
     }
     for (let i = funken.length - 1; i >= 0; i--) {
       const f = funken[i];
@@ -142,7 +143,7 @@ export function feuerwerk(canvas, { rate = 1, ruhig = false } = {}) {
   return {
     rakete,
     /** Rakete an eine Stelle schießen (Klick/Tipp) */
-    abschiessen(x, y) { rakete(x, Math.max(H * .08, y)); },
+    abschiessen(x, y) { if (tonAn) audioHolen(); rakete(x, Math.max(H * .08, y), undefined, true); },
     tempo(t) { tempo = t; },
     /** Das große Mitternachts-Finale */
     finale(sekunden = 25) {

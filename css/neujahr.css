@@ -52,3 +52,8 @@ html .nj-folie h2, html[data-theme] .nj-folie h2 { margin: .2rem 0 .5rem !import
 .nj-wunschliste span { display: block; font-size: .8rem; opacity: .75; margin-top: .15rem; }
 .nj-tipp { margin: 1.2rem 0 0; font-size: .85rem; opacity: .7; }
 @media (max-width: 600px) { .nj-buehne { padding: .8rem .8rem .8rem; } .nj-folie { min-height: 340px; } .nj-kapitel button { font-size: .74rem; padding: .3rem .65rem; } }
+
+/* Tippen in den Himmel: Hand-Zeiger zeigt, dass es geht */
+body.nj-seite main { cursor: crosshair; }
+body.nj-seite main :is(a, button, input, .nj-buehne) { cursor: auto; }
+body.nj-seite main :is(a, button) { cursor: pointer; }
