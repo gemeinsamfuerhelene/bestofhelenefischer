@@ -3,9 +3,10 @@ const PUNKTE = [
   ['📰', 'News', 'Leseproben', 'Alle News komplett – mit „Neu für dich“ und Archiv'],
   ['💬', 'Fan-Chat', null, 'Mitreden und dich mit anderen Fans austauschen'],
   ['🏆', 'Top-Listen', null, 'Deine Lieblingssongs je Album ranken und teilen'],
-  ['🗳️', 'Fan-Votings', 'Ergebnis ansehen', 'Selbst mitabstimmen'],
-  ['📒', 'Sammelalbum & Fanpass', null, 'Karten sammeln und dein Fanpass mit eigener Mitgliedsnummer'],
-  ['📬', 'Exklusive Mitgliederinfo', null, 'Neuigkeiten, Votings & Aktionen per E-Mail – freiwillig'],
+  ['🎤', 'Song Contest 2027', 'Ergebnisse ansehen', 'Punkte vergeben wie beim ESC – für dich und dein Bundesland'],
+  ['📖', 'Sammelalbum & Fanpass', null, 'Dein eigenes Album zum Durchblättern – mit deinem Fanpass auf dem Einband'],
+  ['🎁', 'Verlosungen & Geschenke', null, 'Mitmachen bei Verlosungen und Überraschungen nur für Mitglieder'],
+  ['📬', 'Exklusive Mitgliederinfo', null, 'Neuigkeiten & Aktionen per E-Mail – freiwillig'],
 ];
 
 export function gastVorteileHtml({ knopf = true, titel = 'Gast oder Mitglied?' } = {}) {

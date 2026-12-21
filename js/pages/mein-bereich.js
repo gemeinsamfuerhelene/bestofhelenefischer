@@ -37,6 +37,37 @@ const fertigeAlben = new Set(meine.map(l => l.album));
 const offen = alben.filter(a => !fertigeAlben.has(a.titel));
 const albumLink = a => `ranking.html?album=${encodeURIComponent(a)}`;
 
+// 🎤 Song Contest 2027: aktuelle Runde und eigener Stand
+let hfsc = null;
+try {
+  const { data: runden } = await supabase.from('hfsc_runden').select('id,nr,art,titel,start_am,ende_am,show_am').order('nr');
+  if (runden?.length) {
+    const jetztMs = Date.now();
+    const offen = runden.filter(r => ['vorrunde', 'halbfinale', 'finale'].includes(r.art) && r.start_am && r.ende_am);
+    const laeuft = offen.find(r => new Date(r.start_am) <= jetztMs && jetztMs <= new Date(r.ende_am));
+    const naechste = offen.find(r => new Date(r.start_am) > jetztMs);
+    const st = (await supabase.rpc('hfsc_mein_status', { p_runde: laeuft?.id ?? 0 })).data || {};
+    hfsc = { laeuft, naechste, region: st.region, stimme: st.stimme };
+  }
+} catch { hfsc = null; }
+const tagZeit = d => new Date(d).toLocaleString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+function contestHtml() {
+  if (!hfsc) return '';
+  const region = hfsc.region ? `<p class="meta">Deine Jury: <strong>${esc(hfsc.region)}</strong></p>` : '';
+  if (hfsc.laeuft) {
+    const r = hfsc.laeuft;
+    return hfsc.stimme
+      ? `<p class="mb-ok">✓ Dein Stimmzettel für „${esc(r.titel)}“ ist abgegeben</p>${region}
+         <p class="meta">Die Ergebnis-Show: ${tagZeit(r.show_am || r.ende_am)} Uhr.</p><a class="btn btn-ghost" href="song-contest.html">Zum Song Contest</a>`
+      : `<p><strong>„${esc(r.titel)}“</strong> läuft – du hast noch nicht abgestimmt. Abstimmen bis ${tagZeit(r.ende_am)} Uhr.</p>${region}
+         <a class="btn" href="song-contest.html">Jetzt Punkte vergeben</a>`;
+  }
+  if (hfsc.naechste) return `<p>Die nächste Runde <strong>„${esc(hfsc.naechste.titel)}“</strong> startet am ${tagZeit(hfsc.naechste.start_am)} Uhr.</p>
+      ${region || '<p class="meta">Tipp: Wähle schon jetzt dein Bundesland – dann zählen deine Punkte auch für seine Jury.</p>'}
+      <a class="btn ${hfsc.region ? 'btn-ghost' : ''}" href="song-contest.html">${hfsc.region ? 'Zum Song Contest' : 'Bundesland wählen'}</a>`;
+  return `<p>🏆 Der Song Contest ist entschieden!</p><a class="btn btn-ghost" href="song-contest.html#ergebnisse">Zu den Ergebnissen</a>`;
+}
+
 function votingHtml() {
   if (vStatus === 'keins') return '';
   if (vStatus === 'bald') return `<p class="meta">${esc(v.titel)} startet am ${datum(v.start_am)}.</p><a class="btn btn-ghost" href="voting.html">Zum Fan-Voting</a>`;
@@ -88,7 +119,10 @@ root.innerHTML = `
       <p>Dein persönlicher Ausweis mit Namen${nummer ? ` und Mitgliedsnummer <strong>${nummer}</strong>` : ''} – zum Ausdrucken (9 × 13 cm) oder als Story-Bild.</p>
       <a class="btn" href="fanpass.html">Zum Fanpass</a>
     </section>
-    ${vStatus === 'keins' ? '' : `<section class="card mb-karte">
+    ${hfsc ? `<section class="card mb-karte">
+      <p class="eyebrow">🎤 Song Contest 2027</p>
+      ${contestHtml()}
+    </section>` : vStatus === 'keins' ? '' : `<section class="card mb-karte">
       <p class="eyebrow">Fan-Voting</p>
       ${votingHtml()}
     </section>`}
