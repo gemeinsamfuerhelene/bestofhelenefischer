@@ -125,8 +125,8 @@ async function detail(body, r, d) {
       const { data: x, error } = await supabase.rpc('hfsc_auswertung', { p_runde: r.id });
       if (error) return msg(deFehler(error), 'error');
       b.textContent = 'Wieder zudecken';
-      ziel.innerHTML = `<p class="meta">${x.stimmzettel} Stimmzettel · ${x.jurys.length} Jurys + Televoting</p>
-        <div class="table-wrap"><table class="sca-tab"><thead><tr><th>#</th><th>Song</th><th class="z">Jury</th><th class="z">Tele</th><th class="z">Gesamt</th></tr></thead><tbody>
+      ziel.innerHTML = `<p class="meta">${x.stimmzettel} Stimmzettel · ${x.jurys.length} Jurys + Fan-Wertung</p>
+        <div class="table-wrap"><table class="sca-tab"><thead><tr><th>#</th><th>Song</th><th class="z">Jury</th><th class="z">Fans</th><th class="z">Gesamt</th></tr></thead><tbody>
         ${x.songs.map(s => `<tr class="${s.weiter ? 'weiter' : ''}"><td>${s.platz}.</td><td>${esc(s.song)}</td><td class="z">${s.jury}</td><td class="z">${s.tele}</td><td class="z">${s.gesamt}</td></tr>`).join('')}</tbody></table></div>`;
     }
     if (a === 'zettel') {

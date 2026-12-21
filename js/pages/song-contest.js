@@ -477,9 +477,9 @@ async function ergebnisAnhaengen(r) {
   sec.className = 'sc-runde';
   sec.style.marginTop = '1.2rem';
   sec.innerHTML = `<div class="sc-runde-kopf">${feder(r.farbe)}<div><p class="eyebrow">Woche ${r.nr} · Ergebnis</p><h2>${esc(r.titel)}</h2></div></div>
-    <p class="meta">${e.stimmzettel} Stimmzettel · ${e.jurys.length} Jury-Wertungen + Televoting</p>
+    <p class="meta">${e.stimmzettel} Stimmzettel · ${e.jurys.length} Jury-Wertungen + Fan-Wertung</p>
     <div class="sc-aktionen"><a class="btn" href="song-contest-show.html?runde=${r.id}">🎬 Ergebnis-Show ansehen</a></div>
-    <div class="table-wrap"><table class="sc-ergebnis"><thead><tr><th>Platz</th><th>Song</th><th class="z">Jury</th><th class="z">Televoting</th><th class="z">Gesamt</th></tr></thead><tbody>
+    <div class="table-wrap"><table class="sc-ergebnis"><thead><tr><th>Platz</th><th>Song</th><th class="z">Jury</th><th class="z">Fan-Wertung</th><th class="z">Gesamt</th></tr></thead><tbody>
     ${e.songs.map(s => `<tr class="${s.weiter ? 'weiter' : ''}"><td>${s.platz}.</td><td>${esc(s.song)}${s.weiter ? '<span class="sc-badge">QUALIFIZIERT</span>' : ''}</td>
       <td class="z">${s.jury}</td><td class="z">${s.tele}</td><td class="z"><strong>${s.gesamt}</strong></td></tr>`).join('')}</tbody></table></div>`;
   $('runde').append(sec);

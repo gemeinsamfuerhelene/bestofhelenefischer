@@ -1,7 +1,7 @@
 /**
  * 🎬 Ergebnis-Show des Helene Fischer Song Contest 2027
  * Wie beim ESC: Erst vergibt jede Jury ihre Punkte (1–8 und 10 auf einmal, dann die 12),
- * danach kommt das Televoting – vom Song mit den wenigsten Jury-Punkten aufwärts.
+ * danach kommt die Fan-Wertung – vom Song mit den wenigsten Jury-Punkten aufwärts.
  * Am Ende leuchten die Qualifikanten. Die Tafel sortiert sich nach jeder Wertung neu.
  *
  * Aufruf: song-contest-show.html?runde=<id>   (ohne id: die zuletzt freigegebene Runde)
@@ -145,7 +145,7 @@ function kopfbild(r, cover, demo, unten) {
 
 /** Nach der Live-Show (oder als Admin-Demo): nochmal ansehen, mit Pause und Vorspulen */
 function intro(r, e, cover, farben, demo) {
-  kopfbild(r, cover, demo, `<p class="hs-info" style="margin-top:1rem">🗳️ ${e.stimmzettel} Stimmzettel · ${e.jurys.length} Jurys + Televoting</p>
+  kopfbild(r, cover, demo, `<p class="hs-info" style="margin-top:1rem">🗳️ ${e.stimmzettel} Stimmzettel · ${e.jurys.length} Jurys + Fan-Wertung</p>
     <button class="btn hs-start" type="button">▶ ${demo ? 'Show starten' : 'Show nochmal ansehen'}</button>
     <p class="meta">Tipp: Unten rechts den Ton einschalten – mit Show-Musik, Trommelwirbel und Tusch bei jeder Punktevergabe. 🎵</p>`);
   main.querySelector('.hs-start').onclick = () => show(r, e, farben, demo, { live: false });
@@ -280,16 +280,16 @@ async function show(r, e, farben, demo, { live, start }) {
     if (x.typ === 'teleStart') return { dauer: x.dauer, tun: () => {
       neuWeg();
       phase.textContent = 'Jetzt wird es spannend …';
-      wer.textContent = '📱 Das Televoting';
-      chips.innerHTML = '<span class="hs-erkl">Alle Stimmen der Fanwelt zusammen – vom Song mit den wenigsten Jury-Punkten bis zum Spitzenreiter.</span>';
+      wer.textContent = '💛 Die Fan-Wertung';
+      chips.innerHTML = '<span class="hs-erkl">Alle Stimmen der Fanwelt zusammen, egal aus welchem Bundesland – vom Song mit den wenigsten Jury-Punkten bis zum Spitzenreiter.</span>';
     } };
     if (x.typ === 'tele') return { dauer: x.dauer, tun: async sofort => {
       if (fertig) return;
       neuWeg();
-      phase.textContent = `Televoting · ${x.n + 1} von ${x.von}`;
+      phase.textContent = `Fan-Wertung · ${x.n + 1} von ${x.von}`;
       wer.textContent = `„${x.s.song}“`;
-      if (sofort) { chips.innerHTML = `<span class="hs-tele"><b>${x.s.tele}</b> Punkte vom Publikum</span>`; vergeben(x.s.song, x.s.tele, true); return; }
-      chips.innerHTML = '<span class="hs-tele hs-trommel">🥁 Das Publikum vergibt …</span>';
+      if (sofort) { chips.innerHTML = `<span class="hs-tele"><b>${x.s.tele}</b> Punkte von den Fans</span>`; vergeben(x.s.song, x.s.tele, true); return; }
+      chips.innerHTML = '<span class="hs-tele hs-trommel">🥁 Die Fans vergeben …</span>';
       zeilen[x.s.song].classList.add('dran');
       const warten = ruhig ? 600 : (x.n >= x.von - 4 ? 4500 : 2600);
       trommelwirbel(warten / 1000);
@@ -297,7 +297,7 @@ async function show(r, e, farben, demo, { live, start }) {
       tusch(x.n === x.von - 1);
       zeilen[x.s.song].classList.remove('dran');
       if (fertig) return;
-      chips.innerHTML = `<span class="hs-tele"><b>${x.s.tele}</b> Punkte vom Publikum</span>`;
+      chips.innerHTML = `<span class="hs-tele"><b>${x.s.tele}</b> Punkte von den Fans</span>`;
       vergeben(x.s.song, x.s.tele); ordnen();
     } };
     return { dauer: 0, tun: () => finale() };

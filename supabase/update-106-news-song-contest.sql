@@ -12,7 +12,7 @@ select 'Der Helene Fischer Song Contest 2027 kommt! 🎤'::text as titel,
 
 🗳️ Abgestimmt wird wie beim ESC: Ihr vergebt 12, 10, 8, 7 … bis 1 Punkt an zehn Songs.
 
-🎙️ Jurys aus jedem Bundesland: Die Stimmen jeder Region ergeben eine eigene Jury-Wertung, dazu kommt das Televoting aus allen Stimmen. Im Halbfinale und Finale verkünden Fans aus den Bundesländern die Punkte ihrer Region.
+🎙️ Jurys aus jedem Bundesland: Die Stimmen jeder Region ergeben eine eigene Jury-Wertung, dazu kommt die Fan-Wertung aus allen Stimmen. Im Halbfinale und Finale verkünden Fans aus den Bundesländern die Punkte ihrer Region.
 
 📺 Jeden Sonntag um 20 Uhr gibt es die Ergebnis-Show – und das große Finale steigt am Samstag, 20. März 2027. 🏆
 
