@@ -11,7 +11,8 @@ const REGIONEN = ['Baden-Württemberg', 'Bayern', 'Berlin', 'Brandenburg', 'Brem
   'Niedersachsen', 'Nordrhein-Westfalen', 'Rheinland-Pfalz', 'Saarland', 'Sachsen', 'Sachsen-Anhalt', 'Schleswig-Holstein', 'Thüringen',
   'Österreich', 'Schweiz', 'Rest der Welt'];
 const $ = id => document.getElementById(id);
-const rundeName = r => r.art === 'vorrunde' ? `Qualifikationsrunde ${r.nr}` : `Woche ${r.nr}`;
+const rundeName = r => r.art === 'vorrunde' ? `Qualifikationsrunde ${r.nr}` : r.art === 'auslosung' ? 'Auslosung' : 'Finalwoche';
+const wocheNr = r => r.art === 'vorrunde' ? r.nr : r.art === 'auslosung' ? 10 : 11;   // Halbfinals + Finale: alles in Woche 11
 const VORSCHAU = new URLSearchParams(location.search).has('vorschau');   // Admin: Stimmzettel testen, ohne zu speichern
 const tz = { timeZone: 'Europe/Berlin' };
 const tag = d => new Date(d).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', ...tz });
@@ -90,7 +91,7 @@ function planZeigen(runden, laufend, jetzt) {
     const status = laufend?.id === r.id ? '🔴 läuft jetzt' : fertig ? (r.ergebnis_frei ? '✓ entschieden' : 'Show folgt') :
       r.art === 'vorrunde' ? `${r.qualifikanten} kommen weiter` : r.art === 'halbfinale' ? '21 Songs · 13 weiter' : r.art === 'finale' ? '26 Songs · 1 Sieger' : '42 Songs';
     return `<li class="${laufend?.id === r.id ? 'jetzt' : fertig ? 'fertig' : ''}">
-      <span class="sc-woche">WOCHE ${r.nr}</span><span class="sc-zeit">${tag(r.start_am)}–${tag(r.ende_am)}</span>
+      <span class="sc-woche">WOCHE ${wocheNr(r)}</span><span class="sc-zeit">${tag(r.start_am)}–${tag(r.ende_am)}</span>
       <span class="sc-name">${r.farbe ? feder(r.farbe) : '<span aria-hidden="true">' + (r.art === 'finale' ? '🏆' : r.art === 'auslosung' ? '🎲' : '⭐') + '</span>'}<span>${esc(r.titel)}${r.jahr ? ` <span class="meta">(${r.jahr})</span>` : ''}</span></span>
       <span class="sc-status">${status}</span></li>`;
   }).join('');

@@ -14,7 +14,7 @@ select 'Der Helene Fischer Song Contest 2027 kommt! 🎤'::text as titel,
 
 🎙️ Jurys aus jedem Bundesland: Die Stimmen jeder Region ergeben eine eigene Jury-Wertung, dazu kommt das Televoting aus allen Stimmen. Im Halbfinale und Finale verkünden Fans aus den Bundesländern die Punkte ihrer Region.
 
-📺 Jeden Sonntag um 20 Uhr gibt es die Ergebnis-Show – und das große Finale steigt am Sonntag, 4. April 2027. 🏆
+📺 Jeden Sonntag um 20 Uhr gibt es die Ergebnis-Show – und das große Finale steigt am Samstag, 20. März 2027. 🏆
 
 Mitmachen können alle Mitglieder der Fanwelt, kostenlos. Alle Infos, den Fahrplan und den Countdown findet ihr ab sofort auf der Song-Contest-Seite.
 

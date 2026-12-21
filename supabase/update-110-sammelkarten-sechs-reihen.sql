@@ -61,7 +61,7 @@ insert into neue_karten values
 ('hfsc-federsammler','Federsammler','Song Contest 2027','Stimme in 5 Vorrunden des Song Contests ab.','Song Contest 2027','hfsc_vorrunden',5,null,150,'Episch',null,null,false,null,720),
 ('hfsc-zehn-federn','Zehn Federn','Song Contest 2027','Stimme in allen 9 Vorrunden des Song Contests ab.','Song Contest 2027','hfsc_vorrunden',9,null,400,'Legendär',null,null,false,null,730),
 ('hfsc-halbfinale','Halbfinal-Jury','Song Contest 2027','Stimme in beiden Halbfinalen ab.','Song Contest 2027','hfsc_halbfinale',2,null,200,'Episch',null,null,false,null,740),
-('hfsc-finale','Grand Final','Song Contest 2027','Stimme im großen Finale am 4. April ab.','Song Contest 2027','hfsc_finale',1,null,150,'Episch',null,null,false,null,750),
+('hfsc-finale','Grand Final','Song Contest 2027','Stimme im großen Finale am 20. März ab.','Song Contest 2027','hfsc_finale',1,null,150,'Episch',null,null,false,null,750),
 ('hfsc-douze-points','Douze Points','Song Contest 2027','Gib im Finale deine 12 Punkte an den späteren Siegersong.','Song Contest 2027','hfsc_douze',1,null,250,'Legendär',null,null,false,null,760),
 ('hfsc-ganz-dabei','Ganz dabei','Song Contest 2027','Stimme in allen Runden ab – von der ersten Vorrunde bis zum großen Finale.','Song Contest 2027','hfsc_alle',12,null,750,'Legendär',null,null,false,null,770),
 ('hfsc-sprecher','Jury-Sprecher/in','Song Contest 2027','Verkünde als Sprecher/in die Punkte deines Bundeslandes. Diese Karte wird von der Fanwelt persönlich verliehen.','Song Contest 2027','manuell',1,null,300,'Legendär',null,null,false,null,780),

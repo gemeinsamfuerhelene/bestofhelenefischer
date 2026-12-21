@@ -45,7 +45,7 @@ function balken(r) {
 .hfe-balken b{font-weight:800}.hfe-balken span.hfe-los{padding:.25rem .8rem;border-radius:999px;background:#3a0409;color:#f8e7a8;font-weight:700;font-size:.85rem;white-space:nowrap}
 @keyframes hfe-glanz{50%{box-shadow:0 6px 26px rgba(255,217,138,.55)}}
 @media (prefers-reduced-motion:reduce){.hfe-balken{animation:none}}
-</style><span>🎤 <b>Deine Stimme fehlt noch!</b> ${r.art === 'vorrunde' ? 'Qualifikationsrunde' : 'Woche'} ${r.nr} · „${esc(r.titel)}“ – ${rest(r.ende_am)}</span><span class="hfe-los">Jetzt abstimmen →</span>`;
+</style><span>🎤 <b>Deine Stimme fehlt noch!</b> ${r.art === 'vorrunde' ? `Qualifikationsrunde ${r.nr}` : 'Finalwoche'} · „${esc(r.titel)}“ – ${rest(r.ende_am)}</span><span class="hfe-los">Jetzt abstimmen →</span>`;
   main.prepend(b);
 }
 
@@ -105,7 +105,7 @@ html .hfe p.hfe-album{margin:.15rem 0!important;font-family:Cardo,Georgia,serif!
     <h1 class="hfe-titel">Deine Stimme <span>fehlt noch!</span></h1>
     <div class="hfe-karte">
       ${cover ? `<figure><img src="${esc(cover.url)}" alt="Albumcover „${esc(r.album)}“"><figcaption>Cover: © ${esc(cover.label || 'jeweiliger Rechteinhaber')}</figcaption></figure>` : '<span class="hfe-feder" aria-hidden="true"></span>'}
-      <div><p class="hfe-woche">${r.art === 'vorrunde' ? 'Qualifikationsrunde' : 'Woche'} ${r.nr}</p><p class="hfe-album">${esc(r.titel)}</p><p class="hfe-rest">${r.jahr ? `Album aus dem Jahr ${r.jahr} · ` : ''}Show am Sonntag um 20 Uhr</p></div>
+      <div><p class="hfe-woche">${r.art === 'vorrunde' ? `Qualifikationsrunde ${r.nr}` : 'Finalwoche'}</p><p class="hfe-album">${esc(r.titel)}</p><p class="hfe-rest">${r.jahr ? `Album aus dem Jahr ${r.jahr} · ` : ''}Show am ${new Date(r.show_am || r.ende_am).toLocaleDateString('de-DE', { weekday: 'long', timeZone: 'Europe/Berlin' })} um 20 Uhr</p></div>
     </div>
     <p class="hfe-cd-text">Abstimmen nur noch</p>
     <div class="hfe-cd" role="timer">${['Tage', 'Std.', 'Min.', 'Sek.'].map(t => `<div><b>–</b><small>${t}</small></div>`).join('')}</div>

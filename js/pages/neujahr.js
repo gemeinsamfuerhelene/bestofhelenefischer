@@ -26,7 +26,8 @@ const RUECKBLICK = [
 ];
 const AUSBLICK = [
   ['4. Januar', '🎤', 'Der Song Contest startet', 'Woche für Woche ein Album, 12 Punkte für euren Liebling – mit Jurys aus jedem Bundesland.'],
-  ['Sonntag, 4. April', '🏆', 'Das große Finale', '26 Songs, ein Sieger. Und: Ende der ersten Sammelalbum-Edition – schafft ihr euer Album komplett?'],
+  ['Samstag, 20. März', '🏆', 'Das große Finale', 'Nach Auslosung (13.3.) und zwei Halbfinals (16. & 18.3.): 26 Songs, ein Sieger!'],
+  ['Sonntag, 4. April', '📖', 'Sammelalbum-Endspurt', 'Die erste Album-Edition endet – schafft ihr euer Album komplett?'],
   ['13. & 15. August', '🎟️', 'Helene in Paderborn', 'Zwei Stadtkonzerte zum 1250. Jubiläum auf dem Maspernplatz.'],
   ['21. September', '🚢', 'Fleetopia in Málaga', 'Helene als Headlinerin beim großen Flottentreffen von Mein Schiff.'],
   ['2027', '📅', 'Ein neues Sammelalbum', 'Mit dem Fanwelt-Kalender 2027 und neuen Karten – Fortsetzung folgt!'],

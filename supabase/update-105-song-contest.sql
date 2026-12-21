@@ -327,10 +327,10 @@ select * from (values
   (7,  'vorrunde',   'Farbenspiel',            'Farbenspiel',            '#BD278E', 2013, timestamptz '2027-02-15 00:00+01', timestamptz '2027-02-21 18:00+01', timestamptz '2027-02-21 20:00+01', 5, false, false),
   (8,  'vorrunde',   'Helene Fischer',         'Helene Fischer',         '#C9CED2', 2017, timestamptz '2027-02-22 00:00+01', timestamptz '2027-02-28 18:00+01', timestamptz '2027-02-28 20:00+01', 5, false, false),
   (9,  'vorrunde',   'Rausch',                 'Rausch',                 '#6554C5', 2021, timestamptz '2027-03-01 00:00+01', timestamptz '2027-03-07 18:00+01', timestamptz '2027-03-07 20:00+01', 6, false, false),
-  (10, 'auslosung',  'Auslosung der Halbfinale', null, null, null,              timestamptz '2027-03-08 00:00+01', timestamptz '2027-03-14 18:00+01', timestamptz '2027-03-14 20:00+01', 0, false, false),
-  (11, 'halbfinale', '1. Halbfinale',          null, null, null,              timestamptz '2027-03-15 00:00+01', timestamptz '2027-03-21 18:00+01', timestamptz '2027-03-21 20:00+01', 13, false, false),
-  (12, 'halbfinale', '2. Halbfinale',          null, null, null,              timestamptz '2027-03-22 00:00+01', timestamptz '2027-03-28 18:00+02', timestamptz '2027-03-28 20:00+02', 13, false, false),
-  (13, 'finale',     'Großes Finale',          null, null, null,              timestamptz '2027-03-29 00:00+02', timestamptz '2027-04-04 18:00+02', timestamptz '2027-04-04 20:00+02', 1, false, false)
+  (10, 'auslosung',  'Auslosung der Halbfinale', null, null, null,              timestamptz '2027-03-08 00:00+01', timestamptz '2027-03-13 18:00+01', timestamptz '2027-03-13 20:00+01', 0, false, false),
+  (11, 'halbfinale', '1. Halbfinale',          null, null, null,              timestamptz '2027-03-14 00:00+01', timestamptz '2027-03-16 18:00+01', timestamptz '2027-03-16 20:00+01', 13, false, false),
+  (12, 'halbfinale', '2. Halbfinale',          null, null, null,              timestamptz '2027-03-16 22:00+01', timestamptz '2027-03-18 18:00+01', timestamptz '2027-03-18 20:00+01', 13, false, false),
+  (13, 'finale',     'Großes Finale',          null, null, null,              timestamptz '2027-03-18 22:00+01', timestamptz '2027-03-20 18:00+01', timestamptz '2027-03-20 20:00+01', 1, false, false)
 ) v(nr, art, titel, album, farbe, jahr, start_am, ende_am, show_am, qualifikanten, ergebnis_frei, abgeschlossen)
 where not exists (select 1 from public.hfsc_runden h where h.nr = v.nr);
 
