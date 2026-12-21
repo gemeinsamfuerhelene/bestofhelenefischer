@@ -4,7 +4,67 @@ const FARBEN = ['#f3dc8c', '#ffe7a8', '#ffffff', '#E83436', '#E99AAE', '#F3B52F'
 const zufall = (a, b) => a + Math.random() * (b - a);
 const wahl = a => a[Math.floor(Math.random() * a.length)];
 
+// 🔈 Dezenter Knall – im Browser erzeugt (kein Audio-Download). Startet erst nach einem Klick auf „Ton an“.
+let audio = null, tonAn = false;
+try { tonAn = localStorage.getItem('fanwelt-feuerwerk-ton') === 'an'; } catch { /* egal */ }
+function audioHolen() {
+  if (!audio) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audio = new AC(); }
+  if (audio.state === 'suspended') audio.resume();
+  return audio;
+}
+function rauschen(ac, sek) {
+  const b = ac.createBuffer(1, Math.floor(ac.sampleRate * sek), ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+  return b;
+}
+function knall(pan = 0, staerke = 1, knistern = false) {
+  if (!tonAn || !audio || audio.state !== 'running') return;
+  const ac = audio, t = ac.currentTime + Math.random() * .05;
+  const ausgang = ac.createGain(); ausgang.gain.value = .16 * staerke;            // leise
+  const p = ac.createStereoPanner ? ac.createStereoPanner() : null;
+  if (p) { p.pan.value = Math.max(-.8, Math.min(.8, pan)); ausgang.connect(p); p.connect(ac.destination); } else ausgang.connect(ac.destination);
+  // dumpfer „Wumm“
+  const n = ac.createBufferSource(); n.buffer = rauschen(ac, 1.2);
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(120, t + .9);
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + 1.1);
+  n.connect(lp); lp.connect(g); g.connect(ausgang); n.start(t); n.stop(t + 1.2);
+  // tiefer Schlag
+  const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(40, t + .35);
+  const og = ac.createGain(); og.gain.setValueAtTime(.7, t); og.gain.exponentialRampToValueAtTime(.001, t + .4);
+  o.connect(og); og.connect(ausgang); o.start(t); o.stop(t + .45);
+  // leises Knistern bei goldenen Weiden
+  if (knistern) for (let i = 0; i < 14; i++) {
+    const k = ac.createBufferSource(); k.buffer = rauschen(ac, .03);
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3500;
+    const kg = ac.createGain(); kg.gain.value = .25;
+    const tk = t + .5 + Math.random() * 1.2;
+    k.connect(hp); hp.connect(kg); kg.connect(ausgang); k.start(tk);
+  }
+}
+/** Ton an/aus (muss durch einen Klick ausgelöst werden – so wollen es die Browser) */
+export function feuerwerkTon(an) {
+  if (an === undefined) return tonAn;
+  tonAn = !!an;
+  try { localStorage.setItem('fanwelt-feuerwerk-ton', tonAn ? 'an' : 'aus'); } catch { /* egal */ }
+  if (tonAn) { audioHolen(); knall(0, .7); }
+  return tonAn;
+}
+/** Kleiner Knopf „🔈 Ton“ zum Einbauen */
+export function tonKnopf(klasse = '') {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'fw-ton ' + klasse;
+  const zeigen = () => { b.textContent = tonAn ? '🔊 Ton an' : '🔇 Ton aus'; b.setAttribute('aria-pressed', String(tonAn)); };
+  b.addEventListener('click', e => { e.stopPropagation(); feuerwerkTon(!tonAn); zeigen(); });
+  zeigen();
+  if (!document.getElementById('fw-ton-stil')) document.head.insertAdjacentHTML('beforeend', `<style id="fw-ton-stil">
+    .fw-ton{position:fixed;right:1rem;bottom:1rem;z-index:120;border:1px solid rgba(243,220,140,.5);background:rgba(20,2,8,.75);color:#fff;border-radius:999px;padding:.5rem .9rem;font:inherit;font-size:.85rem;cursor:pointer;backdrop-filter:blur(4px)}
+    .fw-ton[aria-pressed="true"]{border-color:#f3dc8c;color:#f3dc8c}</style>`);
+  return b;
+}
+
 export function feuerwerk(canvas, { rate = 1, ruhig = false } = {}) {
+  // war der Ton beim letzten Besuch an? Dann beim ersten Klick/Tipp auf der Seite wieder einschalten
+  if (tonAn) document.addEventListener('pointerdown', () => audioHolen(), { once: true });
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, dpr = 1, laeuft = true, letzte = performance.now(), takt = 0, tempo = rate;
   const raketen = [], funken = [];
@@ -39,6 +99,7 @@ export function feuerwerk(canvas, { rate = 1, ruhig = false } = {}) {
     } else {
       for (let i = 0; i < n; i++) { const a = zufall(0, Math.PI * 2), v = zufall(.8, 4.4); plus(Math.cos(a) * v, Math.sin(a) * v, r.art === 'doppel' && i % 2 ? f2 : r.farbe); }
     }
+    knall((r.x / Math.max(1, W)) * 2 - 1, r.art === 'herz' ? 1.1 : .8 + Math.random() * .4, r.art === 'weide');
     // kurzer Lichtblitz
     funken.push({ x: r.x, y: r.y, vx: 0, vy: 0, farbe: '#fff', leben: 8, max: 8, schwer: 0, blitz: true });
   }

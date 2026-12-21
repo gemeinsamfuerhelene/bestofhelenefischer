@@ -1,7 +1,7 @@
 // 🎆 Silvester-Countdown 2027: Countdown immer vorne, dahinter Feuerwerk,
 // darunter wechseln automatisch Jahresrückblick 2026, eure Wünsche und der Ausblick auf 2027.
 import { supabase, initLayout, configured, esc, msgHtml, deFehler } from '../app.js';
-import { feuerwerk } from '../feuerwerk.js';
+import { feuerwerk, tonKnopf } from '../feuerwerk.js';
 
 const { user } = await initLayout();
 const root = document.getElementById('neujahr');
@@ -54,12 +54,13 @@ root.innerHTML = `
       <button type="button" class="nj-pause" aria-label="Automatischen Wechsel anhalten">❚❚</button>
       <button type="button" class="nj-pfeil" data-schritt="1" aria-label="Weiter">›</button></div>
   </section>
-  <p class="nj-tipp">Tipp: Tippe in den Himmel und schieß deine eigene Rakete ab! 🎆</p>
+  <p class="nj-tipp">Tipp: Tippe in den Himmel und schieß deine eigene Rakete ab! 🎆 Mit „🔇 Ton“ unten rechts knallt es auch – ganz leise.</p>
   <div class="nj-zehn" id="nj-zehn" aria-hidden="true"></div>`;
 
 // ---------- Feuerwerk ----------
 const himmel = document.getElementById('nj-himmel');
 const fw = feuerwerk(himmel, { rate: ruhig ? .35 : .8, ruhig });
+document.body.append(tonKnopf());
 document.addEventListener('pointerdown', e => {
   if (e.target.closest('button, a, input, textarea, .nj-buehne, header, footer')) return;
   fw.abschiessen(e.clientX, e.clientY);

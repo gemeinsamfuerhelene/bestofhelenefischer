@@ -2,7 +2,7 @@
 // Einmal pro Besuch: bis Mitternacht mit Countdown, am 1. und 2. Januar als „Frohes neues Jahr“.
 // Zum Testen: index.html?neujahr=vorschau  (oder …&probe=15 für Mitternacht in 15 Sekunden)
 import { SITE_NAME } from './config.js';
-import { feuerwerk } from './feuerwerk.js';
+import { feuerwerk, tonKnopf } from './feuerwerk.js';
 
 const AB = new Date('2026-12-27T00:00:00+01:00').getTime();
 const BIS = new Date('2027-01-03T00:00:00+01:00').getTime();
@@ -57,6 +57,7 @@ html .nji h1.nji-titel,html[data-theme] .nji h1.nji-titel{margin:.6rem 0 1.4rem!
   document.body.prepend(el);
   document.documentElement.classList.add('intro-offen');
   const fw = feuerwerk(el.querySelector('canvas'), { rate: ruhig ? .35 : .9, ruhig });
+  el.append(tonKnopf());
 
   const uhr = el.querySelector('.nji-uhr');
   let gefeiert = false;
