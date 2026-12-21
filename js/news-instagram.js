@@ -1,4 +1,4 @@
-// Instagram-Bild (1080 × 1350) aus einer News – nur für Admins.
+// Bild (1080 × 1350) + Text aus einer News für den WhatsApp-Kanal – nur für Admins.
 // Aufbau wie die News-Kachel: oben das News-Bild (oder die Themen-Grafik), darunter Datum,
 // Überschrift und der erste Absatz, unten ein weißes Band mit helene-fanwelt.de.
 import { esc, safeUrl, newsThema } from './app.js';
@@ -118,30 +118,31 @@ export async function instagramCanvas(n) {
 }
 
 export function instagramText(n) {
+  // Text für den WhatsApp-Kanal: *fett* geht dort, Links sind direkt anklickbar – keine Hashtags
+  const link = n.id ? `https://helene-fanwelt.de/news.html?id=${n.id}` : 'https://helene-fanwelt.de/news.html';
   return [
-    n.titel,
+    `*${n.titel}*`,
     '',
     ersterAbsatz(n.inhalt),
     '',
-    '👉 Die ganze News gibt es auf helene-fanwelt.de (Link in der Bio)',
-    '',
-    '#HeleneFischer #Fanwelt #HeleneFischerFans #Schlager',
+    `👉 Weiterlesen: ${link}`,
   ].join('\n');
 }
 
-/** Admin-Kasten unter einer News: Vorschau, Bild herunterladen, Text kopieren */
+/** Admin-Kasten unter einer News: Vorschau, Bild herunterladen/teilen, Text für den WhatsApp-Kanal kopieren */
 export async function instagramKasten(n, ziel) {
   ziel.insertAdjacentHTML('beforeend', `
     <section class="card ig-kasten">
       <p class="eyebrow">Nur für dich als Admin</p>
-      <h2>📸 Für Instagram</h2>
-      <p class="meta">Bild im Beitragsformat (1080 × 1350) – posten und danach in der Story teilen.</p>
+      <h2>💬 Für den WhatsApp-Kanal</h2>
+      <p class="meta">Bild und Text in den Kanal posten – beim Bild bitte das KI-Label setzen.</p>
       <div class="ig-inhalt">
-        <img class="ig-vorschau" alt="Vorschau des Instagram-Bildes">
+        <img class="ig-vorschau" alt="Vorschau des Bildes für WhatsApp">
         <div class="ig-aktionen">
           <button class="btn" type="button" data-ig="bild">Bild herunterladen</button>
-          <button class="btn btn-ghost" type="button" data-ig="text">Beitragstext kopieren</button>
-          <textarea class="ig-text" rows="9" readonly>${esc(instagramText(n))}</textarea>
+          <button class="btn btn-ghost" type="button" data-ig="text">Text kopieren</button>
+          <button class="btn btn-ghost" type="button" data-ig="teilen" hidden>📲 Direkt teilen</button>
+          <textarea class="ig-text" rows="8" readonly>${esc(instagramText(n))}</textarea>
         </div>
       </div>
     </section>`);
@@ -149,14 +150,28 @@ export async function instagramKasten(n, ziel) {
   const c = await instagramCanvas(n);
   kasten.querySelector('.ig-vorschau').src = c.toDataURL('image/jpeg', .9);
   const dateiname = 'Fanwelt News ' + String(n.titel).replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 50) + '.jpg';
-  kasten.querySelector('[data-ig="bild"]').addEventListener('click', () => c.toBlob(b => {
+  const blob = () => new Promise(r => c.toBlob(r, 'image/jpeg', .93));
+  kasten.querySelector('[data-ig="bild"]').addEventListener('click', async () => {
+    const b = await blob();
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = dateiname;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }, 'image/jpeg', .93));
+  });
   kasten.querySelector('[data-ig="text"]').addEventListener('click', async e => {
     const k = e.currentTarget, t = instagramText(n);
     try { await navigator.clipboard.writeText(t); k.textContent = 'Kopiert ✓'; }
     catch { kasten.querySelector('.ig-text').select(); k.textContent = 'Text markiert – Strg + C'; }
-    setTimeout(() => { k.textContent = 'Beitragstext kopieren'; }, 2500);
+    setTimeout(() => { k.textContent = 'Text kopieren'; }, 2500);
+  });
+  // Am Handy: Bild + Text direkt an WhatsApp übergeben
+  const teilen = kasten.querySelector('[data-ig="teilen"]');
+  try {
+    const probe = new File([new Blob(['x'], { type: 'image/jpeg' })], 'x.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare?.({ files: [probe] })) teilen.hidden = false;
+  } catch { /* kein Teilen möglich */ }
+  teilen.addEventListener('click', async () => {
+    try {
+      const datei = new File([await blob()], dateiname, { type: 'image/jpeg' });
+      await navigator.share({ files: [datei], text: instagramText(n) });
+    } catch { /* abgebrochen */ }
   });
 }
