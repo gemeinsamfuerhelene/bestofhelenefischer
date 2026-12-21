@@ -541,6 +541,8 @@ export async function initLayout({ requireLogin = false } = {}) {
   }
 
   if (autorFehler) document.querySelector('main')?.insertAdjacentHTML('afterbegin', `<div class="notice warn">✒️ ${esc(autorFehler)}</div>`);
+  // 🎤 Song Contest: Erinnerung, solange die Stimme der laufenden Runde fehlt
+  if (user) import('./hfsc-erinnerung.js').then(m => m.contestErinnerung(user, profile)).catch(() => {});
   return { user, profile };
 }
 

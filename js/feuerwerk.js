@@ -66,7 +66,7 @@ export function feuerwerk(canvas, { rate = 1, ruhig = false } = {}) {
   // war der Ton beim letzten Besuch an? Dann beim ersten Klick/Tipp auf der Seite wieder einschalten
   if (tonAn) document.addEventListener('pointerdown', () => audioHolen(), { once: true });
   const ctx = canvas.getContext('2d');
-  let W = 0, H = 0, dpr = 1, laeuft = true, letzte = performance.now(), takt = 0, tempo = rate;
+  let W = 0, H = 0, dpr = 1, laeuft = true, beendet = false, letzte = performance.now(), takt = 0, tempo = rate;
   const raketen = [], funken = [];
   const MAX_FUNKEN = ruhig ? 600 : 2200;
 
@@ -137,7 +137,7 @@ export function feuerwerk(canvas, { rate = 1, ruhig = false } = {}) {
   requestAnimationFrame(schritt);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) laeuft = false;
-    else if (!laeuft) { laeuft = true; letzte = performance.now(); requestAnimationFrame(schritt); }
+    else if (!laeuft && !beendet) { laeuft = true; letzte = performance.now(); requestAnimationFrame(schritt); }
   });
 
   return {
@@ -145,6 +145,8 @@ export function feuerwerk(canvas, { rate = 1, ruhig = false } = {}) {
     /** Rakete an eine Stelle schießen (Klick/Tipp) */
     abschiessen(x, y) { if (tonAn) audioHolen(); rakete(x, Math.max(H * .08, y), undefined, true); },
     tempo(t) { tempo = t; },
+    /** Feuerwerk ganz anhalten (z. B. wenn ein Overlay geschlossen wird) */
+    stopp() { beendet = true; laeuft = false; },
     /** Das große Mitternachts-Finale */
     finale(sekunden = 25) {
       tempo = 4;
