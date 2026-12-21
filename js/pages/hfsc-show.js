@@ -147,7 +147,7 @@ function kopfbild(r, cover, demo, unten) {
 function intro(r, e, cover, farben, demo) {
   kopfbild(r, cover, demo, `<p class="hs-info" style="margin-top:1rem">🗳️ ${e.stimmzettel} Stimmzettel · ${e.jurys.length} Jurys + Televoting</p>
     <button class="btn hs-start" type="button">▶ ${demo ? 'Show starten' : 'Show nochmal ansehen'}</button>
-    <p class="meta">Tipp: Unten rechts den Ton einschalten – mit Show-Musik, Trommelwirbel und Knall bei der 12. 🎵🎆</p>`);
+    <p class="meta">Tipp: Unten rechts den Ton einschalten – mit Show-Musik, Trommelwirbel und Tusch bei jeder Punktevergabe. 🎵</p>`);
   main.querySelector('.hs-start').onclick = () => show(r, e, farben, demo, { live: false });
 }
 
@@ -195,7 +195,8 @@ async function show(r, e, farben, demo, { live, start }) {
     <div class="hs-zwoelf" id="hs-zwoelf" hidden><p class="hs-z-jury"></p><p class="hs-z-zahl">12</p><p class="hs-z-text">Punkte gehen an</p><p class="hs-z-song"></p></div>
   </section>
   ${demo ? '<p class="hs-demo">🧪 Demo mit ausgedachten Punkten</p>' : ''}`;
-  const fw = ruhig ? null : feuerwerk(main.querySelector('.hs-himmel'), { rate: .12, ruhig: true });
+  // Während der Show keine Raketen (lenkt ab) – Feuerwerk gibt's erst beim Endergebnis
+  const fw = ruhig ? null : feuerwerk(main.querySelector('.hs-himmel'), { rate: 0, ruhig: true });
   const tafel = $('hs-tafel'), phase = $('hs-phase'), wer = $('hs-wer'), chips = $('hs-chips'), zwoelf = $('hs-zwoelf');
 
   let fertig = false;
@@ -275,7 +276,6 @@ async function show(r, e, farben, demo, { live, start }) {
       if (fertig) return;
       vergeben(x.song, x.punkte); ordnen();
       chips.insertAdjacentHTML('beforeend', `<span class="hs-gross"><b>${x.punkte}</b> ${esc(x.song)}</span>`);
-      if (fw && x.punkte === 12) { const b = zeilen[x.song].getBoundingClientRect(), c = main.querySelector('.hs-himmel').getBoundingClientRect(); fw.abschiessen(b.left - c.left + b.width * .6, Math.max(40, b.top - c.top - 30)); }
     } };
     if (x.typ === 'teleStart') return { dauer: x.dauer, tun: () => {
       neuWeg();
