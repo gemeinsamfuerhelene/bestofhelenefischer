@@ -125,10 +125,30 @@ async function demoDaten(r) {
   return { stimmzettel: 87, songs: tabelle, jurys };
 }
 
+// ---------- Vollbild (fürs Show-Feeling) ----------
+const kannVollbild = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const imVollbild = () => document.fullscreenElement || document.webkitFullscreenElement;
+const vollbildKnopf = () => kannVollbild ? '<button class="hs-vollbild" type="button" aria-label="Vollbild">⛶ Vollbild</button>' : '';
+document.addEventListener('click', e => {
+  if (!e.target.closest('.hs-vollbild')) return;
+  if (imVollbild()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else (main.requestFullscreen || main.webkitRequestFullscreen).call(main).catch?.(() => {});
+});
+const vollbildWechsel = () => {
+  const an = !!imVollbild();
+  document.querySelectorAll('.hs-vollbild').forEach(b => { b.textContent = an ? '✕ Vollbild beenden' : '⛶ Vollbild'; });
+  // Ton-Knopf mit in den Vollbild-Bereich nehmen (sonst wäre er unsichtbar)
+  const ton = document.querySelector('.fw-ton');
+  if (ton) (an ? main : document.body).append(ton);
+};
+document.addEventListener('fullscreenchange', vollbildWechsel);
+document.addEventListener('webkitfullscreenchange', vollbildWechsel);
+
 // ---------- Startbild ----------
 function kopfbild(r, cover, demo, unten) {
   main.innerHTML = `<section class="hs-intro" style="--fa:${esc(r.farbe || '#f3dc8c')}">
     <span class="hs-licht l" aria-hidden="true"></span><span class="hs-licht r" aria-hidden="true"></span>
+    ${vollbildKnopf()}
     <img class="hs-logo" src="img/hfsc-herz.svg" alt="Federherz-Logo des Song Contest" width="620" height="540">
     <p class="hs-oben">HELENE FISCHER SONG CONTEST 2027</p>
     <h1 class="hs-titel">Die Ergebnis-Show</h1>
@@ -141,6 +161,7 @@ function kopfbild(r, cover, demo, unten) {
     ${unten}
   </section>`;
   if (!document.querySelector('.fw-ton')) document.body.append(tonKnopf('hs-ton'));
+  vollbildWechsel();
 }
 
 /** Nach der Live-Show (oder als Admin-Demo): nochmal ansehen, mit Pause und Vorspulen */
@@ -180,6 +201,7 @@ async function show(r, e, farben, demo, { live, start }) {
   main.innerHTML = `<section class="hs-buehne">
     <canvas class="hs-himmel" aria-hidden="true"></canvas>
     ${live ? '<p class="hs-live-ecke"><span class="hs-live">LIVE</span></p>' : ''}
+    ${vollbildKnopf()}
     <div class="hs-kopf" aria-live="polite">
       <p class="hs-phase" id="hs-phase">${live && start > Date.now() ? 'Gleich geht\'s los …' : ''}</p>
       <h2 class="hs-wer" id="hs-wer">${live && start > Date.now() ? '🥁' : ''}</h2>
@@ -187,9 +209,9 @@ async function show(r, e, farben, demo, { live, start }) {
     </div>
     <div class="hs-tafel" id="hs-tafel" role="list" aria-label="Punktetafel"></div>
     <ul class="hs-legende" id="hs-legende" aria-label="Legende">
-      <li><span class="hs-l gold"></span>Steht gerade auf einem Qualifikationsplatz (Top ${r.qualifikanten || 0})</li>
-      <li class="nur-fans"><span class="hs-l rose"></span>Ist gerade dran</li>
-      <li class="nur-fans"><span class="hs-l weiss"></span>Hat die Fan-Punkte schon bekommen</li>
+      <li><span class="hs-l gold"></span>Goldener Hintergrund: steht gerade auf einem Qualifikationsplatz (Top ${r.qualifikanten || 0})</li>
+      <li class="nur-fans"><span class="hs-l rose"></span>Rosé Rahmen: ist gerade dran</li>
+      <li class="nur-fans"><span class="hs-l weiss"></span>Weißer Rahmen: hat die Fan-Punkte schon</li>
     </ul>
     <div class="hs-steuer">${live
       ? '<p class="meta">🔴 Live-Show – alle sehen gerade dasselbe. Danach kannst du sie dir jederzeit nochmal ansehen.</p>'
@@ -201,6 +223,7 @@ async function show(r, e, farben, demo, { live, start }) {
   </section>
   ${demo ? '<p class="hs-demo">🧪 Demo mit ausgedachten Punkten</p>' : ''}`;
   // Während der Show keine Raketen (lenkt ab) – Feuerwerk gibt's erst beim Endergebnis
+  vollbildWechsel();
   const fw = ruhig ? null : feuerwerk(main.querySelector('.hs-himmel'), { rate: 0, ruhig: true });
   const tafel = $('hs-tafel'), phase = $('hs-phase'), wer = $('hs-wer'), chips = $('hs-chips'), zwoelf = $('hs-zwoelf');
 

@@ -64,7 +64,7 @@ html .hs h2.hs-wer { margin: .25rem 0 .6rem !important; font-family: Cardo, Geor
 .hs-zeile.zwoelfer .hs-neu { background: linear-gradient(180deg, #fff3c8, #e2b85a); box-shadow: 0 0 16px rgba(255, 217, 138, .9); }
 .hs-zeile.treffer { animation: hs-treffer .9s ease-out; }
 @keyframes hs-treffer { 0% { background: rgba(255, 231, 168, .35); } 100% { background: rgba(255, 255, 255, .06); } }
-.hs-zeile.vorne { border-color: rgba(243, 220, 140, .55); }
+.hs-zeile.vorne { border-color: rgba(243, 220, 140, .55); background: linear-gradient(90deg, rgba(243, 220, 140, .3), rgba(243, 220, 140, .07)); }
 .hs-zeile.qualifiziert { background: linear-gradient(90deg, rgba(243, 220, 140, .28), rgba(243, 220, 140, .08)); border-color: #f3dc8c; box-shadow: 0 0 18px rgba(255, 217, 138, .25); }
 .hs-zeile.qualifiziert .hs-summe { background: linear-gradient(180deg, #fff3c8, #e2b85a); color: #3a0409; }
 .hs-zeile.raus { opacity: .45; }
@@ -129,7 +129,7 @@ html .hs .hs-zwoelf.klein p.hs-z-zahl { font-size: clamp(4.5rem, 16vw, 7rem) !im
 @keyframes hs-dran { 50% { box-shadow: 0 0 22px rgba(255, 143, 177, .6); } }
 
 /* Fan-Wertung: Songs, die ihre Fan-Punkte schon haben – deutlicher weißer Rahmen */
-.hs-zeile.fans-fertig:not(.qualifiziert):not(.raus) { border: 2px solid #ffffff; box-shadow: 0 0 12px rgba(255, 255, 255, .35); }
+.hs-zeile.fans-fertig:not(.qualifiziert):not(.raus) { border: 2px solid #ffffff !important; box-shadow: 0 0 12px rgba(255, 255, 255, .35); }
 
 /* Legende unter der Punktetafel */
 .hs-legende { list-style: none; margin: .9rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; justify-content: center; font-size: .82rem; opacity: .9; }
@@ -137,6 +137,17 @@ html .hs .hs-zwoelf.klein p.hs-z-zahl { font-size: clamp(4.5rem, 16vw, 7rem) !im
 .hs-legende .nur-fans { display: none; }
 .hs-legende.fans .nur-fans { display: flex; }
 .hs-l { width: 1.6rem; height: .95rem; border-radius: 5px; background: rgba(255, 255, 255, .06); flex: none; }
-.hs-l.gold { border: 2px solid #f3dc8c; }
+.hs-l.gold { border: 1px solid rgba(243, 220, 140, .6); background: linear-gradient(90deg, rgba(243, 220, 140, .55), rgba(243, 220, 140, .15)); }
 .hs-l.rose { border: 2px solid #ff8fb1; }
 .hs-l.weiss { border: 2px solid #fff; }
+
+/* Vollbild */
+.hs-vollbild { position: absolute; top: .8rem; right: .9rem; z-index: 6; padding: .35rem .8rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 700;
+  color: #f3dc8c; background: rgba(0, 0, 0, .35); border: 1px solid rgba(243, 220, 140, .45); }
+.hs-vollbild:hover { background: rgba(243, 220, 140, .15); }
+.hs:fullscreen, .hs:-webkit-full-screen { width: 100%; height: 100%; max-width: none; margin: 0; padding: 2vh 3vw; box-sizing: border-box; overflow-y: auto;
+  display: flex; flex-direction: column; justify-content: center; background: radial-gradient(ellipse at 50% 0%, #3a0812, #0b0105 75%); }
+.hs:fullscreen > section, .hs:-webkit-full-screen > section { width: 100%; max-width: 1500px; margin: 0 auto; }
+.hs:fullscreen .hs-zeile { font-size: 1.05rem; }
+.hs:fullscreen .fw-ton { position: fixed; right: 1rem; bottom: 1rem; }
+.hs:fullscreen .hs-demo { display: none; }
