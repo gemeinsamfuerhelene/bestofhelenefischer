@@ -17,9 +17,11 @@ alter table public.sammelkarten add constraint sammelkarten_bedingung check (bed
   -- neu in update-110
   'karten','punkte_gesamt','erwaehnungen','geburtstagsgruss',
   'hfsc_region','hfsc_stimmen','hfsc_vorrunden','hfsc_halbfinale','hfsc_finale','hfsc_alle','hfsc_douze',
-  'chat_zeitfenster','besuche_im_zeitraum'));
+  'chat_zeitfenster','besuche_im_zeitraum','album_komplett'));
 
 alter table public.sammelkarten add column if not exists geheim boolean not null default false;
+-- Bonuskarten zählen nicht mit, wenn es ums „Album komplett“ geht (zeitlich begrenzt, Glück oder nur für wenige erreichbar)
+alter table public.sammelkarten add column if not exists bonus boolean not null default false;
 
 -- Geheime Karten: Titel und Bedingung erst sichtbar, wenn man sie hat (auch nicht über die Tabelle abrufbar)
 drop policy if exists "Karten lesen" on public.sammelkarten;
@@ -59,7 +61,7 @@ insert into neue_karten values
 ('hfsc-federsammler','Federsammler','Song Contest 2027','Stimme in 5 Vorrunden des Song Contests ab.','Song Contest 2027','hfsc_vorrunden',5,null,150,'Episch',null,null,false,null,720),
 ('hfsc-zehn-federn','Zehn Federn','Song Contest 2027','Stimme in allen 9 Vorrunden des Song Contests ab.','Song Contest 2027','hfsc_vorrunden',9,null,400,'Legendär',null,null,false,null,730),
 ('hfsc-halbfinale','Halbfinal-Jury','Song Contest 2027','Stimme in beiden Halbfinalen ab.','Song Contest 2027','hfsc_halbfinale',2,null,200,'Episch',null,null,false,null,740),
-('hfsc-finale','Grand Final','Song Contest 2027','Stimme im großen Finale am Ostersonntag ab.','Song Contest 2027','hfsc_finale',1,null,150,'Episch',null,null,false,null,750),
+('hfsc-finale','Grand Final','Song Contest 2027','Stimme im großen Finale am 4. April ab.','Song Contest 2027','hfsc_finale',1,null,150,'Episch',null,null,false,null,750),
 ('hfsc-douze-points','Douze Points','Song Contest 2027','Gib im Finale deine 12 Punkte an den späteren Siegersong.','Song Contest 2027','hfsc_douze',1,null,250,'Legendär',null,null,false,null,760),
 ('hfsc-ganz-dabei','Ganz dabei','Song Contest 2027','Stimme in allen Runden ab – von der ersten Vorrunde bis zum großen Finale.','Song Contest 2027','hfsc_alle',12,null,750,'Legendär',null,null,false,null,770),
 ('hfsc-sprecher','Jury-Sprecher/in','Song Contest 2027','Verkünde als Sprecher/in die Punkte deines Bundeslandes. Diese Karte wird von der Fanwelt persönlich verliehen.','Song Contest 2027','manuell',1,null,300,'Legendär',null,null,false,null,780),
@@ -77,6 +79,8 @@ insert into neue_karten values
 ('kal-2027-11','November','Fanwelt-Kalender 2027','Besuche die Fanwelt im November 2027 an 5 Tagen.','Fanwelt-Kalender 2027','besuche_im_zeitraum',5,null,25,'Selten','2027-11-01','2027-11-30',false,'kal27',811),
 ('kal-2027-12','Dezember','Fanwelt-Kalender 2027','Besuche die Fanwelt im Dezember 2027 an 5 Tagen.','Fanwelt-Kalender 2027','besuche_im_zeitraum',5,null,25,'Selten','2027-12-01','2027-12-31',false,'kal27',812),
 ('kal-2027-komplett','Ein ganzes Jahr WIR','Fanwelt-Kalender 2027','Sammle alle 12 Monatskarten des Fanwelt-Kalenders 2027.','Fanwelt-Kalender 2027','edition_komplett',1,null,300,'Legendär',null,null,false,'kal27',813),
+-- 🏆 Abschluss der Edition 2026/27
+('album-komplett-2026','Album komplett!','Edition 2026/27','Sammle bis Sonntag, 4. April 2027, alle Karten deiner ersten Album-Edition (Bonuskarten zählen nicht mit).','Exklusive Sondereditionen','album_komplett',1,null,500,'Legendär',null,'2027-04-04',false,null,590),
 -- 🏅 Sammler-Meilensteine
 ('sammler-10','Sammelfieber','Sammler-Meilenstein','Sammle 10 Karten.','Sammler-Meilensteine','karten',10,null,15,'Gewöhnlich',null,null,false,null,900),
 ('sammler-25','Volle Seiten','Sammler-Meilenstein','Sammle 25 Karten.','Sammler-Meilensteine','karten',25,null,40,'Selten',null,null,false,null,910),
@@ -95,7 +99,7 @@ insert into neue_karten values
 -- 🤫 Geheime Karten
 ('geheim-mitternacht','Punkt Mitternacht','Geheime Karte','Du hast der Fanwelt in der ersten halben Stunde des neuen Jahres im Fan-Chat geschrieben.','Geheime Karten','chat_zeitfenster',1,'00:00-00:30',80,'Episch','2027-01-01','2027-01-01',true,null,1100),
 ('geheim-valentin','Herzklopfen','Geheime Karte','Du warst am Valentinstag in der Fanwelt.','Geheime Karten','besuch_im_zeitraum',1,null,40,'Selten','2027-02-14','2027-02-14',true,null,1110),
-('geheim-ostern','Osterüberraschung','Geheime Karte','Du warst am Ostersonntag – dem Tag des großen Song-Contest-Finales – in der Fanwelt.','Geheime Karten','besuch_im_zeitraum',1,null,40,'Selten','2027-04-04','2027-04-04',true,null,1120),
+('geheim-ostern','Osterüberraschung','Geheime Karte','Du warst am Ostersonntag in der Fanwelt.','Geheime Karten','besuch_im_zeitraum',1,null,40,'Selten','2027-03-28','2027-03-28',true,null,1120),
 ('geheim-helene-geburtstag','Happy Birthday, Helene!','Geheime Karte','Du warst an Helenes Geburtstag (5. August) in der Fanwelt.','Geheime Karten','besuch_im_zeitraum',1,null,80,'Episch','2027-08-05','2027-08-05',true,null,1130),
 ('geheim-alles-gelesen','Immer bestens informiert','Geheime Karte','Du hast 40 News in der Fanwelt gelesen.','Geheime Karten','news',40,null,60,'Episch',null,null,true,null,1140);
 
@@ -115,6 +119,19 @@ on conflict (code) do update set titel = excluded.titel, untertitel = excluded.u
 -- Die bisherigen Weihnachtskarten wandern in die Feiertags-Edition
 update public.sammelkarten set kategorie_id = (select id from public.sammel_kategorien where name = 'Feiertags-Edition')
  where code in ('weihnachten-2026', 'weihnachtskugel-2026', 'weihnachtsbaum-2026', 'silvester-2026');
+
+-- ---------- 3b) Edition 2026/27: endet Sonntag 4.4.2027 ----------
+-- Der Fanwelt-Kalender 2027 und Helenes Geburtstag gehören ins nächste Album: vorerst ausgeblendet
+update public.sammelkarten set aktiv = false where code like 'kal-2027-%' or code = 'geheim-helene-geburtstag';
+update public.sammel_kategorien set aktiv = false where name = 'Fanwelt-Kalender 2027';
+update public.sammel_editionen set aktiv = false where code = 'kal27';
+
+-- Bonuskarten: zeitlich begrenzt, Glück, Einladungen, Konzerte, Hall of Fame, persönlich verliehen, geheim, alte Votings
+update public.sammelkarten set bonus = (
+     geheim
+  or bedingung in ('manuell','fanpass_nummer','hof_platz','erlebnisse','touren','tour','voting','voting_album','eingeladen','eingeladen_worden',
+                   'geburtstag','besuch_im_zeitraum','chat_zeitfenster','besuche_im_zeitraum','hfsc_douze','album_komplett','quiz')
+  or code in ('besuch-365'));
 
 -- ---------- 4) Fortschritt: neue Zahlen ----------
 create or replace function public.sammel_fortschritt(p_user uuid) returns jsonb
@@ -192,6 +209,10 @@ begin
                         and c.created_at >= (k.gueltig_von::timestamp at time zone 'Europe/Berlin')
                         and c.created_at <  ((k.gueltig_bis + 1)::timestamp at time zone 'Europe/Berlin')
                         and (c.created_at at time zone 'Europe/Berlin')::time between von and (bis + interval '59 seconds')::time);
+    when 'album_komplett' then
+      return not exists (select 1 from public.sammelkarten c
+                          where c.aktiv and not c.bonus and c.bedingung <> 'quiz'
+                            and not exists (select 1 from public.sammel_freischaltungen f where f.user_id = p_user and f.karte_id = c.id));
     when 'besuche_im_zeitraum' then
       if k.gueltig_von is null or k.gueltig_bis is null then return false; end if;
       return (select count(distinct schluessel) from public.sammel_ereignisse
@@ -208,7 +229,7 @@ declare
   f jsonb := public.sammel_fortschritt(p_user);
   n int; m int; o int;
   spezial constant text[] := array['topliste_album','topliste_geteilt_album','lieblingssong_album','voting_album','tour','quiz',
-                                   'edition_komplett','chat_zeitfenster','besuche_im_zeitraum'];
+                                   'edition_komplett','chat_zeitfenster','besuche_im_zeitraum','album_komplett'];
 begin
   -- 1) normale Karten
   insert into public.sammel_freischaltungen (user_id, karte_id, punkte, rueckwirkend, gesehen)
@@ -262,6 +283,7 @@ begin
                               from public.sammel_kategorien where aktiv), '[]'::jsonb),
     'editionen', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'kurz', kurz, 'album', album, 'farbe', farbe) order by reihenfolge, name)
                               from public.sammel_editionen where aktiv), '[]'::jsonb),
+    'album', jsonb_build_object('name', 'Edition 2026/27', 'ende', '2027-04-04'),
     'karten', coalesce((
       select jsonb_agg(case when k.geheim and fr.user_id is null then
         jsonb_build_object(
@@ -270,7 +292,7 @@ begin
           'kategorie_id', k.kategorie_id, 'edition_id', k.edition_id, 'bedingung', 'geheim', 'bedingung_text', null,
           'ziel', 1, 'punkte', k.punkte, 'seltenheit', k.seltenheit, 'bild_url', null,
           'gueltig_von', null, 'gueltig_bis', null, 'aktuell', null, 'am', null, 'rueckwirkend', null,
-          'neu', k.created_at > now() - interval '10 days')
+          'neu', k.created_at > now() - interval '10 days', 'bonus', k.bonus)
       else jsonb_build_object(
         'id', k.id, 'titel', k.titel, 'untertitel', k.untertitel, 'beschreibung', k.beschreibung,
         'kategorie_id', k.kategorie_id, 'edition_id', k.edition_id, 'bedingung', k.bedingung, 'bedingung_text', k.bedingung_text,
@@ -278,10 +300,10 @@ begin
         'gueltig_von', k.gueltig_von, 'gueltig_bis', k.gueltig_bis,
         'aktuell', case when k.bedingung in ('registriert','manuell','besuch_im_zeitraum','fanpass_nummer','topliste_album','topliste_geteilt_album',
                                              'lieblingssong_album','voting_album','tour','quiz','edition_komplett','hof_platz',
-                                             'chat_zeitfenster','besuche_im_zeitraum') then null
+                                             'chat_zeitfenster','besuche_im_zeitraum','album_komplett') then null
                         else coalesce((f ->> k.bedingung)::bigint, 0) end,
         'am', fr.freigeschaltet_am, 'rueckwirkend', fr.rueckwirkend,
-        'neu', k.created_at > now() - interval '10 days')
+        'neu', k.created_at > now() - interval '10 days', 'bonus', k.bonus)
       end order by k.reihenfolge, k.id)
         from public.sammelkarten k
         left join public.sammel_freischaltungen fr on fr.karte_id = k.id and fr.user_id = uid

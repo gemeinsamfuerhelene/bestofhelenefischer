@@ -147,7 +147,7 @@ root.innerHTML = `
     <div class="sa-stat sa-stat-fortschritt"><strong>${prozent} %</strong><span>${prozent >= 100 ? 'Album komplett! 🎉' : 'Album komplett'}</span>
       <div class="sa-balken" aria-hidden="true"><span style="width:${prozent}%"></span></div></div>
   </section>
-  ${albumEnde ? `<p class="sa-saison">📖 <strong>${esc(daten.album.name || 'Edition')}</strong> · Sammeln bis Ostersonntag, 4. April 2027${restTage ? ` – noch ${restTage} Tage` : ''}.
+  ${albumEnde ? `<p class="sa-saison">📖 <strong>${esc(daten.album.name || 'Edition')}</strong> · Sammeln bis Sonntag, 4. April 2027${restTage ? ` – noch ${restTage} Tage` : ''}.
     Bonuskarten zählen nicht mit – so kann jeder sein Album vollbekommen. Danach startet ein neues Album!</p>` : ''}
 
   ${naechste ? `<section class="sa-naechste card" aria-label="Nächster Meilenstein">

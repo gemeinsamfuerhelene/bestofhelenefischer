@@ -21,8 +21,8 @@ Mit Widmungsseite, Inhaltsverzeichnis und Seiten, auf denen deine gesammelten Ka
 🤫 Geheime Karten – wie man sie bekommt, bleibt ein Geheimnis …
 Neue Karten erkennst du in den nächsten Tagen am goldenen „NEU“-Sticker.
 
-🐣 SAMMELN BIS OSTERN
-Unser erstes Album, die „Edition 2026/27“, läuft bis Ostersonntag, 4. April 2027 – dem Tag des großen Song-Contest-Finales. Damit wirklich jeder sein Album vollbekommen kann, zählen Bonuskarten (zeitlich begrenzte, Glückskarten & Co.) nicht mit. Wer alle Album-Karten hat, bekommt die legendäre Karte „Album komplett!“ – und kann sein ganzes Album als PDF-Buch herunterladen. Danach startet ein neues Album!
+🌷 SAMMELN BIS ZUM 4. APRIL
+Unser erstes Album, die „Edition 2026/27“, läuft bis Sonntag, 4. April 2027 – dem Tag des großen Song-Contest-Finales. Damit wirklich jeder sein Album vollbekommen kann, zählen Bonuskarten (zeitlich begrenzte, Glückskarten & Co.) nicht mit. Wer alle Album-Karten hat, bekommt die legendäre Karte „Album komplett!“ – und kann sein ganzes Album als PDF-Buch herunterladen. Danach startet ein neues Album!
 
 Viel Spaß beim Blättern und Sammeln!
 Euer Mike – Kogario'::text as inhalt,

@@ -88,7 +88,7 @@ export function sammelbuch(host, o) {
           <div><strong>${prozent}%</strong><span>${prozent >= 100 ? 'komplett!' : 'geschafft'}</span></div>
         </div>
         ${bonus.length ? `<p class="sb-hinweis">+ ${bonus.filter(k => k.hat).length} von ${bonus.length} Bonuskarten – die zählen nicht mit, sind aber ein schönes Extra.</p>` : ''}
-        ${daten.album?.ende ? `<p class="sb-schrift sb-saison">Sammeln bis Ostersonntag, 4. April 2027</p>` : ''}
+        ${daten.album?.ende ? `<p class="sb-schrift sb-saison">Sammeln bis Sonntag, 4. April 2027</p>` : ''}
         ${downloadFrei ? '<div class="sb-downloads"><button type="button" class="sb-download sb-pdf">📖 Album als PDF herunterladen</button><button type="button" class="sb-download sb-bild">📸 Bild für Instagram</button></div>'
           : '<p class="sb-download-zu">🔒 Ist dein Album komplett, kannst du es hier als Erinnerung herunterladen.</p>'}
         <p class="sb-hinweis">Tippe auf einen Platz, um zu sehen, wie du die Karte bekommst –<br>und auf eine eingeklebte Karte, um sie dir genauer anzusehen.</p>
