@@ -719,6 +719,7 @@ async function statistikZeigen(body) {
     tip.style.top = Math.max(0, e.clientY - r.top - tip.offsetHeight - 14) + 'px';
   });
   chart.addEventListener('mouseleave', () => { tip.hidden = true; chart.querySelectorAll('.tag.aktiv').forEach(x => x.classList.remove('aktiv')); });
+  fanweltZahlen(body);
 }
 
 
@@ -766,6 +767,47 @@ async function verlosungZeigen(body) {
 }
 
 // 🎂 Geburtstage (update-100): wer feiert bald – mit Zustimmung für Fanwelt bzw. Instagram
+// 📊 Fanwelt in Zahlen (update-113): Sammelkarten, Fanpässe, Song Contest, Newsletter …
+async function fanweltZahlen(body) {
+  const box = document.createElement('section');
+  box.className = 'stat-liste fz'; box.innerHTML = '<h3>✨ Fanwelt in Zahlen</h3><p class="meta">Lade …</p>';
+  body.prepend(box);
+  const { data: z, error } = await supabase.rpc('admin_fanwelt_zahlen');
+  if (error) { box.innerHTML = '<h3>✨ Fanwelt in Zahlen</h3>' + msgHtml(/admin_fanwelt_zahlen|schema cache|does not exist/i.test(error.message || '') ? 'Bitte zuerst update-113-admin-fanwelt-zahlen.sql in Supabase ausführen.' : error.message, 'warn'); return; }
+  const anteil = n => z.mitglieder ? ` <small>(${Math.round(n / z.mitglieder * 100)} %)</small>` : '';
+  const kachel = (icon, wert, text, extra = '') => `<div class="fz-kachel"><span aria-hidden="true">${icon}</span><strong>${zahl(wert)}${extra}</strong><small>${text}</small></div>`;
+  const liste = (titel, arr, f) => `<div><h4>${titel}</h4><ol class="fz-liste">${(arr || []).map(f).join('') || '<li class="meta">Noch nichts</li>'}</ol></div>`;
+  box.innerHTML = `<h3>✨ Fanwelt in Zahlen <small class="meta">· Stand jetzt, unabhängig vom Zeitraum</small></h3>
+    <div class="fz-raster">
+      ${kachel('👥', z.mitglieder, 'Mitglieder')}
+      ${kachel('🃏', z.karten_verteilt, `Karten verteilt · heute ${zahl(z.karten_heute)}`)}
+      ${kachel('📖', z.sammler, 'Mitglieder sammeln', anteil(z.sammler))}
+      ${kachel('⭐', z.punkte, 'Punkte insgesamt')}
+      ${kachel('🏆', z.album_komplett, 'Alben komplett')}
+      ${kachel('🎫', z.fanpass, 'Fanpässe gespeichert', anteil(z.fanpass))}
+      ${kachel('📧', z.newsletter, 'Mitgliederinfo per E-Mail', anteil(z.newsletter))}
+      ${kachel('🎂', z.geburtstage, 'Geburtstage eingetragen')}
+      ${kachel('🎄', z.kugeln, 'Weihnachtskugeln')}
+      ${kachel('🍀', z.verlosung, 'Lose in der Verlosung')}
+      ${kachel('🗺️', z.hfsc_regionen, 'Song Contest: Region gewählt')}
+      ${kachel('🎤', z.hfsc_stimmzettel, 'Song Contest: Stimmzettel')}
+    </div>
+    <div class="fz-listen">
+      ${liste('Am häufigsten gesammelt', z.top_karten, k => `<li><span>${esc(k.titel)}</span><b>${zahl(k.n)}×</b></li>`)}
+      ${liste('Am seltensten (ohne geheime & verliehene)', z.seltenste, k => `<li><span>${esc(k.titel)}</span><b>${zahl(k.n)}×</b></li>`)}
+      ${liste('Top-Sammler', z.top_sammler, p => `<li><span>${esc(p.username || '–')}</span><b>${zahl(p.punkte)} P. · ${zahl(p.karten)} K.</b></li>`)}
+    </div>
+    <style>
+      .fz-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin:.8rem 0 1.2rem}
+      .fz-kachel{border:1px solid var(--border);border-radius:14px;padding:.8rem;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:.15rem}
+      .fz-kachel span{font-size:1.3rem}.fz-kachel strong{font-size:1.5rem}.fz-kachel strong small{font-size:.8rem;opacity:.7;font-weight:400}.fz-kachel>small{opacity:.75;font-size:.8rem}
+      .fz-listen{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+      .fz-listen h4{margin:0 0 .4rem;font-size:.9rem}
+      .fz-liste{margin:0;padding-left:1.2rem}.fz-liste li{display:flex;justify-content:space-between;gap:.6rem;padding:.2rem 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.88rem}
+      .fz-liste b{white-space:nowrap}
+    </style>`;
+}
+
 async function geburtstageZeigen(body) {
   body.innerHTML = '<p class="meta">Lade …</p>';
   const [{ data, error }, { data: anzahl }] = await Promise.all([
