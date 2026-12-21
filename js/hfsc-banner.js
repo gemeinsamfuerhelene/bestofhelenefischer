@@ -9,17 +9,17 @@ start();
 
 async function start() {
   const user = await getUser().catch(() => null);
-  let titel = 'Coming soon · Start am 4. Januar', text = 'Zehn Alben, über 180 Songs – und ihr kürt den Lieblingssong der Fans. Mit 12, 10, 8 … 1 Punkt, Jurys aus jedem Bundesland und großem Finale an Ostern.';
-  let zielzeit = new Date('2027-01-04T00:00:00+01:00').getTime(), cdText = 'Start in', knopf = '🎤 Zum Song Contest';
+  let titel = 'Coming soon · Start am 4. Januar', text = 'Zehn Alben, über 180 Songs – und ihr kürt den Lieblingssong der Fans. Mit 12, 10, 8 … 1 Punkt, Jurys aus jedem Bundesland und großem Finale am 20. März.';
+  let zielzeit = new Date('2027-01-04T00:00:00+01:00').getTime(), cdText = 'Start in', knopf = '🎤 Zum Song Contest', ziellink = 'song-contest.html';
   if (configured) {
-    const { data } = await supabase.from('hfsc_runden').select('nr,titel,art,start_am,ende_am,show_am').gt('nr', 0).order('nr');
+    const { data } = await supabase.from('hfsc_runden').select('id,nr,titel,art,start_am,ende_am,show_am').gt('nr', 0).order('nr');
     const jetzt = Date.now(), t = d => new Date(d).getTime();
     const lauf = (data || []).find(r => t(r.start_am) <= jetzt && jetzt < t(r.ende_am));
     const show = (data || []).find(r => t(r.ende_am) <= jetzt && jetzt < t(r.show_am || r.ende_am) + 3 * 36e5);
     const ende = data?.length && jetzt > t(data.at(-1).show_am) + 7 * 864e5;
     if (ende) return;                                   // eine Woche nach dem Finale verschwindet die Kachel
-    if (show) { titel = `Heute 20 Uhr: Ergebnis-Show · ${show.titel}`; text = 'Wer zieht weiter? Die Punkte werden verkündet – schaut mit uns gemeinsam!'; zielzeit = t(show.show_am); cdText = 'Show in'; knopf = '📺 Zur Show'; }
-    else if (lauf) { titel = `Woche ${lauf.nr}: ${lauf.titel}`; text = lauf.art === 'vorrunde' ? 'Jetzt abstimmen! Vergib deine 12, 10, 8 … 1 Punkt – die besten Songs ziehen weiter.' : 'Jetzt abstimmen!'; zielzeit = t(lauf.ende_am); cdText = 'Voting endet in'; knopf = user ? '🗳️ Jetzt abstimmen' : '🎤 Zum Song Contest'; }
+    if (show) { titel = `Heute 20 Uhr: Live-Ergebnis-Show · ${show.titel}`; text = 'Wer zieht weiter? Die Punkte werden verkündet – schaut mit uns gemeinsam!'; zielzeit = t(show.show_am); cdText = 'Show in'; ziellink = `song-contest-show.html?runde=${show.id}`; knopf = '📺 Zur Show'; }
+    else if (lauf) { titel = `${lauf.art === 'vorrunde' ? `Qualifikationsrunde ${lauf.nr}` : 'Finalwoche'}: ${lauf.titel}`; text = lauf.art === 'vorrunde' ? 'Jetzt abstimmen! Vergib deine 12, 10, 8 … 1 Punkt – die besten Songs ziehen weiter.' : 'Jetzt abstimmen!'; zielzeit = t(lauf.ende_am); cdText = 'Voting endet in'; knopf = user ? '🗳️ Jetzt abstimmen' : '🎤 Zum Song Contest'; }
     else if (jetzt >= zielzeit) { const n = (data || []).find(r => t(r.start_am) > jetzt); if (n) { titel = `Nächste Runde: ${n.titel}`; zielzeit = t(n.start_am); cdText = 'Start in'; } }
   }
   ziel.innerHTML = `<style>
@@ -50,7 +50,7 @@ background:radial-gradient(120% 140% at 15% 40%,#7a0d18 0%,#4a0710 55%,#22030a 1
     <p class="hb-slogan">Zehn Federn. Ein Herz. Gemeinsam WIR.</p>
     <p class="hb-info">${text}</p>
     <div class="hb-cd" role="timer" aria-label="Countdown"><small>${cdText}</small>${['Tage', 'Std.', 'Min.', 'Sek.'].map(e => `<div><b>–</b><span>${e}</span></div>`).join('')}</div>
-    <div class="hb-knoepfe"><a class="btn" href="song-contest.html">${knopf}</a><button type="button" class="btn btn-ghost hb-trailer">🎬 Trailer ansehen</button></div>
+    <div class="hb-knoepfe"><a class="btn" href="${ziellink}">${knopf}</a><button type="button" class="btn btn-ghost hb-trailer">🎬 Trailer ansehen</button></div>
   </div>`;
   const felder = ziel.querySelectorAll('.hb-cd b');
   const tick = () => { let r = Math.max(0, zielzeit - Date.now()); [864e5, 36e5, 6e4, 1e3].forEach((e, i) => { const v = Math.floor(r / e); r -= v * e; felder[i].textContent = String(v).padStart(i ? 2 : 1, '0'); }); };

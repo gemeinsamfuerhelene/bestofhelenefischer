@@ -32,7 +32,9 @@ async function start() {
   const t = r => [new Date(r.start_am).getTime(), new Date(r.ende_am).getTime(), new Date(r.show_am || r.ende_am).getTime()];
   const laufend = runden.find(r => r.nr > 0 && t(r)[0] <= jetzt && jetzt < t(r)[1]);
   const naechste = runden.filter(r => r.nr > 0 && t(r)[0] > jetzt).sort((a, b) => t(a)[0] - t(b)[0])[0];
-  const showOffen = runden.filter(r => r.nr > 0 && t(r)[1] <= jetzt && !r.ergebnis_frei).sort((a, b) => t(b)[1] - t(a)[1])[0];
+  // Ergebnis gilt erst 15 Min. nach Showbeginn als „gezeigt“ – vorher läuft (oder kommt) die Live-Show
+  const gezeigt = r => r.ergebnis_frei && jetzt >= t(r)[2] + 9e5;
+  const showOffen = runden.filter(r => r.nr > 0 && r.art !== 'auslosung' && t(r)[1] <= jetzt && !gezeigt(r)).sort((a, b) => t(b)[1] - t(a)[1])[0];
 
   planZeigen(runden, laufend, jetzt);
   boardZeigen(runden, quali || []);
@@ -44,10 +46,13 @@ async function start() {
     countdown(aktiv.ende_am, `${vorschau && !laufend ? 'Vorschau · ' : ''}Abstimmen bis ${wann(aktiv.ende_am)}`);
     await rundeZeigen(aktiv, vorschau);
   } else if (showOffen) {
-    countdown(showOffen.show_am || showOffen.ende_am, 'Die Ergebnis-Show beginnt in');
+    const live = jetzt >= t(showOffen)[2];
+    if (!live) countdown(showOffen.show_am || showOffen.ende_am, 'Die Live-Show beginnt in');
     const cover = await coverHolen(showOffen.album);
-    $('runde').innerHTML = `<div class="sc-runde">${buehne(showOffen, cover, `${rundeName(showOffen)} · Voting beendet`)}
-      <p class="sc-text">Die Stimmen sind abgegeben – das Ergebnis gibt es in der Show am <strong>${wann(showOffen.show_am || showOffen.ende_am)}</strong>. 🥁</p></div>`;
+    $('runde').innerHTML = `<div class="sc-runde">${buehne(showOffen, cover, live ? '🔴 Jetzt live: die Ergebnis-Show' : `${rundeName(showOffen)} · Voting beendet`)}
+      <p class="sc-text">${live ? 'Die Punkte werden gerade verkündet – schnell rein und mitfiebern! 🥁'
+        : `Die Stimmen sind abgegeben – das Ergebnis gibt es in der <strong>Live-Show am ${wann(showOffen.show_am || showOffen.ende_am)}</strong>. Sie startet bei allen gleichzeitig. 🥁`}</p>
+      <div class="sc-aktionen sc-mitte"><a class="btn" href="song-contest-show.html?runde=${showOffen.id}">${live ? '🔴 Zur Live-Show' : '🎬 Zur Show-Seite'}</a></div></div>`;
   } else if (naechste) {
     countdown(naechste.start_am, naechste.nr === 1 ? 'Der Song Contest startet in' : `${naechste.titel} startet in`);
     const [cover, { data: songs }] = await Promise.all([coverHolen(naechste.album),
@@ -63,7 +68,7 @@ async function start() {
   }
 
   // abgeschlossene Runde mit Ergebnis darunter anzeigen
-  const letzte = runden.filter(r => r.nr > 0 && r.ergebnis_frei && r.art !== 'auslosung').sort((a, b) => b.nr - a.nr)[0];
+  const letzte = runden.filter(r => r.nr > 0 && gezeigt(r) && r.art !== 'auslosung').sort((a, b) => b.nr - a.nr)[0];
   if (letzte) ergebnisAnhaengen(letzte);
 }
 
@@ -473,6 +478,7 @@ async function ergebnisAnhaengen(r) {
   sec.style.marginTop = '1.2rem';
   sec.innerHTML = `<div class="sc-runde-kopf">${feder(r.farbe)}<div><p class="eyebrow">Woche ${r.nr} · Ergebnis</p><h2>${esc(r.titel)}</h2></div></div>
     <p class="meta">${e.stimmzettel} Stimmzettel · ${e.jurys.length} Jury-Wertungen + Televoting</p>
+    <div class="sc-aktionen"><a class="btn" href="song-contest-show.html?runde=${r.id}">🎬 Ergebnis-Show ansehen</a></div>
     <div class="table-wrap"><table class="sc-ergebnis"><thead><tr><th>Platz</th><th>Song</th><th class="z">Jury</th><th class="z">Televoting</th><th class="z">Gesamt</th></tr></thead><tbody>
     ${e.songs.map(s => `<tr class="${s.weiter ? 'weiter' : ''}"><td>${s.platz}.</td><td>${esc(s.song)}${s.weiter ? '<span class="sc-badge">QUALIFIZIERT</span>' : ''}</td>
       <td class="z">${s.jury}</td><td class="z">${s.tele}</td><td class="z"><strong>${s.gesamt}</strong></td></tr>`).join('')}</tbody></table></div>`;

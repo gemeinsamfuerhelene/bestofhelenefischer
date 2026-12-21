@@ -50,7 +50,7 @@ export async function zeigen(body) {
     <a class="btn btn-ghost btn-sm" href="song-contest.html" target="_blank" rel="noopener">Seite öffnen</a>
     <a class="btn btn-ghost btn-sm" href="song-contest.html?vorschau" target="_blank" rel="noopener">👀 Als Mitglied testen</a>
     <a class="btn btn-ghost btn-sm" href="news.html?hfsc-erinnerung" target="_blank" rel="noopener">🔔 Erinnerung testen</a></div>
-  <p class="meta">Tipp: Auf eine Runde tippen für Details. Der Ablauf am Sonntag: Voting endet 18 Uhr → <b>Runde abschließen</b> → Show um 20 Uhr → <b>Ergebnis freigeben</b>.</p>
+  <p class="meta">Tipp: Auf eine Runde tippen für Details. Der Ablauf am Showtag: Voting endet 18 Uhr → <b>Runde abschließen</b> → <b>Ergebnis freigeben</b> (gern schon vorher!) → um Punkt 20 Uhr startet die <b>Live-Show</b> bei allen gleichzeitig 🔴</p>
   <div class="sca-runden" id="sca-runden"><p class="meta">Lade …</p></div>`;
   await liste(body);
 }
@@ -109,8 +109,10 @@ async function detail(body, r, d) {
       <div class="actions" style="flex-wrap:wrap">
         <button class="btn btn-sm" type="button" data-a="abschliessen" ${ende ? '' : 'disabled title="Erst nach dem Voting-Ende"'}>✅ ${r.abgeschlossen ? 'Neu auswerten' : 'Runde abschließen'}</button>
         <button class="btn btn-sm" type="button" data-a="frei" ${r.abgeschlossen ? '' : 'disabled title="Erst abschließen"'}>${r.ergebnis_frei ? '🔒 Ergebnis wieder verstecken' : '🔓 Ergebnis freigeben'}</button>
-        <button class="btn btn-ghost btn-sm" type="button" disabled title="Kommt als Nächstes">🎬 Ergebnis-Show (folgt)</button></div>
-      <p class="meta" style="margin:.5rem 0 0">„Abschließen“ zählt alles aus und trägt die besten ${r.qualifikanten} als Qualifikanten ein – noch unsichtbar. „Freigeben“ zeigt Ergebnis und Qualifikanten allen Mitgliedern.</p></div>` : ''}
+        <a class="btn btn-ghost btn-sm" href="song-contest-show.html?runde=${r.id}" target="_blank" rel="noopener">🎬 Ergebnis-Show ansehen</a>
+        <a class="btn btn-ghost btn-sm" href="song-contest-show.html?runde=${r.id}&demo" target="_blank" rel="noopener">🧪 Show-Demo</a>
+        <a class="btn btn-ghost btn-sm" href="song-contest-show.html?runde=${r.id}&demo&live=20" target="_blank" rel="noopener">🔴 Live-Probe (Start in 20 Sek.)</a></div>
+      <p class="meta" style="margin:.5rem 0 0">„Abschließen“ zählt alles aus und trägt die besten ${r.qualifikanten} als Qualifikanten ein – noch unsichtbar. „Freigeben“ macht die Live-Show zur Showzeit bereit – vorher sieht niemand die Punkte, auch nicht nach der Freigabe. 15 Minuten nach Showbeginn erscheinen Ergebnis und Qualifikanten auf der Contest-Seite.</p></div>` : ''}
     <div class="msg" aria-live="polite"></div>`;
   const msg = (t, art = 'success') => { d.querySelector('.msg').innerHTML = msgHtml(t, art); };
 
@@ -160,11 +162,11 @@ async function detail(body, r, d) {
     }
     if (a === 'frei') {
       const an = !r.ergebnis_frei;
-      if (an && !confirm('Ergebnis jetzt für alle Mitglieder freigeben? Am besten erst nach der Show! 🥁')) return;
+      if (an && !confirm('Ergebnis freigeben? Die Punkte sieht trotzdem erst ab Showbeginn jemand – dann startet die Live-Show bei allen gleichzeitig. 🔴')) return;
       const { error } = await supabase.from('hfsc_runden').update({ ergebnis_frei: an }).eq('id', r.id);
       if (error) return msg(deFehler(error), 'error');
       r.ergebnis_frei = an;
-      detail(body, r, d).then(() => msg(an ? 'Ergebnis ist jetzt für alle sichtbar! 🎉' : 'Ergebnis wieder versteckt.'));
+      detail(body, r, d).then(() => msg(an ? 'Freigegeben! Die Live-Show startet zur Showzeit von allein. 🔴' : 'Ergebnis wieder versteckt.'));
     }
   };
 }
