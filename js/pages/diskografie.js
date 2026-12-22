@@ -45,8 +45,9 @@ function karte(r, i) {
 function render() {
   gruppen.innerHTML = KATEGORIEN.map(([typ, name], gi) => {
     const liste = alben.filter(r => r.typ === typ);
+    if (!liste.length) return '';                       // leere Kategorien erstmal ausblenden – erscheinen, sobald etwas eingetragen ist
     const offen = gi === 0;
-    return `<section class="disko-gruppe${offen ? ' offen' : ''}">
+    return `<section class="disko-gruppe${offen ? ' offen' : ''}" data-typ="${esc(typ)}">
       <h2 class="disko-h2"><button class="disko-kopf" type="button" aria-expanded="${offen}" aria-controls="gruppe-${gi}">
         <span>${name}</span><span class="disko-anzahl">${liste.length}</span>
         <svg class="disko-pfeil" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
@@ -142,7 +143,7 @@ if (configured) {
     if (m) {
       const r = alben.find(a => a.id === Number(m[1]));
       if (r) {
-        const g = [...gruppen.querySelectorAll('.disko-gruppe')][KATEGORIEN.findIndex(k => k[0] === r.typ)];
+        const g = [...gruppen.querySelectorAll('.disko-gruppe')].find(x => x.dataset.typ === r.typ);
         g?.classList.add('offen'); g?.querySelector('.disko-kopf').setAttribute('aria-expanded', 'true');
         oeffne(r.id);
       }
