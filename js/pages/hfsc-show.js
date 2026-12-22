@@ -237,12 +237,19 @@ async function show(r, e, farben, demo, { live, start }) {
     tafel.append(z); zeilen[s.song] = z;
   }
   const spalten = () => (innerWidth >= 900 && songs.length > 10) ? 2 : 1;
-  const zeilenHoehe = () => innerWidth < 600 ? 40 : 46;
+  // Handy: Tafel passt immer komplett auf den Bildschirm – Zeilen werden bei langen Listen flacher
+  const zeilenHoehe = () => {
+    if (innerWidth >= 700) return 46;
+    const kopf = main.querySelector('.hs-kopf')?.offsetHeight || 120;
+    const platz = innerHeight - kopf - (imVollbild() ? 120 : 200);
+    return Math.max(19, Math.min(40, Math.floor(platz / songs.length)));
+  };
   let endOrdnung = null;
   const ordnen = () => {
     const liste = endOrdnung || songs.slice().sort((a, b) => stand[b.song] - stand[a.song] || a.song.localeCompare(b.song, 'de'));
     const sp = spalten(), h = zeilenHoehe(), proSpalte = Math.ceil(liste.length / sp);
     tafel.style.height = proSpalte * h + 'px';
+    tafel.style.setProperty('--zh', (h - 4) + 'px');
     liste.forEach((s, i) => {
       const z = zeilen[s.song], col = Math.floor(i / proSpalte), row = i % proSpalte;
       z.style.width = `calc(${100 / sp}% - ${sp > 1 ? 6 : 0}px)`;
