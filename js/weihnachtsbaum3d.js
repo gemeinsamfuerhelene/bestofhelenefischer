@@ -626,6 +626,7 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
       <div class="wb-knoepfe">
         <button type="button" class="wb-knopf" data-akt="baum" hidden>🎄 Zurück zum Baum</button>
         <button type="button" class="wb-knopf" data-akt="meine" ${kugeln.some(k => k.eigene) && !geheim ? '' : 'hidden'}>🔍 Meine Kugel finden</button>
+        <button type="button" class="wb-knopf" data-akt="alle" ${geheim || !kugeln.length ? 'hidden' : ''}>🎄 Alle Kugeln ansehen</button>
         <button type="button" class="wb-knopf" data-akt="musik" aria-pressed="false">🎵 Musik</button>
         <button type="button" class="wb-knopf" data-akt="nochmal" ${(enthuellung || vorschau) && !geheim ? '' : 'hidden'}>✨ Enthüllung nochmal</button>
         <button type="button" class="wb-knopf wb-knopf-foto" data-akt="foto" ${geheim ? 'hidden' : ''}>⬇ Unser Baum als Bild</button>
@@ -828,7 +829,7 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
   karte.addEventListener('click', e => {
     if (e.target.closest('.wb-zu')) { karte.hidden = true; aktiv = null; return; }
     const s = e.target.closest('[data-schritt]');
-    if (s && aktiv) karteZeigen(z.kugelDaten[(aktiv.i + Number(s.dataset.schritt) + z.kugelDaten.length) % z.kugelDaten.length]);
+    if (s && aktiv) kugelAnfliegen(z.kugelDaten[(aktiv.i + Number(s.dataset.schritt) + z.kugelDaten.length) % z.kugelDaten.length], 900);
   });
   karte.addEventListener('keydown', e => { if (e.key === 'Escape') { karte.hidden = true; aktiv = null; } });
   const treffer = e => {
@@ -836,22 +837,41 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
     maus.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     strahl.setFromCamera(maus, kamera);
     const t = strahl.intersectObject(z.kugelMesh, false)[0];
-    return t && t.instanceId != null ? z.kugelDaten[t.instanceId] : null;
+    if (t && t.instanceId != null) return z.kugelDaten[t.instanceId];
+    // Daneben getippt? Dann die nächste Kugel in Fingernähe nehmen (Handy großzügiger)
+    const radius = HANDY ? 30 : 18, v = new THREE.Vector3();
+    let beste = null, besterAbstand = radius;
+    for (const d of z.kugelDaten) {
+      if (!(d.skala > 0)) continue;
+      v.copy(d.pos).project(kamera);
+      if (v.z > 1) continue;
+      const px = Math.hypot((v.x + 1) / 2 * r.width - (e.clientX - r.left), (1 - v.y) / 2 * r.height - (e.clientY - r.top));
+      if (px < besterAbstand) { besterAbstand = px; beste = d; }
+    }
+    return beste;
   };
   let runter = null;
   canvas.addEventListener('pointerdown', e => { runter = [e.clientX, e.clientY]; });
-  const dingTreffer = () => {
+  const dingTreffer = e => {
     const t = strahl.intersectObjects([...z.ziele.map(zi => zi.obj), ...z.funkeln], true)[0];
-    if (!t) return null;
-    let o = t.object; while (o && o.userData.ziel == null) o = o.parent;
-    return o ? z.ziele[o.userData.ziel] : null;
+    if (t) { let o = t.object; while (o && o.userData.ziel == null) o = o.parent; if (o) return z.ziele[o.userData.ziel]; }
+    if (!e) return null;
+    // auch hier: knapp daneben zählt
+    const r = canvas.getBoundingClientRect(), v = new THREE.Vector3(), radius = HANDY ? 44 : 30;
+    let beste = null, besterAbstand = radius;
+    for (const zi of z.ziele) {
+      v.copy(zi.mitte).project(kamera); if (v.z > 1) continue;
+      const px = Math.hypot((v.x + 1) / 2 * r.width - (e.clientX - r.left), (1 - v.y) / 2 * r.height - (e.clientY - r.top));
+      if (px < besterAbstand) { besterAbstand = px; beste = zi; }
+    }
+    return beste;
   };
   canvas.addEventListener('pointerup', e => {
     if (!runter || Math.hypot(e.clientX - runter[0], e.clientY - runter[1]) > 6 || show) return;   // war ein Wischen
     const d = treffer(e); if (d) { karteZeigen(d); return; }
-    const zi = dingTreffer(); if (zi) dingZeigen(zi);
+    const zi = dingTreffer(e); if (zi) dingZeigen(zi);
   });
-  canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !show) canvas.style.cursor = treffer(e) || dingTreffer() ? 'pointer' : 'grab'; });
+  canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !show) canvas.style.cursor = treffer(e) || dingTreffer(e) ? 'pointer' : 'grab'; });
 
   // Ein Ding im Zimmer: hinfliegen und eine kleine Info zeigen
   function dingZeigen(zi) {
@@ -883,6 +903,13 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
 
   // ---------- Leiste ----------
   let flug = null;
+  /** Kamera fliegt vor eine Kugel, danach öffnet sich ihre Karte (mit ‹ › zur nächsten) */
+  function kugelAnfliegen(d, dauer = 1600) {
+    const richtung = new THREE.Vector3(d.pos.x - BAUM.x, 0, d.pos.z - BAUM.z).normalize();
+    const ziel3 = d.pos.clone().add(richtung.multiplyScalar(HANDY ? 3.8 : 2.6)).add(new THREE.Vector3(0, .3, 0));
+    flug = { von: kamera.position.clone(), nach: ziel3, tVon: steuerung.target.clone(), tNach: d.pos.clone(), t0: performance.now(), d, dauer };
+    ziel.querySelector('[data-akt=baum]').hidden = false;
+  }
   leiste.addEventListener('click', e => {
     const akt = e.target.closest('[data-akt]')?.dataset.akt;
     if (akt === 'musik') musikSetzen(!musik.laeuft);
@@ -894,12 +921,10 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
     }
     if (akt === 'meine') {
       const d = z.kugelDaten.find(x => x.k.eigene); if (!d) return;
-      const richtung = new THREE.Vector3(d.pos.x - BAUM.x, 0, d.pos.z - BAUM.z).normalize();
-      const ziel3 = d.pos.clone().add(richtung.multiplyScalar(HANDY ? 3.8 : 2.6)).add(new THREE.Vector3(0, .3, 0));
-      flug = { von: kamera.position.clone(), nach: ziel3, tVon: steuerung.target.clone(), tNach: d.pos.clone(), t0: performance.now(), d };
-      ziel.querySelector('[data-akt=baum]').hidden = false;
+      kugelAnfliegen(d);
       buehne.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+    if (akt === 'alle' && z.kugelDaten.length) { kugelAnfliegen(z.kugelDaten[0]); buehne.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   });
 
   // ---------- Erinnerungsbild: das ganze Kaminzimmer in groß ----------
@@ -960,7 +985,7 @@ export async function baumStarten(ziel, kugeln, { jahr, botschaft = [], enthuell
     z.funkeln.forEach(f => { f.visible = !show; f.material.opacity = .45 + Math.sin(t * 2.4 + f.userData.phase) * .35; f.scale.setScalar(.22 + Math.sin(t * 2.4 + f.userData.phase) * .05); });
     if (show) showSchritt(jetzt);
     if (flug) {
-      const k = Math.min(1, (jetzt - flug.t0) / 1600), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      const k = Math.min(1, (jetzt - flug.t0) / (flug.dauer || 1600)), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
       kamera.position.lerpVectors(flug.von, flug.nach, e); steuerung.target.lerpVectors(flug.tVon, flug.tNach, e);
       if (k >= 1) { const f = flug; flug = null; if (f.d) karteZeigen(f.d); else if (f.ding) dingKarte(f.ding); }
     }
