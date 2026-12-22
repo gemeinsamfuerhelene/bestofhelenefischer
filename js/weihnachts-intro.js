@@ -10,15 +10,17 @@ import { supabase, esc } from './app.js';
 import { SITE_NAME } from './config.js';
 import { silhouetteHtml, silhouetteAktualisieren } from './weihnachts-silhouette.js';
 
-export async function zeigeWeihnachtsIntro(user) {
+export async function zeigeWeihnachtsIntro(user, { phase: wunschPhase = null } = {}) {
   if (document.querySelector('.intro')) return false;
   const vorschau = new URLSearchParams(location.search).get('weihnachten') === 'vorschau';
   const { data: st } = await supabase.rpc('weihnachts_status', {});
   if (!st) return false;
   const versatz = new Date(st.jetzt).getTime() - Date.now(), jetzt = () => Date.now() + versatz;
   const t = k => new Date(st[k]).getTime();
-  const phase = jetzt() < t('start') ? 'vorher' : jetzt() < t('einsendeschluss') ? 'gestalten' : jetzt() < t('enthuellung') ? 'warten' : jetzt() < t('archiv_ab') ? 'baum' : 'archiv';
+  let phase = jetzt() < t('start') ? 'vorher' : jetzt() < t('einsendeschluss') ? 'gestalten' : jetzt() < t('enthuellung') ? 'warten' : jetzt() < t('archiv_ab') ? 'baum' : 'archiv';
   if ((phase === 'vorher' || phase === 'archiv') && !vorschau) return false;
+  // Vorschau: …&phase=warten / baum zeigt eine bestimmte Phase (z. B. wie es ab Heiligabend aussieht)
+  if (vorschau && ['gestalten', 'warten', 'baum'].includes(wunschPhase)) phase = wunschPhase;
 
   const key = `weihnachts-intro-${st.jahr}-${phase}`;
   try { if (!vorschau && sessionStorage.getItem(key)) return false; } catch {}

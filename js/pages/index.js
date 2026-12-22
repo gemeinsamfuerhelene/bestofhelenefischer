@@ -1,5 +1,4 @@
 import { zeigeIntro } from '../intro.js';
-import { zeigeVotingIntro } from '../voting-intro.js';
 import { zeigeWeihnachtsIntro } from '../weihnachts-intro.js';
 import { zeigeNeujahrIntro } from '../neujahr-intro.js';
 import { gastVorteileHtml } from '../gast-vorteile.js';
@@ -19,9 +18,13 @@ if (!user) {
 
 // Vorschaltseiten: laufendes Voting zuerst, dann die Fanwelt-Weihnacht, sonst das Voting-Ergebnis
 async function vorseiten() {
+  // Test-Links für Admins: die gewünschte Vorseite direkt zeigen, ohne dass eine andere dazwischenkommt
+  const testen = new URLSearchParams(location.search);
+  if (testen.get('weihnachten') === 'vorschau') { await zeigeWeihnachtsIntro(user, { phase: testen.get('phase') }).catch(e => console.error(e)); return; }
+  if (testen.has('neujahr')) { await zeigeNeujahrIntro(user).catch(e => console.error(e)); return; }
   // Heiligabend: erst das Geschenk 🎁
   try { const { geschenkPruefen } = await import('../weihnachtsgeschenk.js'); if (await geschenkPruefen(user, profile)) return; } catch (e) { console.error(e); }
-  if (await zeigeVotingIntro(user, { ohneErgebnis: true })) return;
+  // (alte Fan-Voting-Vorseite entfernt – der Song Contest hat seine eigene Erinnerung)
   // ab dem 27.12.: Silvester statt Weihnachtsbaum
   if (await zeigeNeujahrIntro(user).catch(() => false)) return;
   await zeigeWeihnachtsIntro(user).catch(() => false);
