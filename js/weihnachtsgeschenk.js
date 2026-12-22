@@ -101,8 +101,8 @@ async function geschenkOeffnen(user, st) {
 
     <div class="gs-inhalt${pass ? '' : ' gs-inhalt-gast'}" hidden>
       ${pass ? '' : `<article class="gs-brief gs-brief-gast" aria-label="Weihnachtsgruß der Fanwelt"><div class="gs-brief-rand">
-          <header class="gs-brief-kopf"><p class="gs-brief-marke">Helene Fischer Fanwelt</p><p class="gs-brief-meta">Heiligabend ${st.jahr}</p></header>
-          <p class="gs-anrede">Frohe Weihnachten! 🎄</p>
+          <header class="gs-brief-kopf"><svg class="gs-ornament" viewBox="0 0 120 40" aria-hidden="true"><path d="M60 4 l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#c9a45a"/><path d="M8 28 C 30 20, 44 34, 60 28 C 76 34, 90 20, 112 28" fill="none" stroke="#c9a45a" stroke-width="1.5"/></svg><p class="gs-brief-marke">Helene Fischer Fanwelt</p><p class="gs-brief-meta">Heiligabend ${st.jahr}</p></header>
+          <p class="gs-anrede">Frohe Weihnachten!</p>
           <div class="gs-brief-text"><p>In diesem Geschenk liegt für jedes Mitglied unserer Fanwelt ein persönlicher Weihnachtsbrief von Mike – und der eigene Weihnachts-Fanpass mit Name und Mitgliedsnummer.</p>
           <p>Werde kostenlos Mitglied und sei beim nächsten Mal dabei – wir freuen uns auf dich!</p></div>
           <p class="gs-brief-fuss">✦ helene-fanwelt.de ✦</p></div></article>`}
@@ -113,7 +113,7 @@ async function geschenkOeffnen(user, st) {
             <p class="gs-brief-marke">Helene Fischer Fanwelt</p>
             <p class="gs-brief-meta">Heiligabend ${st.jahr}${nr ? ` · Mitglied Nr. ${nr}` : ''}</p>
           </header>
-          <p class="gs-anrede">Liebe(r) ${esc(name)},</p>
+          <p class="gs-anrede">Hallo ${esc(name)},</p>
           <div class="gs-brief-text">${absaetze}</div>
           <p class="gs-gruss">Von Herzen alles Liebe,</p>
           <p class="gs-unterschrift">Mike <span class="gs-unterschrift-zusatz">– Kogario</span></p>
@@ -127,10 +127,17 @@ async function geschenkOeffnen(user, st) {
             <button type="button" class="btn gs-pass-laden">⬇ Pass speichern</button>
             <a class="btn btn-ghost" href="fanpass.html">Mit Foto & Lieblingssong gestalten</a>
           </div>`
-        : `<div class="gs-gast card"><p class="gs-gast-icon" aria-hidden="true">🎫</p>
-            <p><strong>Für Mitglieder liegt hier ein persönlicher Weihnachts-Fanpass im Geschenk.</strong></p>
-            <p class="meta">Die Mitgliedschaft ist kostenlos – sei nächstes Mal dabei!</p>
-            <a class="btn" href="login.html#registrieren">Kostenlos Mitglied werden</a></div>`}
+        : `<div class="gs-gast">
+            <div class="gs-pass gs-gast-pass"><img alt="" class="gs-pass-bild"><span class="gs-schloss" aria-hidden="true">🔒</span></div>
+            <p class="gs-pass-titel">Dein Weihnachts-Fanpass wartet</p>
+            <ul class="gs-vorteile">
+              <li>Persönlicher Weihnachtsbrief von Mike</li>
+              <li>Weihnachts-Fanpass mit deinem Namen &amp; deiner Mitgliedsnummer</li>
+              <li>Eigene Kugel am Fanwelt-Weihnachtsbaum</li>
+            </ul>
+            <div class="gs-knoepfe"><a class="btn" href="login.html#registrieren">Kostenlos Mitglied werden</a>
+              <a class="btn btn-ghost" href="login.html">Schon Mitglied? Anmelden</a></div>
+          </div>`}
         <div class="gs-weiter">
           <a class="btn gs-baum" href="weihnachten.html">✨ Zum Weihnachtsbaum</a>
           <button type="button" class="btn btn-ghost gs-schliessen">Weiter zur Fanwelt</button>
@@ -139,6 +146,11 @@ async function geschenkOeffnen(user, st) {
     </div>`;
   document.body.append(el);
   document.documentElement.classList.add('intro-offen');
+  if (!passBild) {                     // Gäste: ein Muster-Pass mit Schloss
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1560;
+    weihnachtspassZeichnen(c.getContext('2d'), { username: 'Dein Name', nr: '#····', datum: 'Heiligabend', jahr: st.jahr, song: '', kugel: null, ersteStunde: false });
+    el.querySelector('.gs-gast-pass img').src = c.toDataURL('image/jpeg', .85);
+  }
   if (passBild) {
     const url = passBild.toDataURL('image/png');
     el.querySelector('.gs-pass-bild').src = url;
