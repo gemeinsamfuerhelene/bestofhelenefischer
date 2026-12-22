@@ -34,7 +34,8 @@ export async function zeigeWeihnachtsIntro(user, { phase: wunschPhase = null } =
 
   let n = Number(st.anzahl || 0);
   const zahl = x => Number(x).toLocaleString('de-DE');
-  const kugelText = x => `${zahl(x)} ${x === 1 ? 'Kugel hängt' : 'Kugeln hängen'} schon am Baum`;
+  const kugelText = x => phase === 'baum' ? `${zahl(x)} ${x === 1 ? 'Kugel leuchtet' : 'Kugeln leuchten'} am Baum`
+    : `${zahl(x)} ${x === 1 ? 'Kugel hängt' : 'Kugeln hängen'} schon am Baum`;
   const uhr = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }).format(new Date(st.enthuellung)).replace(/:00$/, '');
   const schluss = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' }).format(new Date(t('einsendeschluss') - 1));
 
