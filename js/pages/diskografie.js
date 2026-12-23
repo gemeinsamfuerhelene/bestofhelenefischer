@@ -1,6 +1,30 @@
 import { supabase, initLayout, configured, esc, fmtDate, safeUrl, nl2p, msgHtml, zaehle } from '../app.js';
+import { knoepfeHtml, affiliateStil } from '../affiliate.js';
 
-await initLayout({ requireLogin: true });
+const { profile } = await initLayout({ requireLogin: true });
+
+// 🛒 Affiliate (jpc …): Mitglieder sehen nur freigeschaltete Produkte, Admins vorab eine Vorschau
+let affPartner = [], affProdukte = [];
+async function affiliateLaden() {
+  try {
+    const [p, pr] = await Promise.all([
+      supabase.from('affiliate_partner').select('schluessel,name,aktiv,partner_id,knopf_text,einstellungen'),
+      supabase.from('affiliate_produkte').select('id,partner,release_id,titel,format,produkt_url,aktiv,reihenfolge').order('reihenfolge').order('id'),
+    ]);
+    if (!p.error) affPartner = p.data || [];
+    if (!pr.error) affProdukte = (pr.data || []).filter(x => x.aktiv && affPartner.some(z => z.schluessel === x.partner));
+    if (affProdukte.length) affiliateStil();
+  } catch { /* ohne Affiliate-Tabellen einfach weiter */ }
+}
+const affiliateLaedt = affiliateLaden();
+function affiliateFuer(r) {
+  const liste = affProdukte.filter(x => x.release_id === r.id);
+  if (!liste.length) return '';
+  const oeffentlich = liste.filter(x => affPartner.find(z => z.schluessel === x.partner)?.aktiv);
+  if (oeffentlich.length === liste.length) return knoepfeHtml(liste, affPartner, 'diskografie');
+  // Admin-Vorschau für noch nicht freigeschaltete Partner
+  return knoepfeHtml(oeffentlich, affPartner, 'diskografie') + (profile?.is_admin ? knoepfeHtml(liste.filter(x => !oeffentlich.includes(x)), affPartner, 'diskografie', { vorschau: true }) : '');
+}
 
 const KATEGORIEN = [
   ['Standard-Album', 'Standard-Alben'],
@@ -95,6 +119,7 @@ function oeffne(id) {
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
           Jetzt streamen</a>` : ''}
       </div>` : ''}
+      ${affiliateFuer(r)}
     </div>
     <div class="dlg-text">
       <p class="eyebrow">${esc(r.typ)}</p>
@@ -145,6 +170,7 @@ if (configured) {
       if (r) {
         const g = [...gruppen.querySelectorAll('.disko-gruppe')].find(x => x.dataset.typ === r.typ);
         g?.classList.add('offen'); g?.querySelector('.disko-kopf').setAttribute('aria-expanded', 'true');
+        await affiliateLaedt;
         oeffne(r.id);
       }
     }
