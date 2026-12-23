@@ -32,6 +32,8 @@ export async function zeigen(body) {
 .af-ausgabe.fehler{color:#ffb3b3}
 .af-tab{width:100%;border-collapse:collapse;font-size:.88rem}.af-tab th,.af-tab td{padding:.45rem .5rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
 .af-tab tr.aus td{opacity:.5}
+.af-tab td:last-child{width:1%;white-space:nowrap}.af-tab .af-mini{flex-wrap:nowrap}.af-tab .btn-small{padding:.4rem .7rem;font-size:.68rem}
+@media(max-width:760px){.af-tab .af-mini{flex-wrap:wrap}.af-tab td:last-child{white-space:normal}}
 .af-mini{display:flex;flex-wrap:wrap;gap:.3rem}
 .af-vorschau-box{max-width:420px;padding:1rem;border-radius:16px;background:#2a070d;border:1px solid rgba(243,220,140,.3)}
 </style>
