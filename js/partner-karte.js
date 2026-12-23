@@ -31,7 +31,7 @@ export async function partnerKarteZeigen(ziel, { admin = false } = {}) {
     if (!href) return;
 
     stil();
-    ziel.innerHTML = `<section class="pk${vorschau ? ' pk-vorschau' : ''}" aria-label="Werbung: jpc-Partnerprogramm">
+    ziel.innerHTML = `<div role="region" class="pk${vorschau ? ' pk-vorschau' : ''}" aria-label="Werbung: jpc-Partnerprogramm">
       ${vorschau ? '<p class="pk-vhinweis">👀 Vorschau – nur für Admins sichtbar, noch nicht öffentlich</p>' : ''}
       <p class="pk-werbung">Werbung</p>
       <div class="pk-inhalt">
@@ -45,7 +45,7 @@ export async function partnerKarteZeigen(ziel, { admin = false } = {}) {
         </div>
       </div>
       <p class="pk-klein">${esc(HINWEIS)} Mögliche Provisionen fließen vollständig zurück in die Fanwelt – in Gewinnspiele, Prämien und neue Aktionen. Alle Aktionen bleiben für jeden kostenlos.</p>
-    </section>`;
+    </div>`;
   } catch (e) { console.error('Partner-Karte', e); }
 }
 
@@ -58,13 +58,13 @@ function stil() {
   background:linear-gradient(135deg,rgba(243,220,140,.07),rgba(0,0,0,.15));position:relative}
 .pk-vorschau{border-style:dashed;border-color:rgba(243,220,140,.7)}
 .pk-vhinweis{margin:0 0 .5rem;font-size:.75rem;font-weight:700;color:#f3dc8c}
-.pk-werbung{margin:0 0 .6rem;text-align:right;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.pk-werbung{margin:0 0 .2rem;text-align:right;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
 .pk-inhalt{display:flex;gap:1.1rem;align-items:center}
 .pk-logo{flex:0 0 auto;display:grid;place-items:center;width:132px;height:88px;border-radius:14px;background:#fff;
   box-shadow:0 0 0 2px rgba(243,220,140,.65),0 6px 18px rgba(0,0,0,.25);text-decoration:none!important}
 .pk-logo img{max-width:112px;max-height:70px;width:auto;height:auto;display:block}
 .pk-logo-text{font:900 2rem/1 system-ui,sans-serif;color:#222;letter-spacing:-.04em}
-.pk-text h2{margin:0 0 .3rem;font-size:1.15rem}
+.pk .pk-text h2{margin:0 0 .4rem!important;font-size:1.15rem}
 .pk-text h2 span{color:#f3dc8c}
 .pk-text p{margin:0 0 .6rem;font-size:.9rem;line-height:1.5;opacity:.9}
 .pk-knopf{display:inline-flex;gap:.4rem;align-items:center;padding:.5rem 1rem;border-radius:999px;font-weight:700;font-size:.88rem;
