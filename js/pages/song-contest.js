@@ -60,7 +60,7 @@ async function start() {
     const liste = (songs || []).map(s => s.song);
     $('runde').innerHTML = `<div class="sc-runde">${buehne(naechste, cover, `${rundeName(naechste)} · Demnächst`,
       naechste.art === 'vorrunde' ? `Ab ${wann(naechste.start_am)} · die besten ${naechste.qualifikanten} ziehen weiter` : `Los geht's am ${wann(naechste.start_am)}`)}
-      ${liste.length ? `<p class="sc-text">Diese <strong>${liste.length} Songs</strong> stehen zur Wahl – überleg dir schon mal deine 12 Punkte! 😉</p>${songVorschau(liste)}` : ''}
+      ${liste.length ? `<p class="sc-text">Diese <strong>${liste.length} Songs</strong> stehen zur Wahl – überleg dir schon mal deine 12 Punkte! 😉</p>${songVorschau(liste)}${reinhoeren(cover)}` : ''}
       ${user ? (istAdmin && naechste.art === 'vorrunde' ? '<div class="sc-aktionen sc-mitte"><a class="btn btn-ghost" href="song-contest.html?vorschau">👀 Stimmzettel als Mitglied ausprobieren</a></div>' : '')
         : '<div class="sc-aktionen sc-mitte"><a class="btn" href="login.html#registrieren">Kostenlos registrieren &amp; mitmachen</a></div>'}</div>`;
   } else {
@@ -121,10 +121,10 @@ const coverCache = {};
 async function coverHolen(album) {
   if (!album) return null;
   if (album in coverCache) return coverCache[album];
-  const { data } = await supabase.from('releases').select('titel,typ,label,cover_url').ilike('titel', album);
+  const { data } = await supabase.from('releases').select('titel,typ,label,cover_url,stream_url,spotify_url').ilike('titel', album);
   const passend = (data || []).filter(x => safeUrl(x.cover_url) && String(x.titel).trim().toLowerCase() === album.trim().toLowerCase());
   const c = passend.find(x => x.typ === 'Studioalbum') || passend[0];
-  return (coverCache[album] = c ? { url: safeUrl(c.cover_url), label: c.label } : null);
+  return (coverCache[album] = c ? { url: safeUrl(c.cover_url), label: c.label, player: [playerUrl(c.spotify_url), playerUrl(c.stream_url)].filter((x, i, a) => x && a.findIndex(y => y?.dienst === x.dienst) === i) } : null);
 }
 
 function buehne(r, cover, eyebrow, unter = '', zaehler = false) {
@@ -140,6 +140,30 @@ function buehne(r, cover, eyebrow, unter = '', zaehler = false) {
       ${unter ? `<p class="sc-unter">${esc(unter)}</p>` : ''}
       ${zaehler ? '<p class="sc-zaehler" hidden></p>' : ''}</div></div>`;
 }
+
+// ---------- Reinhören: offizieller Album-Player, erst nach Klick (Datenschutz) ----------
+function playerUrl(link) {
+  const u = String(link || '');
+  let m = u.match(/^https:\/\/music\.apple\.com\/([a-z]{2})\/album\/([^?#]+)/i);
+  if (m) return { url: `https://embed.music.apple.com/${m[1]}/album/${m[2]}`, dienst: 'Apple Music', hoehe: 450 };
+  m = u.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?album\/([A-Za-z0-9]+)/);
+  if (m) return { url: `https://open.spotify.com/embed/album/${m[1]}`, dienst: 'Spotify', hoehe: 452 };
+  return null;
+}
+const reinhoeren = cover => cover?.player?.length ? `<div class="sc-hoeren">
+    <p class="sc-hoeren-titel">🎧 Erst reinhören, dann abstimmen</p>
+    <div class="sc-hoeren-platz">
+      <div class="sc-aktionen sc-mitte">${cover.player.map(p => `<button class="btn btn-ghost" type="button" data-player="${esc(p.url)}" data-hoehe="${p.hoehe}" data-dienst="${esc(p.dienst)}">▶ ${esc(p.dienst)}</button>`).join('')}</div>
+      <p class="meta">Erst mit dem Klick wird der offizielle Player des Anbieters geladen – dabei werden Daten an ihn übertragen (<a href="datenschutz.html">Datenschutz</a>). Ohne Abo hörst du kurze Ausschnitte.</p>
+    </div></div>` : '';
+document.addEventListener('click', e => {
+  const b = e.target.closest('.sc-hoeren-platz button[data-player]'); if (!b) return;
+  const platz = b.closest('.sc-hoeren-platz'), f = document.createElement('iframe');
+  f.src = b.dataset.player; f.height = b.dataset.hoehe; f.loading = 'lazy'; f.title = `Album-Player (${b.dataset.dienst})`;
+  f.allow = 'autoplay *; encrypted-media *; clipboard-write; fullscreen; picture-in-picture';
+  f.setAttribute('sandbox', 'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation allow-popups-to-escape-sandbox');
+  platz.replaceChildren(f);
+});
 
 const songVorschau = liste => `<ul class="sc-vorschau">${liste.map((s, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${esc(s)}</li>`).join('')}</ul>`;
 
@@ -166,7 +190,7 @@ async function rundeZeigen(r, probe = false) {
   const kopf = buehne(r, cover, probe ? `${rundeName(r)} · Vorschau – nichts wird gespeichert` : `${rundeName(r)} · Jetzt abstimmen`,
     `${liste.length} Songs · die besten ${r.qualifikanten} ziehen weiter`, true);
   if (!user) {
-    box.innerHTML = `<div class="sc-runde">${kopf}<p class="sc-text">Abstimmen können alle Mitglieder der Fanwelt – kostenlos. Diese Songs stehen zur Wahl:</p>${songVorschau(liste)}
+    box.innerHTML = `<div class="sc-runde">${kopf}<p class="sc-text">Abstimmen können alle Mitglieder der Fanwelt – kostenlos. Diese Songs stehen zur Wahl:</p>${songVorschau(liste)}${reinhoeren(cover)}
       <div class="sc-aktionen sc-mitte"><a class="btn" href="login.html#registrieren">Kostenlos registrieren</a><a class="btn btn-ghost" href="login.html">Anmelden</a></div></div>`;
     return;
   }
@@ -188,7 +212,7 @@ async function rundeZeigen(r, probe = false) {
   }
   if (st.stimme) return dankeZeigen(r, box, kopf, st.stimme, st.region, probe);
   if (!st.region) return regionWaehlen(r, box, kopf, probe);
-  stimmzettel(r, box, kopf, liste, st.region, probe);
+  stimmzettel(r, box, kopf, liste, st.region, probe, cover);
 }
 
 function regionWaehlen(r, box, kopf, probe) {
@@ -271,12 +295,13 @@ function frage(html, ja = 'Ja', nein = 'Abbrechen') {
   });
 }
 
-function stimmzettel(r, box, kopf, liste, region, probe) {
+function stimmzettel(r, box, kopf, liste, region, probe, cover) {
   const anzahl = Math.min(10, liste.length);
   const wahl = Array(anzahl).fill(null);           // Index in liste je Punkteplatz
   box.innerHTML = `<div class="sc-runde">${kopf}
     <div class="sc-anleitung"><span class="sc-region-chip">📍 Jury ${esc(region)}</span>
       <p>Tippe deine Lieblingssongs der Reihe nach an: Der erste bekommt <strong>12 Punkte</strong>, dann 10, 8, 7 … bis 1. In der Tafel kannst du mit ↑ ↓ noch umsortieren.</p></div>
+    ${reinhoeren(cover)}
     <div class="sc-stimmzettel">
       <section class="sc-auswahl" aria-labelledby="sl-titel"><h3 id="sl-titel">Die ${liste.length} Songs</h3><ul class="sc-karten" id="songs"></ul></section>
       <aside class="sc-tafel" id="tafel" aria-labelledby="sz-titel">

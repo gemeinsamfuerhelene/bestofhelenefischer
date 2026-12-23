@@ -130,6 +130,7 @@ const TABLES = {
       { n: 'cover_url', l: 'Cover', t: 'image', hint: 'quadratisch, z. B. 1000 × 1000 Pixel' },
       { n: 'kauf_url', l: 'Link „CD / Vinyl kaufen“', t: 'url', hint: 'z. B. Albumseite im offiziellen Shop' },
       { n: 'stream_url', l: 'Link „Jetzt streamen“', t: 'url', hint: 'z. B. Spotify oder ein Link, der alle Dienste anbietet' },
+      { n: 'spotify_url', l: 'Spotify-Album-Link (für „Reinhören“ beim Song Contest)', t: 'url', hint: 'In Spotify beim Album: ⋯ → Teilen → Albumlink kopieren, z. B. https://open.spotify.com/album/…' },
       { n: 'beschreibung', l: 'Beschreibung', t: 'textarea' },
       { n: 'trackliste', l: 'Titelliste', t: 'textarea', hint: 'ein Titel pro Zeile, z. B. „Atemlos durch die Nacht (3:39)“' },
       { n: 'mitwirkende', l: 'Mitwirkende', t: 'textarea', hint: 'eine Person pro Zeile: Name – Rolle, z. B. „Jean Frankfurter – Produktion“' },
