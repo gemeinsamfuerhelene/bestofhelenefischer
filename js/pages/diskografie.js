@@ -31,7 +31,7 @@ const KATEGORIEN = [
   ['Live-Album', 'Live-Alben'],
   ['Kompilation', 'Kompilationen'],
   ['Besondere Ausgabe', 'Besondere Ausgaben'],
-  ['Single/Maxi-CD', 'Single- & Maxi-CDs'],
+  ['Single/Maxi-CD', 'Singleauskopplungen'],
   // ['DVD & Blu-ray', 'DVD & Blu-ray'],   // erstmal ausgeblendet – zum Wieder-Einblenden die zwei // davor entfernen
 ];
 const LAND = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
