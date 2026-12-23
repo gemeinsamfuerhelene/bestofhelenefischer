@@ -40,6 +40,7 @@ if (!user) {
   document.getElementById('mitglieder').remove();
   document.getElementById('gast').hidden = false;
   if (configured) gastVorschau();
+  if (configured) import('../partner-karte.js').then(m => m.partnerKarteZeigen(document.getElementById('partner-karte-gast'))).catch(() => {});
 } else {
   // Mitglieder: Begrüßung, Album, Werbung und News
   document.getElementById('gast').remove();
@@ -52,6 +53,7 @@ if (!user) {
   document.getElementById('mitglieder').hidden = false;
   if (profile?.username) document.getElementById('begruessung').innerHTML = `Hallo <span class="glitzer">${esc(profile.username)}</span>`;
   if (configured) geburtstagKachel();
+  if (configured) import('../partner-karte.js').then(m => m.partnerKarteZeigen(document.getElementById('partner-karte'), { admin: !!profile?.is_admin })).catch(() => {});
 
   if (configured) {
     const [{ data }, gelesen] = await Promise.all([

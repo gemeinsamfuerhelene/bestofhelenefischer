@@ -7,7 +7,7 @@ import { esc } from './app.js';
 export const SUBIDS = ['diskografie', 'news', 'neuerscheinungen', 'startseite'];
 
 export const HINWEIS = 'Werbung / Affiliate-Link: Bei einem qualifizierten Einkauf über diesen Link können wir eine Provision erhalten. Die Nutzung des Links ist freiwillig.';
-export const UNTERSTUETZUNG = '💛 Ehrlich gesagt: Die Fanwelt ist ein privates Fanprojekt. Mögliche Provisionen fließen vollständig zurück in die Community – in Gewinnspiele, Prämien im Sternenstaub-Shop und neue Aktionen. Für dich kostet es keinen Cent mehr, und alle Aktionen bleiben für jeden kostenlos – ganz ohne Kaufzwang.';
+export const UNTERSTUETZUNG = '💛 Ganz offen: Wir nehmen am Partnerprogramm von jpc teil und empfehlen hier ausgewählte Ausgaben. Die Fanwelt ist ein privates Fanprojekt – mögliche Provisionen fließen vollständig zurück in die Community – in Gewinnspiele, Prämien im Sternenstaub-Shop und neue Aktionen. Für dich kostet es keinen Cent mehr, und alle Aktionen bleiben für jeden kostenlos – ganz ohne Kaufzwang.';
 
 /** Partner-Bausteine. Neuer Partner = neuer Eintrag hier + Zeile in affiliate_partner. */
 export const PARTNER = {
