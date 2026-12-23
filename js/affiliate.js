@@ -7,6 +7,7 @@ import { esc } from './app.js';
 export const SUBIDS = ['diskografie', 'news', 'neuerscheinungen', 'startseite'];
 
 export const HINWEIS = 'Werbung / Affiliate-Link: Bei einem qualifizierten Einkauf über diesen Link können wir eine Provision erhalten. Die Nutzung des Links ist freiwillig.';
+export const UNTERSTUETZUNG = '💛 Ehrlich gesagt: Die Fanwelt ist ein privates Fanprojekt. Mögliche Provisionen fließen vollständig zurück in die Community – in Gewinnspiele, Prämien im Sternenstaub-Shop und neue Aktionen. Für dich kostet es keinen Cent mehr, und alle Aktionen bleiben für jeden kostenlos – ganz ohne Kaufzwang.';
 
 /** Partner-Bausteine. Neuer Partner = neuer Eintrag hier + Zeile in affiliate_partner. */
 export const PARTNER = {
@@ -72,6 +73,7 @@ export function knoepfeHtml(produkte, partnerZeilen, subid, { vorschau = false }
     ${vorschau ? '<p class="aff-vorschau-hinweis">👀 Vorschau – nur für Admins sichtbar, noch nicht öffentlich</p>' : ''}
     <div class="aff-knoepfe">${teile.join('')}</div>
     <p class="aff-hinweis">${esc(HINWEIS)}</p>
+    <p class="aff-herz">${esc(UNTERSTUETZUNG)}</p>
   </div>`;
 }
 
@@ -89,6 +91,7 @@ export function affiliateStil() {
 .aff-knopf small{font-weight:600;font-size:.75rem;padding:.05rem .45rem;border-radius:999px;background:rgba(58,4,9,.12)}
 .aff-pfeil{font-size:.8rem;opacity:.7}
 .aff-hinweis{margin:.55rem 0 0;font-size:.72rem;line-height:1.4;opacity:.75}
+.aff-herz{margin:.45rem 0 0;padding-top:.45rem;border-top:1px solid rgba(243,220,140,.18);font-size:.72rem;line-height:1.45;color:#f3dc8c;opacity:.9}
 .aff-vorschau{border-style:dashed;border-color:rgba(243,220,140,.7)}
 .aff-vorschau-hinweis{margin:0 0 .45rem;font-size:.75rem;font-weight:700;color:#f3dc8c}`;
   document.head.append(st);
