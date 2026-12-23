@@ -862,14 +862,20 @@ async function geburtstageZeigen(body) {
   const instaText = g => `🎂 Happy Birthday, ${g.instagram_name || g.username}! 🥳\n\nDie ganze Helene Fischer Fanwelt wünscht dir alles Liebe zum Geburtstag – ganz viel Musik, Gänsehautmomente und einen wunderschönen Tag! ❤️\n\n#helenefischer #happybirthday #fanwelt`;
   body.innerHTML = `
     <p class="meta">${anzahl ?? '–'} Mitglieder haben ihren Geburtstag eingetragen. Hier siehst du alle, die in den nächsten 31 Tagen feiern.</p>
-    ${msgHtml('Auf Instagram nur gratulieren, wenn bei „Instagram“ ein ✓ steht – das hat das Mitglied selbst erlaubt. Den Instagram-Namen gibt es nur, wenn das Mitglied ihn im Profil eingetragen hat.', 'info')}
-    ${liste.length ? `<div class="table-wrap"><table class="admin-tabelle"><thead><tr><th>Wann</th><th>Datum</th><th>Mitglied</th><th>Instagram-Name</th><th>Fanwelt</th><th>Instagram</th><th></th></tr></thead><tbody>
+    ${msgHtml('Auf Instagram bzw. im WhatsApp-Kanal nur gratulieren, wenn dort ein ✓ steht – das hat das Mitglied selbst erlaubt. Den Instagram-Namen gibt es nur, wenn das Mitglied ihn im Profil eingetragen hat.', 'info')}
+    ${liste.length ? `<div class="table-wrap"><table class="admin-tabelle"><thead><tr><th>Wann</th><th>Datum</th><th>Mitglied</th><th>Instagram-Name</th><th>Fanwelt</th><th>Instagram</th><th>WhatsApp</th><th></th></tr></thead><tbody>
     ${liste.map((g, i) => { const n = Number(g.in_tagen); return `<tr${n === 0 ? ' class="ei-admin-pruefen"' : ''}>
       <td>${wann(n)}</td><td>${g.tag}. ${MON[g.monat - 1]}</td><td>${esc(g.username || '–')}</td>
-      <td>${esc(g.instagram_name || '–')}</td><td>${g.fanwelt ? '✓' : '–'}</td><td>${g.instagram ? '✓' : '–'}</td>
-      <td>${g.instagram ? `<button class="btn btn-small" type="button" data-insta="${i}">📋 Insta-Text</button>` : ''}</td></tr>`; }).join('')}
+      <td>${esc(g.instagram_name || '–')}</td><td>${g.fanwelt ? '✓' : '–'}</td><td>${g.instagram ? '✓' : '–'}</td><td>${g.whatsapp ? '✓' : '–'}</td>
+      <td>${g.instagram ? `<button class="btn btn-small" type="button" data-insta="${i}">📋 Insta-Text</button>` : ''}${g.whatsapp ? ` <button class="btn btn-small" type="button" data-wa="${i}">💬 WhatsApp-Text</button>` : ''}</td></tr>`; }).join('')}
     </tbody></table></div>` : '<p class="meta">In den nächsten 31 Tagen hat niemand Geburtstag.</p>'}
     <div class="msg"></div>`;
+  const waText = g => `*🎂 Happy Birthday, ${g.username}!* 🥳\n\nDie ganze Helene Fischer Fanwelt wünscht dir alles Liebe zum Geburtstag – ganz viel Musik, Gänsehautmomente und einen wunderschönen Tag! 💛`;
+  body.querySelectorAll('[data-wa]').forEach(b => b.onclick = async () => {
+    const text = waText(liste[Number(b.dataset.wa)]);
+    try { await navigator.clipboard.writeText(text); body.querySelector('.msg').innerHTML = msgHtml('Text kopiert – jetzt im WhatsApp-Kanal einfügen. 🎂', 'ok'); }
+    catch { prompt('Text zum Kopieren:', text); }
+  });
   body.querySelectorAll('[data-insta]').forEach(b => b.onclick = async () => {
     const text = instaText(liste[Number(b.dataset.insta)]);
     try { await navigator.clipboard.writeText(text); body.querySelector('.msg').innerHTML = msgHtml('Text kopiert – jetzt in Instagram einfügen. 🎂', 'ok'); }

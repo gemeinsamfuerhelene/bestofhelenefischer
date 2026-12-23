@@ -40,6 +40,7 @@ document.getElementById('profil').innerHTML = `
       </div>
       <label class="check"><input type="checkbox" name="fanwelt" checked> <span><strong>In der Fanwelt gratulieren</strong> – im Fan-Chat, auf der Startseite und mit 🎂 an deinem Steckbrief (nur für Mitglieder sichtbar).</span></label>
       <label class="check"><input type="checkbox" name="instagram"> <span><strong>Auf Instagram gratulieren</strong> – die Fanwelt darf dir mit deinem Fanwelt-Namen auf Instagram gratulieren (und dich markieren, wenn du oben deinen Instagram-Namen angegeben hast).</span></label>
+      <label class="check"><input type="checkbox" name="whatsapp"> <span><strong>Im WhatsApp-Kanal gratulieren</strong> – die Fanwelt darf dir mit deinem Fanwelt-Namen in ihrem öffentlichen WhatsApp-Kanal gratulieren.</span></label>
       <p class="meta">🎁 Kleines Extra: Wer seinen Geburtstag mindestens 7 Tage vorher einträgt, bekommt an seinem Geburtstag die Sammelkarte „Happy Birthday“.</p>
       <div class="actions"><button class="btn" type="submit">Speichern</button><button class="btn btn-ghost" type="button" id="geb-weg" hidden>Geburtstag entfernen</button></div>
       <div class="msg" aria-live="polite"></div>
@@ -101,6 +102,7 @@ function gebZeigen(g) {
   gf.elements['monat'].value = g?.monat ?? '';
   gf.elements['fanwelt'].checked = g ? !!g.fanwelt : true;
   gf.elements['instagram'].checked = !!g?.instagram;
+  gf.elements['whatsapp'].checked = !!g?.whatsapp;
   gebWeg.hidden = !g;
 }
 supabase.rpc('mein_geburtstag').then(({ data, error }) => {
@@ -113,7 +115,7 @@ gf.addEventListener('submit', async e => {
   const msg = gf.querySelector('.msg');
   if (!tag || !monat) { msg.innerHTML = msgHtml('Bitte wähle Tag und Monat aus.', 'error'); return; }
   const { data, error } = await supabase.rpc('geburtstag_speichern', { p_tag: tag, p_monat: monat,
-    p_fanwelt: gf.elements['fanwelt'].checked, p_instagram: gf.elements['instagram'].checked });
+    p_fanwelt: gf.elements['fanwelt'].checked, p_instagram: gf.elements['instagram'].checked, p_whatsapp: gf.elements['whatsapp'].checked });
   msg.innerHTML = error ? msgHtml(deFehler(error), 'error') : msgHtml(`Gespeichert! Wir merken uns den ${tag}. ${MONATE[monat - 1]} 🎂`, 'ok');
   if (!error) gebZeigen(data);
 });
