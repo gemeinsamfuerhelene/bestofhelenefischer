@@ -38,6 +38,7 @@ document.getElementById('profil').innerHTML = `
         <div class="field"><label for="g_tag">Tag</label><select id="g_tag" name="tag"><option value="">–</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}.</option>`).join('')}</select></div>
         <div class="field"><label for="g_monat">Monat</label><select id="g_monat" name="monat"><option value="">–</option>${MONATE.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('')}</select></div>
       </div>
+      <p class="meta geb-fest" hidden>🔒 Dein Geburtstag ist festgelegt. Ist er falsch? Schreib uns an <a href="mailto:helene-fanwelt@web.de">helene-fanwelt@web.de</a>.</p>
       <label class="check"><input type="checkbox" name="fanwelt" checked> <span><strong>In der Fanwelt gratulieren</strong> – im Fan-Chat, auf der Startseite und mit 🎂 an deinem Steckbrief (nur für Mitglieder sichtbar).</span></label>
       <label class="check"><input type="checkbox" name="instagram"> <span><strong>Auf Instagram gratulieren</strong> – die Fanwelt darf dir mit deinem Fanwelt-Namen auf Instagram gratulieren (und dich markieren, wenn du oben deinen Instagram-Namen angegeben hast).</span></label>
       <label class="check"><input type="checkbox" name="whatsapp"> <span><strong>Im WhatsApp-Kanal gratulieren</strong> – die Fanwelt darf dir mit deinem Fanwelt-Namen in ihrem öffentlichen WhatsApp-Kanal gratulieren.</span></label>
@@ -104,6 +105,9 @@ function gebZeigen(g) {
   gf.elements['instagram'].checked = !!g?.instagram;
   gf.elements['whatsapp'].checked = !!g?.whatsapp;
   gebWeg.hidden = !g;
+  // Datum ist nach dem Speichern festgelegt – nur noch die Häkchen änderbar
+  gf.elements['tag'].disabled = gf.elements['monat'].disabled = !!g;
+  gf.querySelector('.geb-fest').hidden = !g;
 }
 supabase.rpc('mein_geburtstag').then(({ data, error }) => {
   if (error) { gf.hidden = true; return; }   // update-100 fehlt noch
@@ -120,7 +124,7 @@ gf.addEventListener('submit', async e => {
   if (!error) gebZeigen(data);
 });
 gebWeg.addEventListener('click', async () => {
-  if (!confirm('Deinen Geburtstag wirklich entfernen?')) return;
+  if (!confirm('Deinen Geburtstag wirklich entfernen? Neu eintragen geht danach erst in einem Jahr wieder.')) return;
   const { error } = await supabase.rpc('geburtstag_speichern', { p_tag: null, p_monat: null, p_fanwelt: null, p_instagram: null });
   gf.querySelector('.msg').innerHTML = error ? msgHtml(deFehler(error), 'error') : msgHtml('Dein Geburtstag wurde entfernt.', 'ok');
   if (!error) gebZeigen(null);
