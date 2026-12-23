@@ -29,7 +29,8 @@ background:linear-gradient(135deg,#b8892c,#e2b85a 55%,#b8892c);color:#3a0409;box
 .chat-geburtstag .chat-news-label{color:#5c0811}
 .chat-geb-knopf{flex:none;border:0;border-radius:999px;background:#8e0f1b;color:#fff;font:inherit;font-size:.8rem;font-weight:700;letter-spacing:.04em;padding:.5rem .9rem;cursor:pointer}
 .chat-geb-knopf:hover{background:#a3101a}
-@media (max-width:520px){.chat-geburtstag .chat-geb-box{flex-wrap:wrap}.chat-geb-knopf{margin-left:auto}}`;
+@media (max-width:520px){.chat-geburtstag .chat-geb-box{flex-wrap:wrap}.chat-geb-knopf{margin-left:auto}}
+.chat-geburtstag.vorbei .chat-geb-box{opacity:.6;padding:.5rem .9rem;filter:saturate(.6)}.chat-geburtstag.vorbei strong{font-size:.9em}`;
   document.head.append(st);
 })();
 const FAHNE = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
@@ -73,6 +74,16 @@ function nachrichtHtml(n) {
     const name = (n.text.match(/^🎂 Heute hat (.+?) Geburtstag!/) || [])[1] || '';
     nameMerken(name);
     const ichSelbst = n.geburtstag_von === user.id;
+    // Nur am Geburtstag selbst (deutsche Zeit) „Heute …“ + Gratulieren-Knopf – danach nur noch ein kleiner Rückblick
+    const tag = d => new Date(d).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
+    if (tag(n.created_at) !== tag(Date.now())) {
+      return tagesTrenner(n.created_at) + `<article class="chat-news chat-geburtstag vorbei" data-id="${n.id}">
+        <div class="chat-geb-box"><span class="chat-news-icon" aria-hidden="true">🎂</span>
+          <span class="chat-news-text"><span class="chat-news-label">Geburtstag in der Fanwelt</span>
+          <strong>${ichSelbst ? 'Dein Geburtstag 🥳' : `${esc(name)} hatte an diesem Tag Geburtstag 🥳`}</strong></span></div>
+        ${profile?.is_admin ? `<button class="chat-aktion chat-loeschen" type="button" data-del="${n.id}" aria-label="Hinweis löschen" title="Löschen">×</button>` : ''}
+      </article>`;
+    }
     return tagesTrenner(n.created_at) + `<article class="chat-news chat-geburtstag" data-id="${n.id}">
       <div class="chat-geb-box">
         <span class="chat-news-icon" aria-hidden="true">🎂</span>
