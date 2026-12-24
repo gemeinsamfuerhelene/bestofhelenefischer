@@ -57,7 +57,7 @@ export async function zeigeWeihnachtsIntro(user, { phase: wunschPhase = null } =
     },
     baum: {
       zeile: 'Er ist enthüllt',
-      text: `${zahl(n)} Kugeln, ${zahl(n)} Weihnachtsbotschaften – unser gemeinsamer Baum leuchtet! Entdecke alle Kugeln, finde deine eigene und schau dich im Weihnachtszimmer um.`,
+      text: `${zahl(n)} Kugeln, ${zahl(n)} Weihnachtsbotschaften – unser gemeinsamer Baum leuchtet! Entdecke alle Kugeln, finde deine eigene und schau dich im Weihnachtszimmer um – auf Wunsch mit Helenes Weihnachtsalbum im Ohr. 🎶`,
       knopf: user ? ['✨ Zum Weihnachtsbaum', 'weihnachten.html'] : ['Kostenlos Mitglied werden', 'login.html#registrieren'], cd: '', ziel: 0,
       hinweis: !user ? 'Den Baum sehen alle Mitglieder der Fanwelt – die Anmeldung ist kostenlos.' : '',
     },

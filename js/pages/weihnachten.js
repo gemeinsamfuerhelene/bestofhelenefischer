@@ -6,6 +6,7 @@ import { silhouetteHtml, silhouetteAktualisieren } from '../weihnachts-silhouett
 const { user, profile } = await initLayout();
 const root = document.getElementById('weihnachten');
 const istAdmin = !!profile?.is_admin;
+if (user) import('../weihnachtsalbum-karte.js').then(m => m.weihnachtsalbumZeigen(document.getElementById('weihnachtsalbum'), { kompakt: true, admin: istAdmin })).catch(() => {});
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 const SCRIPT = '"Fanwelt Script", Sacramento, "Segoe Script", "Snell Roundhand", "Brush Script MT", cursive';
 const SERIF = '"Didot", "Bodoni MT", "Playfair Display", Georgia, serif';
