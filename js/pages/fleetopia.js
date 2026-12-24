@@ -244,11 +244,17 @@ function countdown() {
   const ziel = Date.parse(el.dataset.ziel);
   const zeichnen = () => {
     const ms = Math.max(0, ziel - Date.now());
-    const t = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
-    el.innerHTML = ms <= 0 ? '<div><b>Heute</b><small>ist Fleetopia!</small></div>'
-      : [[t, t === 1 ? 'Tag' : 'Tage'], [h, 'Std.'], [m, 'Min.']].map(([z, l]) => `<div><b>${String(z).padStart(2, '0')}</b><small>${l}</small></div>`).join('');
+    const t = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sek = Math.floor(ms / 1000) % 60;
+    if (ms <= 0) { el.innerHTML = '<div><b>Heute</b><small>ist Fleetopia!</small></div>'; return; }
+    const werte = [[t, t === 1 ? 'Tag' : 'Tage'], [h, 'Std.'], [m, 'Min.'], [sek, 'Sek.']];
+    if (!el.children.length || el.children.length !== 4) el.innerHTML = werte.map(() => '<div><b></b><small></small></div>').join('');
+    werte.forEach(([z, l], i) => {
+      const b = el.children[i].querySelector('b'), txt = String(z).padStart(2, '0');
+      if (b.textContent !== txt) { b.textContent = txt; b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); }
+      el.children[i].querySelector('small').textContent = l;
+    });
   };
-  zeichnen(); setInterval(zeichnen, 30000);
+  zeichnen(); setInterval(zeichnen, 1000);
 }
 
 function karteVerbinden(schiffe) {

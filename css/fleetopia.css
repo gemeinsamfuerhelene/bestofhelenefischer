@@ -21,8 +21,11 @@
 .fl-welle { position: absolute; left: 0; right: 0; bottom: 10px; width: 100%; height: 36px; color: var(--fl-gold); opacity: .55; animation: flWelle 9s ease-in-out infinite alternate; }
 @keyframes flWelle { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
 .fl-countdown { display: flex; justify-content: center; gap: .7rem; margin: 1.6rem 0 .5rem; }
-.fl-countdown div { min-width: 86px; padding: .7rem .6rem .55rem; border-radius: 16px; border: 1px solid rgba(231, 196, 106, .55); background: rgba(7, 16, 36, .55); }
+.fl-countdown div { min-width: 78px; overflow: hidden; padding: .7rem .6rem .55rem; border-radius: 16px; border: 1px solid rgba(231, 196, 106, .55); background: rgba(7, 16, 36, .55); }
 .fl-countdown b { display: block; font-size: 2rem; font-weight: 300; line-height: 1; color: var(--fl-gold-hell); font-variant-numeric: tabular-nums; }
+.fl-countdown b.tick { animation: flTick .45s ease; }
+@keyframes flTick { 0% { transform: translateY(-6px); opacity: .2; } 100% { transform: none; opacity: 1; } }
+.fl-countdown div:last-child b { color: var(--fl-rose); }
 .fl-countdown small { display: block; margin-top: .3rem; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
 .fl-cd-text { margin: 0; font-size: .88rem; opacity: .85; }
 .fl-bald { padding-bottom: 4.5rem; }
@@ -103,10 +106,11 @@
 }
 @media (max-width: 520px) {
   .fl-kopf { padding: 2.2rem 1rem 3.2rem; }
-  .fl-countdown div { min-width: 0; flex: 1; }
+  .fl-countdown { gap: .4rem; }
+  .fl-countdown div { min-width: 0; flex: 1; padding: .6rem .3rem .5rem; }
   .fl-countdown b { font-size: 1.6rem; }
   .fl-block { padding: 1.2rem 1rem; }
   .fl-hafen-name { font-size: 18px; }
   .fl-play { width: 52px; height: 52px; }
 }
-@media (prefers-reduced-motion: reduce) { .fl-kompass, .fl-welle, .fl-puls { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fl-kompass, .fl-welle, .fl-puls, .fl-countdown b.tick { animation: none; } }
