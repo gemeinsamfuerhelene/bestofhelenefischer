@@ -5,7 +5,7 @@
 -- =====================================================================
 create table if not exists public.chat_reaktionen (
   nachricht_id bigint not null references public.chat_nachrichten(id) on delete cascade,
-  user_id      uuid   not null default auth.uid() references public.profiles(id) on delete cascade,
+  user_id      uuid   not null default auth.uid() references auth.users(id) on delete cascade,   -- bewusst nicht profiles (sonst lädt der Chat nicht)
   emoji        text   not null check (emoji in ('❤️','👏','😂','😍','🥳','😮','😢','🔥')),
   created_at   timestamptz not null default now(),
   primary key (nachricht_id, user_id, emoji)

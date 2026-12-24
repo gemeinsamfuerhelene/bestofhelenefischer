@@ -64,6 +64,7 @@ const FAHNE = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24
 // ---------- Reaktionen (❤️ 👏 …) ----------
 const REAKTIONEN = ['❤️', '👏', '😂', '😍', '🥳', '😮', '😢', '🔥'];
 const reakt = new Map();      // Nachricht-ID → [{ emoji, user_id, name }]
+const userNamen = new Map();  // user_id → Benutzername
 let reaktAn = true;           // aus, falls update-127 noch fehlt
 function reaktHtml(id) {
   const liste = reakt.get(String(id)) || [];
@@ -85,10 +86,15 @@ function reaktZeichnen(id) {
 }
 async function reaktLaden(ids) {
   if (!reaktAn || !ids.length) return;
-  const { data, error } = await supabase.from('chat_reaktionen').select('nachricht_id,emoji,user_id,profiles(username)').in('nachricht_id', ids);
-  if (error) { if (/chat_reaktionen|does not exist|schema cache/i.test(error.message || '')) { reaktAn = false; document.body.classList.add('ohne-reakt'); } return; }
+  const { data, error } = await supabase.from('chat_reaktionen').select('nachricht_id,emoji,user_id').in('nachricht_id', ids);
+  if (error) { if (/does not exist|42P01|PGRST205/i.test(`${error.message} ${error.code}`)) { reaktAn = false; verlauf.querySelectorAll('.chat-reakt').forEach(e => e.remove()); } return; }
+  const fehlen = [...new Set((data || []).map(r => r.user_id).filter(id => !userNamen.has(id)))];
+  if (fehlen.length) {
+    const { data: pr } = await supabase.from('profiles').select('id,username').in('id', fehlen);
+    (pr || []).forEach(x => userNamen.set(x.id, x.username));
+  }
   ids.forEach(id => reakt.set(String(id), []));
-  (data || []).forEach(r => reakt.get(String(r.nachricht_id))?.push({ emoji: r.emoji, user_id: r.user_id, name: r.profiles?.username }));
+  (data || []).forEach(r => reakt.get(String(r.nachricht_id))?.push({ emoji: r.emoji, user_id: r.user_id, name: userNamen.get(r.user_id) }));
   ids.forEach(reaktZeichnen);
 }
 let reaktLaeuft = false;
@@ -179,6 +185,7 @@ function nachrichtHtml(n) {
   }
   const name = n.profiles?.username || 'Fan';
   nameMerken(name);
+  if (n.user_id) userNamen.set(n.user_id, name);
   const eigen = n.user_id === user.id;
   const text = erwaehnungen(n.text);
   const fuerMich = text.mich && !eigen;
