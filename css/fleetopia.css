@@ -95,6 +95,10 @@
 .fl-faq summary::-webkit-details-marker { display: none; }
 .fl-faq details p { margin: 0 0 .9rem; opacity: .9; }
 
+.fl-bild { margin: -1.5rem -1.5rem 1.2rem; position: relative; }
+.fl-bild img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: cover; border-radius: 22px 22px 0 0; }
+.fl-bild::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(transparent, rgba(11, 22, 48, .95)); pointer-events: none; }
+.fl-bild figcaption { position: absolute; right: .8rem; bottom: .5rem; z-index: 1; font-size: .68rem; opacity: .75; }
 .fl-buchung .aff-box { background: rgba(7, 16, 36, .5); }
 .fl-gemeinsam { text-align: center; background: linear-gradient(135deg, rgba(142, 15, 27, .45), rgba(11, 22, 48, .8)); }
 .fl-gemeinsam p { max-width: 620px; margin: 0 auto 1rem; }
@@ -110,6 +114,7 @@
   .fl-countdown div { min-width: 0; flex: 1; padding: .6rem .3rem .5rem; }
   .fl-countdown b { font-size: 1.6rem; }
   .fl-block { padding: 1.2rem 1rem; }
+  .fl-bild { margin: -1.2rem -1rem 1rem; }
   .fl-hafen-name { font-size: 18px; }
   .fl-play { width: 52px; height: 52px; }
 }

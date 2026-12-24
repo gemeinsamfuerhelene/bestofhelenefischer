@@ -176,6 +176,7 @@ function faqHtml(faq) {
 function buchungHtml(aff) {
   if (!aff) return '';
   return `<section class="fl-block fl-buchung" id="buchung">
+    <figure class="fl-bild"><img src="img/fleetopia/mein-schiff-flow-abendlicht.jpg" alt="Die Mein Schiff Flow auf dem Meer im Abendlicht" width="1000" height="591" loading="lazy"><figcaption>Mein Schiff Flow · Foto: TUI Cruises (Werbemittel aus dem Partnerprogramm)</figcaption></figure>
     <p class="fl-ueber">Offizielle Buchung</p>
     <h2>Fleetopia bei Mein Schiff</h2>
     <p>Gebucht wird ausschließlich direkt beim Veranstalter. Hier findest du die offiziellen Reiseseiten:</p>
