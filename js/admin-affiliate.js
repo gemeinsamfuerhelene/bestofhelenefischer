@@ -3,7 +3,8 @@
 import { supabase, esc, msgHtml, deFehler } from './app.js';
 import { PARTNER, SUBIDS, HINWEIS, affiliateLink, partnerCfg, knoepfeHtml, affiliateStil } from './affiliate.js';
 
-const FORMATE = ['CD', 'Vinyl', 'Single-CD', 'Maxi-CD', 'Limitierte Edition', 'Box-Set', 'DVD', 'Blu-ray', 'Sonstiges'];
+const FORMATE = ['CD', 'Vinyl', 'Single-CD', 'Maxi-CD', 'Limitierte Edition', 'Box-Set', 'DVD', 'Blu-ray', 'Übersicht', 'Mein Schiff 2', 'Mein Schiff 3', 'Mein Schiff Flow', 'Sonstiges'];
+const BEREICHE = { diskografie: '💿 Diskografie', fleetopia: '⚓ Fleetopia' };
 
 export async function zeigen(body) {
   affiliateStil();
@@ -16,7 +17,9 @@ export async function zeigen(body) {
   if (p.error) { body.innerHTML = msgHtml('Die Affiliate-Tabellen fehlen noch – bitte zuerst update-124 im Supabase-Editor ausführen.', 'warn'); return; }
   const partner = p.data || [], produkte = pr.data || [], releases = rel.data || [];
   const relName = id => releases.find(r => r.id === id)?.titel || '–';
-  const linkFuer = (x, subid = 'diskografie') => affiliateLink(x.partner, x.produkt_url, subid, partnerCfg(partner.find(z => z.schluessel === x.partner)));
+  const cfgVon = k => partnerCfg(partner.find(z => z.schluessel === k));
+  const refsVon = k => PARTNER[k]?.refs(cfgVon(k)) || [];
+  const linkFuer = (x, ref) => affiliateLink(x.partner, x.produkt_url, ref || refsVon(x.partner)[0], cfgVon(x.partner));
 
   body.innerHTML = `<style>
 .af-grid{display:grid;gap:1rem}
@@ -53,12 +56,12 @@ export async function zeigen(body) {
       <h3>🔗 Link-Generator</h3>
       <div class="af-felder">
         <label>Partner<select name="g_partner">${partner.map(z => `<option value="${esc(z.schluessel)}">${esc(z.name)}</option>`).join('')}</select></label>
-        <label style="grid-column:span 2">Gewöhnlicher Produktlink<input name="g_url" type="url" placeholder="https://www.jpc.de/jpcng/…/detail/-/art/…/hnum/…"></label>
-        <label>Seitenbereich (SubID)<select name="g_subid">${SUBIDS.map(s => `<option>${s}</option>`).join('')}</select></label>
+        <label style="grid-column:span 2">Gewöhnlicher Produktlink / Zielseite<input name="g_url" type="url" placeholder="jpc-Produktseite oder Fleetopia-Seite bei meinschiff.com"></label>
+        <label><span id="af-g-refname">Seitenbereich (SubID)</span><select name="g_subid"></select></label>
       </div>
       <div class="af-ausgabe" id="af-g-aus">Produktlink einfügen – der Affiliate-Link erscheint hier.</div>
       <div class="af-mini" style="margin-top:.5rem"><button class="btn btn-small" type="button" id="af-g-kopie" disabled>📋 Kopieren</button>
-        <a class="btn btn-small btn-ghost" id="af-g-test" href="#" target="_blank" rel="sponsored nofollow noopener" hidden>↗ Testen (öffnet jpc)</a></div>
+        <a class="btn btn-small btn-ghost" id="af-g-test" href="#" target="_blank" rel="sponsored nofollow noopener" hidden>↗ Testen (öffnet den Partner)</a></div>
       <p class="meta" style="margin:.5rem 0 0">⚠️ Affiliate-Links vorerst nur auf der Fanseite verwenden – nicht auf Instagram, WhatsApp oder X.</p>
     </div>
 
@@ -67,10 +70,11 @@ export async function zeigen(body) {
       <form id="af-form" class="af-felder">
         <input type="hidden" name="id">
         <label>Partner<select name="partner">${partner.map(z => `<option value="${esc(z.schluessel)}">${esc(z.name)}</option>`).join('')}</select></label>
-        <label style="grid-column:span 2">Diskografie-Eintrag<select name="release_id"><option value="">– nicht verknüpft –</option>${releases.map(r => `<option value="${r.id}">${esc(r.titel)} (${esc(r.typ)}${r.erscheinungsdatum ? ', ' + r.erscheinungsdatum.slice(0, 4) : ''})</option>`).join('')}</select></label>
+        <label>Bereich<select name="bereich">${Object.entries(BEREICHE).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+        <label style="grid-column:span 2">Diskografie-Eintrag (nur Diskografie)<select name="release_id"><option value="">– nicht verknüpft –</option>${releases.map(r => `<option value="${r.id}">${esc(r.titel)} (${esc(r.typ)}${r.erscheinungsdatum ? ', ' + r.erscheinungsdatum.slice(0, 4) : ''})</option>`).join('')}</select></label>
         <label>Format<select name="format">${FORMATE.map(f => `<option>${f}</option>`).join('')}</select></label>
         <label style="grid-column:span 2">Titel (für dich)<input name="titel" required maxlength="120" placeholder="z. B. WIR (Vinyl)"></label>
-        <label style="grid-column:1/-1">Gewöhnlicher Produktlink (bei jpc kopiert)<input name="produkt_url" type="url" required placeholder="https://www.jpc.de/jpcng/…/hnum/…"></label>
+        <label style="grid-column:1/-1">Gewöhnlicher Produktlink / Zielseite (beim Partner kopiert)<input name="produkt_url" type="url" required placeholder="https://www.jpc.de/jpcng/…/hnum/… oder https://www.meinschiff.com/de/fleetopia"></label>
         <label style="grid-column:1/-1">Notiz (optional)<input name="notiz" maxlength="200" placeholder="z. B. Limitierte Edition mit Bonus-CD – geprüft am …"></label>
         <div class="af-mini" style="grid-column:1/-1"><button class="btn" type="submit">Speichern</button><button class="btn btn-ghost" type="button" id="af-neu" hidden>Abbrechen</button></div>
       </form>
@@ -81,7 +85,7 @@ export async function zeigen(body) {
     <div class="af-karte">
       <h3>📦 Hinterlegte Produkte (${produkte.length})</h3>
       <div class="table-wrap"><table class="af-tab"><thead><tr><th>Produkt</th><th>Format</th><th>Diskografie</th><th>Status</th><th></th></tr></thead><tbody>
-      ${produkte.map(x => `<tr class="${x.aktiv ? '' : 'aus'}"><td><strong>${esc(x.titel)}</strong><br><span class="meta">${esc(PARTNER[x.partner]?.name || x.partner)}${linkFuer(x) ? '' : ' · ⚠️ Link ungültig'}${x.notiz ? ' · ' + esc(x.notiz) : ''}</span></td>
+      ${produkte.map(x => `<tr class="${x.aktiv ? '' : 'aus'}"><td><strong>${esc(x.titel)}</strong><br><span class="meta">${esc(PARTNER[x.partner]?.name || x.partner)} · ${esc(BEREICHE[x.bereich || 'diskografie'] || '')}${linkFuer(x) ? '' : ' · ⚠️ Link ungültig'}${x.notiz ? ' · ' + esc(x.notiz) : ''}</span></td>
         <td>${esc(x.format)}</td><td>${esc(relName(x.release_id))}</td><td>${x.aktiv ? 'aktiv' : 'deaktiviert'}</td>
         <td><div class="af-mini">
           <button class="btn btn-small btn-ghost" type="button" data-kopie="${x.id}">📋 Link</button>
@@ -100,6 +104,13 @@ export async function zeigen(body) {
         return liste.length ? `<p style="margin:0 0 .3rem;font-weight:700">${esc(relName(r0))}</p>` + knoepfeHtml(liste, partner, 'diskografie') : '<p class="meta">Noch kein aktives, verknüpftes Produkt.</p>';
       })()}</div>
       <p class="meta" style="margin:.6rem 0 0">Pflichthinweis direkt am Knopf: „${esc(HINWEIS)}“</p>
+      ${(() => {
+        const fl = produkte.filter(x => x.aktiv && x.bereich === 'fleetopia');
+        if (!fl.length) return '';
+        const ref = refsVon(fl[0].partner)[0];
+        return `<p class="meta" style="margin:1.2rem 0 .6rem">⚓ So erscheinen die Fleetopia-Buchungsknöpfe später auf der Themenseite (Klickreferenz „${esc(ref)}“):</p>
+          <div class="af-vorschau-box" style="background:#0d1b33">${knoepfeHtml(fl, partner, ref)}</div>`;
+      })()}
     </div>
   </div>`;
 
@@ -119,12 +130,19 @@ export async function zeigen(body) {
   // Generator
   const g = n => body.querySelector(`[name="${n}"]`);
   const gAus = body.querySelector('#af-g-aus'), gKopie = body.querySelector('#af-g-kopie'), gTest = body.querySelector('#af-g-test');
+  const refsSetzen = () => {
+    const k = g('g_partner').value;
+    g('g_subid').innerHTML = refsVon(k).map(r => `<option>${esc(r)}</option>`).join('');
+    body.querySelector('#af-g-refname').textContent = PARTNER[k]?.refName === 'Klickreferenz' ? 'Klickreferenz (AWIN)' : 'Seitenbereich (SubID)';
+  };
+  refsSetzen();
+  g('g_partner').addEventListener('change', () => { refsSetzen(); generieren(); });
   const generieren = () => {
     const url = g('g_url').value.trim();
     if (!url) { gAus.textContent = 'Produktlink einfügen – der Affiliate-Link erscheint hier.'; gAus.classList.remove('fehler'); gKopie.disabled = true; gTest.hidden = true; return; }
     const z = partner.find(x => x.schluessel === g('g_partner').value);
     const link = affiliateLink(g('g_partner').value, url, g('g_subid').value, partnerCfg(z));
-    gAus.textContent = link || '❌ Kein gültiger Produktlink dieses Partners (bei jpc: Link einer Produktseite mit „…/art/…/hnum/…“).';
+    gAus.textContent = link || (g('g_partner').value === 'meinschiff' ? '❌ Keine Fleetopia-Seite bei meinschiff.com (erlaubt: /de/fleetopia oder Fleetopia-Reiseseiten).' : '❌ Kein gültiger Produktlink dieses Partners (bei jpc: Link einer Produktseite mit „…/art/…/hnum/…“).');
     gAus.classList.toggle('fehler', !link); gKopie.disabled = !link; gTest.hidden = !link; if (link) gTest.href = link;
   };
   ['g_url', 'g_partner', 'g_subid'].forEach(n => g(n).addEventListener('input', generieren));
@@ -133,18 +151,21 @@ export async function zeigen(body) {
   // Formular
   const form = body.querySelector('#af-form'), fAus = body.querySelector('#af-f-aus');
   const pruefen = () => {
-    const link = affiliateLink(form.partner.value, form.produkt_url.value, 'diskografie', partnerCfg(partner.find(x => x.schluessel === form.partner.value)));
+    const k = form.partner.value, ref = refsVon(k)[0];
+    const link = affiliateLink(k, form.produkt_url.value, ref, cfgVon(k));
     fAus.hidden = !form.produkt_url.value.trim();
-    fAus.textContent = link ? `✓ Gültig · Diskografie-Link: ${link}` : '❌ Kein gültiger Produktlink dieses Partners.';
+    fAus.textContent = link ? `✓ Gültig · Affiliate-Link (${ref}): ${link}` : '❌ Kein gültiger Link dieses Partners.';
     fAus.classList.toggle('fehler', !link);
     return link;
   };
-  form.produkt_url.addEventListener('input', pruefen); form.partner.addEventListener('change', pruefen);
+  const bereichPassend = () => { if (form.partner.value === 'meinschiff') { form.bereich.value = 'fleetopia'; form.release_id.value = ''; } form.release_id.disabled = form.bereich.value === 'fleetopia'; };
+  form.produkt_url.addEventListener('input', pruefen); form.partner.addEventListener('change', () => { bereichPassend(); pruefen(); }); form.bereich.addEventListener('change', bereichPassend);
   form.onsubmit = async e => {
     e.preventDefault();
     if (!pruefen()) return msg('Bitte einen gültigen Produktlink eintragen.', 'error');
-    const daten = { partner: form.partner.value, release_id: form.release_id.value ? Number(form.release_id.value) : null, format: form.format.value,
-      titel: form.titel.value.trim(), produkt_url: PARTNER[form.partner.value].pruefen(form.produkt_url.value).url, notiz: form.notiz.value.trim() || null };
+    const fleet = form.bereich.value === 'fleetopia';
+    const daten = { partner: form.partner.value, bereich: form.bereich.value, release_id: !fleet && form.release_id.value ? Number(form.release_id.value) : null, format: form.format.value,
+      titel: form.titel.value.trim(), produkt_url: PARTNER[form.partner.value].pruefen(form.produkt_url.value, cfgVon(form.partner.value)).url, notiz: form.notiz.value.trim() || null };
     const res = form.id.value ? await supabase.from('affiliate_produkte').update(daten).eq('id', Number(form.id.value))
       : await supabase.from('affiliate_produkte').insert(daten);
     if (res.error) return msg(deFehler(res.error), 'error');
@@ -161,7 +182,7 @@ export async function zeigen(body) {
       if (await kopieren(link)) { b.textContent = '✓ Kopiert'; setTimeout(() => { b.textContent = '📋 Link'; }, 1500); }
     }
     if (b.dataset.bearbeiten) {
-      form.id.value = x.id; form.partner.value = x.partner; form.release_id.value = x.release_id ?? ''; form.format.value = FORMATE.includes(x.format) ? x.format : 'Sonstiges';
+      form.id.value = x.id; form.partner.value = x.partner; form.bereich.value = x.bereich || 'diskografie'; form.release_id.value = x.release_id ?? ''; form.release_id.disabled = form.bereich.value === 'fleetopia'; form.format.value = FORMATE.includes(x.format) ? x.format : 'Sonstiges';
       form.titel.value = x.titel; form.produkt_url.value = x.produkt_url; form.notiz.value = x.notiz || '';
       body.querySelector('#af-form-titel').textContent = '✏️ Produkt bearbeiten'; body.querySelector('#af-neu').hidden = false; pruefen();
       form.scrollIntoView({ behavior: 'smooth', block: 'center' });

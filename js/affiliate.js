@@ -1,4 +1,4 @@
-// 🛒 Affiliate-Links – zentral für alle Partner (zuerst jpc, später z. B. Mein Schiff)
+// 🛒 Affiliate-Links – zentral für alle Partner (jpc für die Diskografie, Mein Schiff über AWIN für Fleetopia)
 // Regeln: nur geprüfte Händler-Links, keine Pop-ups, keine Weiterleitungen, kein Tracking auf unserer Seite,
 // SubIDs nur für Seitenbereiche (nie Mitgliedsdaten), Kennzeichnung „Werbung / Affiliate-Link“ direkt am Knopf.
 import { esc } from './app.js';
@@ -7,6 +7,7 @@ import { esc } from './app.js';
 export const SUBIDS = ['diskografie', 'news', 'neuerscheinungen', 'startseite'];
 
 export const HINWEIS = 'Werbung / Affiliate-Link: Bei einem qualifizierten Einkauf über diesen Link können wir eine Provision erhalten. Die Nutzung des Links ist freiwillig.';
+export const HINWEIS_BUCHUNG = 'Werbung / Affiliate-Link: Bei einer qualifizierten Buchung über diesen Link können wir eine Provision erhalten. Die Nutzung des Links ist selbstverständlich freiwillig.';
 export const UNTERSTUETZUNG = '💛 Ganz offen: Wir nehmen am Partnerprogramm von jpc teil und empfehlen hier ausgewählte Ausgaben. Die Fanwelt ist ein privates Fanprojekt – mögliche Provisionen fließen vollständig zurück in die Community – in Gewinnspiele, Prämien im Sternenstaub-Shop und neue Aktionen. Für dich kostet es keinen Cent mehr, und alle Aktionen bleiben für jeden kostenlos – ganz ohne Kaufzwang.';
 
 /** Partner-Bausteine. Neuer Partner = neuer Eintrag hier + Zeile in affiliate_partner. */
@@ -34,6 +35,45 @@ export const PARTNER = {
       // Ziel steht wie im offiziellen Beispiel unkodiert am Ende; der geprüfte Pfad enthält nur „/ - _ a-z 0-9“
       return `https://partner.jpc.de/go.cgi?pid=${encodeURIComponent(c.partner_id)}&wmid=${encodeURIComponent(c.wmid)}&cpid=${encodeURIComponent(c.cpid)}&subid=${encodeURIComponent(subid)}&target=${produkt.url}`;
     },
+    refs: () => SUBIDS,
+    refName: 'SubID',
+    hinweis: HINWEIS,
+    herz: UNTERSTUETZUNG,
+  },
+
+  // ⚓ Mein Schiff über AWIN – laut Zusage von TUI Cruises NUR Fleetopia-Reisen
+  meinschiff: {
+    name: 'Mein Schiff (AWIN)',
+    knopf: 'Fleetopia bei Mein Schiff entdecken',
+    standard: { partner_id: '3189479', awinmid: '9127', clickrefs: ['fleetopia2027'] },
+    /** Fleetopia-Zielseite bei meinschiff.com prüfen – akzeptiert auch einen fertigen AWIN-Link (dann wird das Ziel daraus gelesen) */
+    pruefen(link, cfg = {}) {
+      let u;
+      try { u = new URL(String(link).trim()); } catch { return null; }
+      if (/^(www\.)?awin1\.com$/i.test(u.hostname)) {          // fertiger AWIN-Link: Programm muss stimmen, Ziel wird geprüft
+        const c = { ...this.standard, ...cfg };
+        if (u.searchParams.get('awinmid') !== String(c.awinmid)) return null;
+        const aff = u.searchParams.get('awinaffid');
+        if (aff && aff !== String(c.partner_id)) return null;
+        const ziel = u.searchParams.get('ued');
+        return ziel ? this.pruefen(ziel, cfg) : null;
+      }
+      if (u.protocol !== 'https:') return null;
+      if (!['www.meinschiff.com', 'meinschiff.com'].includes(u.hostname.toLowerCase())) return null;
+      const pfad = u.pathname.replace(/\/$/, '');
+      // nur die Fleetopia-Übersicht oder Reiseseiten mit „fleetopia“ im Namen
+      if (!/^\/de\/fleetopia$/i.test(pfad) && !/^\/de\/trips\/[a-z0-9-]*fleetopia[a-z0-9-]*$/i.test(pfad)) return null;
+      return { url: `https://www.meinschiff.com${pfad}` };
+    },
+    /** AWIN-Deep-Link im Format des offiziellen Link Builders */
+    link(produkt, ref, cfg = {}) {
+      const c = { ...this.standard, ...cfg };
+      return `https://www.awin1.com/cread.php?awinmid=${encodeURIComponent(c.awinmid)}&awinaffid=${encodeURIComponent(c.partner_id)}&clickref=${encodeURIComponent(ref)}&ued=${encodeURIComponent(produkt.url)}`;
+    },
+    refs: (cfg = {}) => (Array.isArray(cfg.clickrefs) && cfg.clickrefs.length ? cfg.clickrefs : ['fleetopia2027']),
+    refName: 'Klickreferenz',
+    hinweis: HINWEIS_BUCHUNG,
+    herz: '💛 Ganz offen: Wir nehmen am Partnerprogramm von Mein Schiff (über AWIN) teil – das ist keine offizielle Kooperation und keine Reise der Fanwelt. Mögliche Provisionen fließen vollständig zurück in die Community, und für Buchungen gibt es keine Sammelpunkte oder Vorteile.',
   },
 };
 
@@ -46,8 +86,8 @@ export const PARTNER = {
  */
 export function affiliateLink(partner, link, subid, cfg) {
   const p = PARTNER[partner];
-  if (!p || !SUBIDS.includes(subid)) return null;
-  const produkt = p.pruefen(link);
+  if (!p || !p.refs(cfg || {}).includes(subid)) return null;
+  const produkt = p.pruefen(link, cfg || {});
   if (!produkt) return null;
   return p.link(produkt, subid, cfg);
 }
@@ -60,10 +100,12 @@ export const partnerCfg = row => row ? { partner_id: row.partner_id, ...(row.ein
  * vorschau = Admin sieht die Knöpfe, obwohl sie noch nicht öffentlich sind.
  */
 export function knoepfeHtml(produkte, partnerZeilen, subid, { vorschau = false } = {}) {
+  const partnerDa = new Set();
   const teile = produkte.map(pr => {
     const zeile = partnerZeilen.find(z => z.schluessel === pr.partner);
     const href = affiliateLink(pr.partner, pr.produkt_url, subid, partnerCfg(zeile));
     if (!href) return '';
+    partnerDa.add(pr.partner);
     const text = zeile?.knopf_text || PARTNER[pr.partner]?.knopf || 'Entdecken';
     return `<a class="aff-knopf" href="${esc(href)}" target="_blank" rel="sponsored nofollow noopener">
       <span>${esc(text)}</span>${pr.format ? `<small>${esc(pr.format)}</small>` : ''}<span class="aff-pfeil" aria-hidden="true">↗</span></a>`;
@@ -72,8 +114,8 @@ export function knoepfeHtml(produkte, partnerZeilen, subid, { vorschau = false }
   return `<div class="aff-box${vorschau ? ' aff-vorschau' : ''}">
     ${vorschau ? '<p class="aff-vorschau-hinweis">👀 Vorschau – nur für Admins sichtbar, noch nicht öffentlich</p>' : ''}
     <div class="aff-knoepfe">${teile.join('')}</div>
-    <p class="aff-hinweis">${esc(HINWEIS)}</p>
-    <p class="aff-herz">${esc(UNTERSTUETZUNG)}</p>
+    ${[...partnerDa].map(k => `<p class="aff-hinweis">${esc(PARTNER[k]?.hinweis || HINWEIS)}</p>
+    <p class="aff-herz">${esc(PARTNER[k]?.herz || UNTERSTUETZUNG)}</p>`).join('')}
   </div>`;
 }
 
