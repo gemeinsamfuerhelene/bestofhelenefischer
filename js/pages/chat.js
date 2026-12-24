@@ -30,10 +30,81 @@ background:linear-gradient(135deg,#b8892c,#e2b85a 55%,#b8892c);color:#3a0409;box
 .chat-geb-knopf{flex:none;border:0;border-radius:999px;background:#8e0f1b;color:#fff;font:inherit;font-size:.8rem;font-weight:700;letter-spacing:.04em;padding:.5rem .9rem;cursor:pointer}
 .chat-geb-knopf:hover{background:#a3101a}
 @media (max-width:520px){.chat-geburtstag .chat-geb-box{flex-wrap:wrap}.chat-geb-knopf{margin-left:auto}}
-.chat-geburtstag.vorbei .chat-geb-box{opacity:.6;padding:.5rem .9rem;filter:saturate(.6)}.chat-geburtstag.vorbei strong{font-size:.9em}`;
+.chat-geburtstag.vorbei .chat-geb-box{opacity:.6;padding:.5rem .9rem;filter:saturate(.6)}.chat-geburtstag.vorbei strong{font-size:.9em}
+.chat-reakt{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin:.35rem 0 -.15rem}
+.chat-blase{position:relative}
+.chat-reakt:not(.hat){margin:0;height:0}
+.chat-reakt:not(.hat) .chat-reakt-neu{position:absolute;bottom:0;right:-34px}
+.chat-nachricht.eigen .chat-reakt:not(.hat) .chat-reakt-neu{right:auto;left:-34px}
+.chat-reakt-chip{display:inline-flex;align-items:center;gap:.28rem;padding:.14rem .5rem .14rem .4rem;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.22);color:inherit;font:inherit;font-size:.82rem;line-height:1.3;transition:transform .15s,background .2s,border-color .2s}
+.chat-reakt-chip span{font-size:1rem;line-height:1}
+.chat-reakt-chip b{font-weight:700;font-size:.75rem;opacity:.85}
+.chat-reakt-chip:hover{transform:translateY(-1px);background:rgba(255,255,255,.1)}
+.chat-reakt-chip.meins{border-color:rgba(243,220,140,.85);background:rgba(243,220,140,.16)}
+.chat-reakt-chip.meins b{color:#f3dc8c;opacity:1}
+.chat-reakt-chip.plopp{animation:reaktPlopp .35s ease}
+.chat-reakt-neu{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid transparent;background:none;color:inherit;
+  opacity:.4;cursor:pointer;transition:opacity .2s,background .2s,border-color .2s}
+.chat-nachricht:hover .chat-reakt-neu,.chat-reakt-neu:focus-visible,.chat-reakt.hat .chat-reakt-neu{opacity:.85}
+.chat-reakt-neu:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
+.chat-reakt-wahl{position:fixed;z-index:60;display:flex;gap:.15rem;padding:.35rem .45rem;border-radius:999px;
+  background:#2a060c;border:1px solid rgba(243,220,140,.55);box-shadow:0 10px 30px rgba(0,0,0,.45);animation:reaktAuf .18s ease}
+.chat-reakt-wahl[hidden]{display:none}
+.chat-reakt-wahl button{width:38px;height:38px;border:0;border-radius:50%;background:none;font-size:1.35rem;line-height:1;cursor:pointer;transition:transform .15s,background .15s}
+.chat-reakt-wahl button:hover,.chat-reakt-wahl button:focus-visible{transform:scale(1.25);background:rgba(255,255,255,.1);outline:none}
+@keyframes reaktAuf{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes reaktPlopp{50%{transform:scale(1.18)}}
+@media (hover:none){.chat-reakt-neu{opacity:.65}}
+@media (max-width:520px){.chat-reakt-wahl button{width:36px;height:36px;font-size:1.25rem}}`;
   document.head.append(st);
 })();
 const FAHNE = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
+
+// ---------- Reaktionen (❤️ 👏 …) ----------
+const REAKTIONEN = ['❤️', '👏', '😂', '😍', '🥳', '😮', '😢', '🔥'];
+const reakt = new Map();      // Nachricht-ID → [{ emoji, user_id, name }]
+let reaktAn = true;           // aus, falls update-127 noch fehlt
+function reaktHtml(id) {
+  const liste = reakt.get(String(id)) || [];
+  const gruppen = REAKTIONEN.map(e => ({ e, wer: liste.filter(r => r.emoji === e) })).filter(g => g.wer.length);
+  return gruppen.map(g => {
+    const meins = g.wer.some(r => r.user_id === user.id);
+    const namen = g.wer.map(r => r.user_id === user.id ? 'dir' : (r.name || 'Fan'));
+    return `<button type="button" class="chat-reakt-chip${meins ? ' meins' : ''}" data-reakt-emoji="${g.e}" data-reakt-id="${id}"
+      title="${g.e} von ${esc(namen.join(', '))}" aria-label="${g.e} ${g.wer.length}× – ${meins ? 'deine Reaktion entfernen' : 'auch reagieren'}" aria-pressed="${meins}">
+      <span aria-hidden="true">${g.e}</span><b>${g.wer.length}</b></button>`;
+  }).join('') + `<button type="button" class="chat-reakt-neu" data-reakt-neu="${id}" aria-label="Mit Emoji reagieren" title="Reagieren">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="12" r="8"/><path d="M8 14.5c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5"/><circle cx="8.6" cy="10" r=".6" fill="currentColor"/><circle cx="13.4" cy="10" r=".6" fill="currentColor"/><path d="M20 3v5M17.5 5.5h5"/></svg></button>`;
+}
+function reaktZeichnen(id) {
+  const ort = verlauf.querySelector(`[data-reakt="${id}"]`);
+  if (!ort) return;
+  ort.innerHTML = reaktHtml(id);
+  ort.classList.toggle('hat', (reakt.get(String(id)) || []).length > 0);
+}
+async function reaktLaden(ids) {
+  if (!reaktAn || !ids.length) return;
+  const { data, error } = await supabase.from('chat_reaktionen').select('nachricht_id,emoji,user_id,profiles(username)').in('nachricht_id', ids);
+  if (error) { if (/chat_reaktionen|does not exist|schema cache/i.test(error.message || '')) { reaktAn = false; document.body.classList.add('ohne-reakt'); } return; }
+  ids.forEach(id => reakt.set(String(id), []));
+  (data || []).forEach(r => reakt.get(String(r.nachricht_id))?.push({ emoji: r.emoji, user_id: r.user_id, name: r.profiles?.username }));
+  ids.forEach(reaktZeichnen);
+}
+let reaktLaeuft = false;
+async function reaktUmschalten(id, emoji) {
+  if (reaktLaeuft) return;
+  reaktLaeuft = true;
+  const liste = reakt.get(String(id)) || [];
+  const meins = liste.some(r => r.user_id === user.id && r.emoji === emoji);
+  reakt.set(String(id), meins ? liste.filter(r => !(r.user_id === user.id && r.emoji === emoji)) : [...liste, { emoji, user_id: user.id, name: ICH }]);
+  reaktZeichnen(id);   // sofort anzeigen, dann speichern
+  const { error } = meins
+    ? await supabase.from('chat_reaktionen').delete().match({ nachricht_id: Number(id), user_id: user.id, emoji })
+    : await supabase.from('chat_reaktionen').insert({ nachricht_id: Number(id), emoji });
+  reaktLaeuft = false;
+  if (error && !/duplicate|pkey/i.test(error.message || '')) { meldung.innerHTML = msgHtml(deFehler(error), 'warn'); setTimeout(() => { meldung.innerHTML = ''; }, 5000); reaktLaden([Number(id)]); }
+}
 
 // ---------- Darstellung ----------
 const tagVon = iso => new Date(iso).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
@@ -126,6 +197,7 @@ function nachrichtHtml(n) {
       </header>
       ${fuerMich ? '<span class="chat-erwaehnt-label">📣 Erwähnt dich</span>' : ''}
       <p>${text.html}</p>
+      ${reaktAn ? `<div class="chat-reakt${(reakt.get(String(n.id)) || []).length ? ' hat' : ''}" data-reakt="${n.id}">${reaktHtml(n.id)}</div>` : ''}
     </div>
   </article>`;
 }
@@ -157,6 +229,7 @@ async function laden() {
   liste.forEach(n => nameMerken(n.profiles?.username));   // erst alle Namen kennen, dann Erwähnungen markieren
   verlauf.innerHTML = liste.length ? liste.map(nachrichtHtml).join('')
     : '<p class="chat-leer meta">Noch ist es ruhig hier – schreib die erste Nachricht! 💬</p>';
+  reaktLaden(liste.filter(n => !n.news_id && !n.geburtstag_von).map(n => n.id));
 
   // Erste ungelesene Nachricht (von anderen) seit dem letzten Besuch markieren
   const erste = zuletztGelesen && liste.find(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id && !n.geburtstag_von);
@@ -206,6 +279,10 @@ function liveVerbinden(privat = true) {
     })
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat_nachrichten' }, ({ old }) => {
       verlauf.querySelector(`[data-id="${old.id}"]`)?.remove();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_reaktionen' }, ({ new: neu, old }) => {
+      const id = neu?.nachricht_id ?? old?.nachricht_id;
+      if (id && verlauf.querySelector(`[data-reakt="${id}"]`) && !reaktLaeuft) reaktLaden([id]);
     })
     .on('presence', { event: 'sync' }, () => {
       const anzahl = Object.keys(kanal.presenceState()).length;
@@ -388,6 +465,39 @@ form.addEventListener('submit', async e => {
   feld.focus();
   window.dispatchEvent(new Event('fanwelt:aktion'));   // Sammelalbum: neue Karte?
 });
+
+// ---------- Reagieren ----------
+const reaktWahl = document.createElement('div');
+reaktWahl.className = 'chat-reakt-wahl'; reaktWahl.hidden = true; reaktWahl.setAttribute('role', 'menu');
+reaktWahl.innerHTML = REAKTIONEN.map(e => `<button type="button" role="menuitem" data-wahl="${e}" aria-label="Mit ${e} reagieren">${e}</button>`).join('');
+document.body.append(reaktWahl);
+let wahlFuer = null;
+function wahlZu() { reaktWahl.hidden = true; wahlFuer = null; }
+verlauf.addEventListener('click', e => {
+  const chip = e.target.closest('[data-reakt-emoji]');
+  if (chip) { reaktUmschalten(chip.dataset.reaktId, chip.dataset.reaktEmoji); return; }
+  const neu = e.target.closest('[data-reakt-neu]');
+  if (!neu) return;
+  if (wahlFuer === neu.dataset.reaktNeu && !reaktWahl.hidden) { wahlZu(); return; }
+  wahlFuer = neu.dataset.reaktNeu;
+  reaktWahl.hidden = false;
+  const r = neu.getBoundingClientRect(), w = reaktWahl.offsetWidth, h = reaktWahl.offsetHeight;
+  const links = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+  const oben = r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8;
+  reaktWahl.style.left = links + 'px'; reaktWahl.style.top = oben + 'px';
+  reaktWahl.querySelector('button').focus({ preventScroll: true });
+});
+reaktWahl.addEventListener('click', e => {
+  const b = e.target.closest('[data-wahl]');
+  if (!b || !wahlFuer) return;
+  const liste = reakt.get(String(wahlFuer)) || [];
+  if (!liste.some(r => r.user_id === user.id && r.emoji === b.dataset.wahl)) reaktUmschalten(wahlFuer, b.dataset.wahl);
+  wahlZu();
+});
+document.addEventListener('click', e => { if (!reaktWahl.hidden && !e.target.closest('.chat-reakt-wahl, [data-reakt-neu]')) wahlZu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !reaktWahl.hidden) wahlZu(); });
+verlauf.addEventListener('scroll', () => { if (!reaktWahl.hidden) wahlZu(); }, { passive: true });
+window.addEventListener('scroll', () => { if (!reaktWahl.hidden) wahlZu(); }, { passive: true });
 
 // ---------- Löschen & Springen ----------
 // 🎉 Gratulieren: Glückwunsch mit @Name vorbereiten
