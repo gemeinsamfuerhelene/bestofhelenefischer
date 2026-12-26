@@ -3,6 +3,8 @@ import { supabase, configured, getUser, getProfile } from './app.js';
 import { silhouetteHtml, silhouetteAktualisieren } from './weihnachts-silhouette.js';
 import { einhaengen } from './aktuell.js';
 
+// Startseiten-Kachel zum leuchtenden Baum nur bis zum 2. Weihnachtstag (Baum selbst bleibt auf weihnachten.html)
+const BAUM_BANNER_BIS = new Date('2026-12-26T10:00:00+01:00').getTime();
 const ziel = document.getElementById('weihnachts-banner');
 if (ziel && configured) start();
 
@@ -17,6 +19,7 @@ async function start() {
   // vor dem Start: in der letzten Woche für alle mit Countdown, davor nur fürs Team
   const baldLos = phase === 'vorher' && t('start') - jetzt() < 7 * 864e5;
   if (phase === 'archiv' || (phase === 'vorher' && !baldLos && !istAdmin)) return;
+  if (phase === 'baum' && Date.now() >= BAUM_BANNER_BIS) return;   // Baum bleibt auf der Weihnachtsseite, nur die Startseiten-Kachel ist weg
 
   const n = Number(st.anzahl || 0), zahl = x => Number(x).toLocaleString('de-DE');
   const uhr = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }).format(new Date(st.enthuellung));

@@ -76,7 +76,10 @@ export function aufraeumen() {
 export function einhaengen(el, rang, titel) {
   if (!box) bauen();
   const hero = heroJetzt();
-  if (hero && box.previousElementSibling !== hero) hero.after(box);
+  // Elemente mit data-ganz-oben (z. B. YouTube-Kachel) bleiben direkt unter dem Hero, die Leiste kommt danach
+  let anker = hero;
+  while (anker?.nextElementSibling?.matches?.('[data-ganz-oben]')) anker = anker.nextElementSibling;
+  if (anker && box.previousElementSibling !== anker) anker.after(box);
   else if (!box.isConnected) document.querySelector('main')?.prepend(box);
   let d = folien.get(el);
   if (!d) {

@@ -2776,3 +2776,4 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .vk-raster.vk-mehr .yt-play { width: 54px; height: 54px; font-size: 1.2rem; }
 .vk-knopf { margin: .4rem 0 0; text-align: center; }
 .vk-admin { padding: .6rem .9rem; border: 1px dashed rgba(243,220,140,.6); border-radius: 12px; }
+.vk-raster.vk-eins { max-width: 720px; margin: 0 auto; }

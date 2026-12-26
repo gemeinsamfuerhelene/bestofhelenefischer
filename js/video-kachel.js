@@ -28,4 +28,12 @@ export async function videoKachelZeigen(ziel, { admin = false } = {}) {
     ${kanal ? `<p class="vk-knopf"><a class="btn btn-ghost btn-small" href="${esc(kanal)}" target="_blank" rel="noopener">Zum offiziellen YouTube-Kanal ↗</a></p>` : ''}
   </section>`;
   ytAktivieren(ziel);
+  // ganz nach oben: direkt unter die Begrüßung, noch vor „Gerade aktuell“
+  const hero = ziel.parentElement?.querySelector(':scope > .hero');
+  if (hero) {
+    ziel.dataset.ganzOben = '1';
+    hero.after(ziel);
+    const leiste = document.getElementById('aktuell');
+    if (leiste && leiste.parentElement === ziel.parentElement) ziel.after(leiste);
+  }
 }

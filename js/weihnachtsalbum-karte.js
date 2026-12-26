@@ -1,9 +1,9 @@
 // 🎄 „Weihnachten mit Helene“ – dezente Karte mit dem offiziellen Spotify- bzw. Apple-Music-Player
 // Der Player lädt erst nach einem Klick (vorher keine Daten an Spotify/Apple). Kein Autoplay.
-// Sichtbar bis einschließlich 6. Januar, danach verschwindet die Karte von selbst.
+// Sichtbar bis 26.12. vormittags, danach verschwindet die Karte von selbst.
 import { supabase, esc } from './app.js';
 
-const BIS = new Date('2027-01-07T00:00:00+01:00');
+const BIS = new Date('2026-12-26T10:00:00+01:00');   // vorzeitig beendet (Mike, 26.12.)
 
 function playerUrl(link) {
   const u = String(link || '');
