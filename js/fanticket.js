@@ -117,7 +117,18 @@ export function ticketZeichnen(ctx, t) {
   const mx = S + (W - S) / 2; ctx.textAlign = 'center'; ctx.fillStyle = th.abrissText;
   ctx.font = `400 30px ${SANS}`; ctx.fillText('✦', mx, 82);
   ctx.font = `800 15px ${SANS}`; ctx.fillText('E I N T R I T T   F Ü R', mx, 122);
-  ctx.font = `400 58px ${SERIF}`; ctx.fillText('EINEN', mx, 190); ctx.fillText('FAN', mx, 246);
+  // Name in Schreibschrift – so groß wie möglich, lange Namen auf zwei Zeilen
+  const name = (t.name || 'Fan').trim(), maxW = W - S - 90;
+  passend(ctx, name, 400, 76, 40, maxW, SCRIPT);
+  let zeilen = [name];
+  if (ctx.measureText(name).width > maxW && name.includes(' ')) {
+    const w = name.split(' '), m = Math.ceil(w.length / 2);
+    zeilen = [w.slice(0, m).join(' '), w.slice(m).join(' ')];
+    const laengste = zeilen.reduce((a, b) => b.length > a.length ? b : a);
+    passend(ctx, laengste, 400, 60, 30, maxW, SCRIPT);
+  } else if (ctx.measureText(name).width > maxW) passend(ctx, name, 400, 40, 22, maxW, SCRIPT);
+  if (zeilen.length === 1) ctx.fillText(name, mx, 222);
+  else { ctx.fillText(zeilen[0], mx, 196); ctx.fillText(zeilen[1], mx, 250); }
   ctx.globalAlpha = .35; ctx.fillRect(mx - 120, 280, 240, 2); ctx.globalAlpha = 1;
   const klein = (label, wert, y) => { ctx.globalAlpha = .75; ctx.font = `800 12px ${SANS}`; ctx.fillText(label, mx, y); ctx.globalAlpha = 1; ctx.font = `700 32px ${SANS}`; ctx.fillText(String(wert), mx, y + 38); };
   klein('R E I H E', t.reihe, 325); klein('P L A T Z', t.platz, 410);
