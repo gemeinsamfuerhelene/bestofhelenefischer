@@ -306,6 +306,7 @@ const MENUE = [
     ['konzerte.html', 'Termine', 'Live-Konzerte & TV-Auftritte'],
     ['diskografie.html', 'Diskografie', 'Alle Alben, Songs & Links'],
     ['charts.html', 'Erfolge', 'Charts, Gold & Platin, Musikpreise'],
+    ['fleetopia.html', '⚓ Fleetopia 2027', 'Helenes Finale in Málaga'],
   ]],
   ['Fans', [
     ['erlebnisse.html', 'Fan-Erlebnisse', 'Konzertberichte & Fotos'],
