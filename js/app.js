@@ -383,6 +383,8 @@ export async function initLayout({ requireLogin = false } = {}) {
         ...neujahr,
         ...weihnacht,
         ...(VERLOSUNG_LAEUFT() || profile?.is_admin ? [['verlosung.html', '🎁 Verlosung', 'Gewinne die neue Single-CD']] : []),
+        // 🧩 WIR RÄTSELN: ab Neujahr für alle im Menü (Team schon vorher; freigeschaltet wird im Admin)
+        ...(heute >= '2027-01-01' || profile?.is_admin ? [['raetseln.html', '🧩 WIR RÄTSELN', 'Das tägliche Fanwort']] : []),
         ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', 'Karten sammeln & Punkte holen']] : []),
         ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
       ]],
