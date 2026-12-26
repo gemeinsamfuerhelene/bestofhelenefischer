@@ -64,5 +64,5 @@ background:radial-gradient(120% 140% at 15% 40%,#7a0d18 0%,#4a0710 55%,#22030a 1
     document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { zu(); document.removeEventListener('keydown', esc); } });
     ziel.append(d);
   };
-  einhaengen(ziel, 3, '🎤 Song Contest');
+  einhaengen(ziel, -1, '🎤 Song Contest');   // unser großes Projekt: immer ganz vorne
 }
