@@ -132,7 +132,7 @@ const TABLES = {
       { n: 'aktiv', l: 'Auf der Startseite zeigen', t: 'checkbox' },
       { n: 'titel', l: 'Überschrift', req: 1 },
       { n: 'text', l: 'Kurzer Text', t: 'textarea' },
-      { n: 'video_urls', l: 'Einzelne Videos (ein YouTube-Link pro Zeile, max. 3)', t: 'textarea', hint: 'Haben Vorrang vor der Kanal-ID. Nur offizielle Videos!' },
+      { n: 'video_urls', l: 'Playlist-Link ODER einzelne Videos (ein YouTube-Link pro Zeile, max. 3)', t: 'textarea', hint: 'Ein Playlist-Link (…playlist?list=PL…) zeigt die ganze Playlist zum Durchklicken. Hat Vorrang vor der Kanal-ID. Nur offizielle Videos!' },
       { n: 'kanal_id', l: 'Kanal-ID (beginnt mit UC …)', hint: 'Dann zeigt die Kachel automatisch die neuesten Uploads. Auf YouTube: Kanal öffnen → „Mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“.' },
       { n: 'kanal_url', l: 'Link zum Kanal (für den Knopf)', hint: 'z. B. https://www.youtube.com/@…' },
       { n: 'bis', l: 'Sichtbar bis (optional)', t: 'date' },

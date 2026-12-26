@@ -12,6 +12,13 @@ export function youtubeId(url) {
     return /^[\w-]{11}$/.test(id || '') ? id : null;
   } catch { return null; }
 }
+// Playlist-ID (list=PL…/OL…/UU…) aus einem Link
+export function playlistId(text) {
+  for (const teil of String(text || '').split(/\s+/)) {
+    try { const l = new URL(teil).searchParams.get('list'); if (/^(PL|OL|UU|FL|RD)[\w-]{10,60}$/.test(l || '')) return l; } catch { /* kein Link */ }
+  }
+  return null;
+}
 export const youtubeIds = text => [...new Set(String(text || '').split(/\s+/).map(youtubeId).filter(Boolean))];
 
 // Kanal-ID (UC…) → Playlist „alle Uploads“ (UU…)
