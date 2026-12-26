@@ -42,6 +42,7 @@ if (!user) {
   if (configured) gastVorschau();
   if (configured) import('../partner-karte.js').then(m => m.partnerKarteZeigen(document.getElementById('partner-karte-gast'))).catch(() => {});
   if (configured) import('../weihnachtsalbum-karte.js').then(m => m.weihnachtsalbumZeigen(document.getElementById('weihnachtsalbum-gast'))).catch(() => {});
+  if (configured) import('../video-kachel.js').then(m => m.videoKachelZeigen(document.getElementById('video-kachel-gast'))).catch(() => {});
 } else {
   // Mitglieder: Begrüßung, Album, Werbung und News
   document.getElementById('gast').remove();
@@ -56,6 +57,7 @@ if (!user) {
   if (configured) geburtstagKachel();
   if (configured) import('../partner-karte.js').then(m => m.partnerKarteZeigen(document.getElementById('partner-karte'), { admin: !!profile?.is_admin })).catch(() => {});
   if (configured) import('../weihnachtsalbum-karte.js').then(m => m.weihnachtsalbumZeigen(document.getElementById('weihnachtsalbum'), { admin: !!profile?.is_admin })).catch(() => {});
+  if (configured) import('../video-kachel.js').then(m => m.videoKachelZeigen(document.getElementById('video-kachel'), { admin: !!profile?.is_admin })).catch(() => {});
 
   if (configured) {
     const [{ data }, gelesen] = await Promise.all([

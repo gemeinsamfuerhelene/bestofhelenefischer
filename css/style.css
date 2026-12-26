@@ -2750,3 +2750,29 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 .tk-umschlag { font-size: 4rem; line-height: 1; margin-bottom: .4rem; animation: tkSchweben 3s ease-in-out infinite; }
 @keyframes tkSchweben { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .tk-umschlag { animation: none; } }
+/* 📺 YouTube nur nach Klick (update-136) */
+.yt-box { position: relative; margin: 1rem 0; }
+.yt-box iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #000; }
+.yt-start { width: 100%; aspect-ratio: 16 / 9; display: grid; place-content: center; justify-items: center; gap: .5rem; padding: 1rem 1.4rem; cursor: pointer;
+  border-radius: 14px; border: 1px solid rgba(243,220,140,.45); color: #fff6f4; text-align: center;
+  background: radial-gradient(120% 90% at 50% 20%, #8a1a2c, #3a0610 70%, #1a0308); }
+.yt-start:hover .yt-play, .yt-start:focus-visible .yt-play { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(243,200,90,.18), 0 0 40px rgba(243,200,90,.5); }
+.yt-play { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; color: #3a0409; padding-left: 5px;
+  background: radial-gradient(circle at 35% 30%, #fff3c0, #e2b85a 55%, #b8862e); transition: transform .25s, box-shadow .25s; }
+.yt-start strong { font-size: 1.05rem; letter-spacing: .04em; }
+.yt-start small { max-width: 34rem; font-size: .8rem; line-height: 1.45; color: rgba(255,230,220,.75); }
+.yt-start small a { color: inherit; }
+.yt-quelle { margin: .3rem 0 0; font-size: .78rem; color: var(--muted, #c9b3b0); text-align: right; }
+.news-videos { display: grid; gap: .4rem; margin: 1.2rem 0; }
+.vk { margin: 1.4rem 0; padding: 1.3rem 1.4rem; border-radius: 20px; border: 1px solid rgba(243,220,140,.4);
+  background: linear-gradient(160deg, rgba(122,20,36,.55), rgba(26,3,8,.75)); }
+.vk-kopf { display: flex; gap: .9rem; align-items: flex-start; }
+.vk-icon { font-size: 2rem; line-height: 1; }
+.vk-ueber { margin: 0; font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; color: #f3dc8c; }
+.vk h2 { margin: .15rem 0 .3rem; }
+.vk-text { margin: 0; }
+.vk-raster.vk-mehr { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; }
+.vk-raster.vk-mehr .yt-start small { font-size: .68rem; }
+.vk-raster.vk-mehr .yt-play { width: 54px; height: 54px; font-size: 1.2rem; }
+.vk-knopf { margin: .4rem 0 0; text-align: center; }
+.vk-admin { padding: .6rem .9rem; border: 1px dashed rgba(243,220,140,.6); border-radius: 12px; }

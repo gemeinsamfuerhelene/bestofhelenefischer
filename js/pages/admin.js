@@ -121,9 +121,23 @@ const TABLES = {
       { n: 'knopf1_url', l: 'Knopf 1 – Link', hint: 'z. B. https://… oder chat.html' },
       { n: 'knopf2_text', l: 'Knopf 2 – Beschriftung', hint: 'z. B. Jetzt kaufen' },
       { n: 'knopf2_url', l: 'Knopf 2 – Link' },
+      { n: 'youtube_urls', l: '📺 YouTube-Videos (offiziell)', t: 'textarea', hint: 'Ein YouTube-Link pro Zeile, z. B. https://www.youtube.com/watch?v=… – erscheinen in der News als Player, der erst nach Klick lädt. Nur offizielle Videos!' },
       { n: 'veroeffentlicht', l: 'Veröffentlicht', t: 'checkbox', def: true },
     ],
     row: r => `<strong>${esc(r.titel)}</strong> <span class="meta">${fmtDate(r.created_at)}${r.veroeffentlicht ? '' : ' · <span class="badge-off">Entwurf</span>'}</span>`,
+  },
+  video_kachel: {
+    label: '📺 YouTube-Kachel', order: 'id', desc: false, nurBearbeiten: true, keinLoeschen: 'Die Kachel kann nicht gelöscht werden – zum Ausblenden „Auf der Startseite zeigen“ abwählen.',
+    fields: [
+      { n: 'aktiv', l: 'Auf der Startseite zeigen', t: 'checkbox' },
+      { n: 'titel', l: 'Überschrift', req: 1 },
+      { n: 'text', l: 'Kurzer Text', t: 'textarea' },
+      { n: 'video_urls', l: 'Einzelne Videos (ein YouTube-Link pro Zeile, max. 3)', t: 'textarea', hint: 'Haben Vorrang vor der Kanal-ID. Nur offizielle Videos!' },
+      { n: 'kanal_id', l: 'Kanal-ID (beginnt mit UC …)', hint: 'Dann zeigt die Kachel automatisch die neuesten Uploads. Auf YouTube: Kanal öffnen → „Mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“.' },
+      { n: 'kanal_url', l: 'Link zum Kanal (für den Knopf)', hint: 'z. B. https://www.youtube.com/@…' },
+      { n: 'bis', l: 'Sichtbar bis (optional)', t: 'date' },
+    ],
+    row: r => `<strong>${esc(r.titel)}</strong> <span class="meta">${r.aktiv ? '✓ sichtbar' : '⏸ aus'}${r.bis ? ' · bis ' + esc(r.bis) : ''}</span>`,
   },
   konzerte: {
     label: 'Live-Termine', order: 'datum', desc: true,
@@ -347,7 +361,7 @@ function fuellen(form, cfg, r) {
 const GRUPPEN = [
   { id: 'uebersicht', label: '📊 Übersicht', tabs: ['statistik', 'meldungen'] },
   { id: 'aktionen', label: '🎉 Aktionen', tabs: ['songcontest', 'fantickets', 'verlosung', 'voting', 'weihnachtskugeln', 'geburtstage', 'freunde'] },
-  { id: 'inhalte', label: '📰 Inhalte', tabs: ['news', 'konzerte', 'tv_termine', 'konzert_berichte', 'gaestebuch'] },
+  { id: 'inhalte', label: '📰 Inhalte', tabs: ['news', 'video_kachel', 'konzerte', 'tv_termine', 'konzert_berichte', 'gaestebuch'] },
   { id: 'musik', label: '💿 Musik', tabs: ['releases', 'chartplatzierungen', 'musikpreise', 'auszeichnungen', 'affiliate'] },
   { id: 'zeilen', label: '✒️ Hinter den Zeilen', tabs: ['autoren', 'song_autoren', 'einladungen'] },
   { id: 'fleetopia', label: '⚓ Fleetopia', tabs: ['fleetopia', 'fleetopia_schiffe', 'fleetopia_faq'] },
@@ -400,6 +414,7 @@ async function tabOeffnen(key) {
         </div></div>`).join('')
       + (cfg.keinLoeschen ? `<p class="meta">🔒 ${esc(cfg.keinLoeschen)}</p>` : '')
       : '<p class="meta">Noch keine Einträge.</p>';
+    if (cfg.nurBearbeiten && rows.length && editId == null) setTimeout(() => list.querySelector('[data-act="edit"]')?.click(), 0);   // einzelne Einstellungszeile: gleich öffnen
   }
 
   // Charts: nach Chartwoche gruppiert, neueste Woche offen, ältere eingeklappt

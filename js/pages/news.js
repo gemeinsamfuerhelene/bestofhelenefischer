@@ -1,4 +1,5 @@
 import { newsGelesenLaden, newsIstNeu, newsAlsGelesen, sammelEreignis, wennGelesen, supabase, initLayout, configured, esc, fmtDate, nl2p, safeUrl, newsCard, newsKnoepfe, msgHtml, getProfile } from '../app.js';
+import { youtubeIds, ytPlatzhalter, ytAktivieren } from '../youtube.js';
 
 // Admins: Instagram-Bild zur News (Modul wird nur bei Bedarf geladen)
 async function instagramFuerAdmin(n, ziel) {
@@ -59,8 +60,10 @@ if (configured && !user) {
         : bild ? `<img class="card-img" src="${esc(bild)}" alt="" onerror="this.remove()">` : ''}
       ${n.bild_quelle ? `<p class="news-quelle">${esc(n.bild_quelle)}</p>` : ''}
       ${nl2p(n.inhalt)}
+      ${youtubeIds(n.youtube_urls).length ? `<div class="news-videos">${youtubeIds(n.youtube_urls).slice(0, 6).map((v, i, a) => ytPlatzhalter({ id: v, titel: a.length > 1 ? `Video ${i + 1} abspielen` : 'Video abspielen' })).join('')}</div>` : ''}
       ${newsKnoepfe(n)}
     </article>`;
+    ytAktivieren(inhalt);
     instagramFuerAdmin(n, inhalt);
     newsAlsGelesen([n.id]).catch(() => {});      // „Neu für dich“ → Archiv
     wennGelesen(inhalt.querySelector('.article > :last-child'), () => sammelEreignis('news', n.id));   // Sammelalbum: News gelesen
