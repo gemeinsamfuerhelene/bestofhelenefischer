@@ -1,6 +1,9 @@
 // 🎟️ Fantickets: persönliche Eintrittskarten für Fanwelt-Events (update-133).
 // Wird komplett im Browser gezeichnet – zum Ansehen, Speichern und als Instagram-Story.
 import { FANWELT_INSTAGRAM } from './config.js';
+import { qrZeichnen } from './qr.js';
+
+export const pruefLink = code => 'https://helene-fanwelt.de/ticket.html?t=' + code;
 
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 const SCRIPT = '"Fanwelt Script", Sacramento, "Segoe Script", "Snell Roundhand", "Brush Script MT", cursive';
@@ -130,9 +133,18 @@ export function ticketZeichnen(ctx, t) {
   if (zeilen.length === 1) ctx.fillText(name, mx, 222);
   else { ctx.fillText(zeilen[0], mx, 196); ctx.fillText(zeilen[1], mx, 250); }
   ctx.globalAlpha = .35; ctx.fillRect(mx - 120, 280, 240, 2); ctx.globalAlpha = 1;
-  const klein = (label, wert, y) => { ctx.globalAlpha = .75; ctx.font = `800 12px ${SANS}`; ctx.fillText(label, mx, y); ctx.globalAlpha = 1; ctx.font = `700 32px ${SANS}`; ctx.fillText(String(wert), mx, y + 38); };
-  klein('R E I H E', t.reihe, 325); klein('P L A T Z', t.platz, 410);
-  ctx.globalAlpha = .8; ctx.font = `800 13px ${SANS}`; ctx.fillText(`${t.code} · ${nr4(t.fanpass_nr)}`, mx, 530); ctx.globalAlpha = 1;
+  if (t.pruef_code) {
+    // Reihe + Platz nebeneinander, darunter der QR-Code zur Echtheitsprüfung
+    const zwei = (label, wert, x) => { ctx.globalAlpha = .75; ctx.font = `800 12px ${SANS}`; ctx.fillText(label, x, 312); ctx.globalAlpha = 1; ctx.font = `700 34px ${SANS}`; ctx.fillText(String(wert), x, 350); };
+    zwei('R E I H E', t.reihe, mx - 62); zwei('P L A T Z', t.platz, mx + 62);
+    try { qrZeichnen(ctx, pruefLink(t.pruef_code), mx - 62, 378, 124, th.abrissText, 'rgba(255,250,240,.92)'); } catch {}
+    ctx.globalAlpha = .8; ctx.font = `800 11px ${SANS}`; ctx.fillText('E C H T H E I T   P R Ü F E N', mx, 526);
+    ctx.font = `700 12px ${SANS}`; ctx.fillText(`${t.ticket_nr}`, mx, 546); ctx.globalAlpha = 1;
+  } else {
+    const klein = (label, wert, y) => { ctx.globalAlpha = .75; ctx.font = `800 12px ${SANS}`; ctx.fillText(label, mx, y); ctx.globalAlpha = 1; ctx.font = `700 32px ${SANS}`; ctx.fillText(String(wert), mx, y + 38); };
+    klein('R E I H E', t.reihe, 325); klein('P L A T Z', t.platz, 410);
+    ctx.globalAlpha = .8; ctx.font = `800 13px ${SANS}`; ctx.fillText(`${t.code} · ${nr4(t.fanpass_nr)}`, mx, 530); ctx.globalAlpha = 1;
+  }
   ctx.restore();
 }
 

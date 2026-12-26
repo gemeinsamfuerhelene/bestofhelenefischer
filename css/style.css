@@ -2739,3 +2739,14 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 @keyframes ftFunke { 0%,100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
 .ft-dank-kurz { font-size: .9rem; color: #f0bdb8; margin: 0 0 .2rem; }
 @media (prefers-reduced-motion: reduce) { .ft-anim .ft-umschlag, .ft-funken i { animation: none !important; } }
+
+/* 🎟️ ticket.html: Echtheitsprüfung + Gutschein */
+.tk-seite { max-width: 760px; margin: 2rem auto; text-align: center; }
+.tk-seite h1 { margin: .3rem 0 .8rem; }
+.tk-siegel { width: 84px; height: 84px; margin: 0 auto .8rem; border-radius: 50%; display: grid; place-items: center; font-size: 2.6rem; font-weight: 800;
+  color: #3a0409; background: radial-gradient(circle at 35% 30%, #fff3c0, #e2b85a 55%, #b8862e); box-shadow: 0 0 0 6px rgba(226,184,90,.25), 0 0 40px rgba(243,200,90,.45); }
+.tk-siegel.tk-falsch { color: #fff; background: radial-gradient(circle at 35% 30%, #8a8a8a, #4a4a4a); box-shadow: 0 0 0 6px rgba(255,255,255,.12); }
+.tk-bild { display: block; width: 100%; height: auto; margin: 1.2rem 0 .6rem; filter: drop-shadow(0 14px 28px rgba(0,0,0,.45)); }
+.tk-umschlag { font-size: 4rem; line-height: 1; margin-bottom: .4rem; animation: tkSchweben 3s ease-in-out infinite; }
+@keyframes tkSchweben { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .tk-umschlag { animation: none; } }

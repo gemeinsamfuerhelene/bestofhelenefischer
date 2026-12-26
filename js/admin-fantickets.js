@@ -26,6 +26,8 @@ export async function zeigen(body) {
   body.querySelectorAll('form[data-ev]').forEach(f => f.addEventListener('submit', e => speichern(e, body)));
   body.querySelectorAll('[data-vorschau]').forEach(b => b.addEventListener('click', () => vorschau(b)));
   body.querySelectorAll('[data-vergeben]').forEach(b => b.addEventListener('click', () => vergeben(b, body)));
+  body.querySelectorAll('[data-gs]').forEach(f => f.addEventListener('submit', gutscheinNeu));
+  body.querySelectorAll('[data-gs-box]').forEach(d => d.addEventListener('toggle', () => { if (d.open) gutscheinListe(d.dataset.gsBox); }));
   body.querySelectorAll('[data-liste]').forEach(b => b.addEventListener('click', () => liste(b)));
   body.querySelectorAll('[data-muster]').forEach(b => b.addEventListener('click', () => muster(b, events.find(x => x.id === Number(b.dataset.muster)))));
 }
@@ -43,6 +45,15 @@ function eventHtml(e) {
       <button class="btn btn-small btn-ghost" type="button" data-liste="${e.id}">👥 Wer hat ein Ticket?</button>
     </div>
     <div data-ausgabe="${e.id}" style="margin-top:.6rem"></div>
+    <details style="margin-top:.6rem" data-gs-box="${e.id}"><summary class="meta">🎁 Ticket-Gutscheine (z. B. für Fans, die ihr Bingo auf Instagram geteilt haben)</summary>
+      <p class="meta" style="margin:.5rem 0">Pro Fan einen Gutschein erstellen und den Link per Instagram-Nachricht schicken. Wer noch kein Mitglied ist, meldet sich kostenlos an – danach liegt das Ticket automatisch bereit${e.bonus_karte ? ' (inkl. Bonuskarte)' : ''}. Jeder Link funktioniert nur einmal.</p>
+      <form data-gs="${e.id}" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:end">
+        <label style="display:grid;gap:.2rem;flex:1;min-width:200px">Notiz (nur für dich)<input name="notiz" maxlength="80" placeholder="z. B. Bingo-Story von @…"></label>
+        <button class="btn btn-small" type="submit">Gutschein erstellen</button>
+      </form>
+      <div data-gs-neu="${e.id}"></div>
+      <div data-gs-liste="${e.id}" style="margin-top:.5rem"></div>
+    </details>
     <details style="margin-top:.6rem"><summary class="meta">Bearbeiten</summary>${formHtml(e)}</details>
   </div>`;
 }
@@ -122,10 +133,33 @@ async function liste(b) {
     </table></div>`;
 }
 
+const gutscheinLink = c => 'https://helene-fanwelt.de/ticket.html?g=' + c;
+async function gutscheinNeu(ev) {
+  ev.preventDefault();
+  const f = ev.currentTarget, id = Number(f.dataset.gs), aus = document.querySelector(`[data-gs-neu="${id}"]`);
+  const { data: code, error } = await supabase.rpc('admin_gutschein_erstellen', { p_event: id, p_notiz: f.elements.notiz.value });
+  if (error) { aus.innerHTML = msgHtml(/admin_gutschein|schema cache|does not exist/i.test(error.message) ? 'Bitte zuerst update-135 im Supabase-Editor ausführen.' : deFehler(error), 'error'); return; }
+  const titel = document.querySelector(`[data-event="${id}"] h3`)?.firstChild?.textContent?.trim() || 'unserem Event';
+  const text = `Hey du 💛 Danke, dass du bei ${titel} mitgemacht und dein Bingo geteilt hast! Als kleines Dankeschön haben wir dir ein persönliches Fanticket der Helene Fischer Fanwelt zurückgelegt 🎟️✨ Hier kannst du es abholen (kostenlos): ${gutscheinLink(code)}`;
+  aus.innerHTML = `<div class="notice success" style="margin-top:.6rem">🎁 Gutschein <strong>${esc(code)}</strong> erstellt.<br>
+    <small>Nachricht für Instagram:</small><textarea readonly rows="4" style="width:100%;margin-top:.3rem">${esc(text)}</textarea>
+    <button class="btn btn-small" type="button" data-kopie>Nachricht kopieren</button></div>`;
+  aus.querySelector('[data-kopie]').addEventListener('click', async b => {
+    try { await navigator.clipboard.writeText(text); b.target.textContent = 'Kopiert ✓'; } catch { aus.querySelector('textarea').select(); }
+  });
+  f.reset(); gutscheinListe(id);
+}
+async function gutscheinListe(id) {
+  const aus = document.querySelector(`[data-gs-liste="${id}"]`);
+  const { data, error } = await supabase.from('fanticket_gutscheine').select('code,notiz,erstellt_am,eingeloest_am').eq('event_id', Number(id)).order('erstellt_am', { ascending: false });
+  if (error) { aus.innerHTML = ''; return; }
+  aus.innerHTML = data.length ? `<ul style="margin:0;padding-left:1.1rem">${data.map(g => `<li><code>${esc(g.code)}</code> ${g.notiz ? '· ' + esc(g.notiz) : ''} · ${g.eingeloest_am ? `✓ abgeholt am ${zeit(g.eingeloest_am)}` : '⏳ noch nicht abgeholt'}</li>`).join('')}</ul>` : '<p class="meta">Noch keine Gutscheine.</p>';
+}
+
 async function muster(b, e) {
   await schriftLaden();
   const aus = document.querySelector(`[data-ausgabe="${b.dataset.muster}"]`);
-  const t = { ...e, datum: e.event_datum, ticket_nr: e.code + '-001', reihe: 1, platz: 1, nachrichten: 27, name: 'Dein Name', fanpass_nr: 0 };
+  const t = { ...e, datum: e.event_datum, ticket_nr: e.code + '-001', reihe: 1, platz: 1, nachrichten: 27, name: 'Dein Name', fanpass_nr: 0, pruef_code: 'muster0000000000' };
   aus.innerHTML = `<img src="${ticketCanvas(t).toDataURL('image/png')}" alt="Muster-Ticket" style="width:100%;max-width:760px;height:auto;display:block">`;
 }
 

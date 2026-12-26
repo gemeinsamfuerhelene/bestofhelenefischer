@@ -7,7 +7,19 @@ import { ticketCanvas, ticketStory, bildSpeichern, ticketDateiname, schriftLaden
 const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const warte = ms => new Promise(r => setTimeout(r, ms));
 
+let laeuft = false;
 export async function starten() {
+  if (laeuft) return; laeuft = true;
+  // Gutschein von ticket.html?g=… gemerkt (vor der Anmeldung)? Jetzt automatisch einlösen.
+  let gemerkt = null; try { gemerkt = localStorage.getItem('fanwelt-ticket-gutschein'); } catch {}
+  if (gemerkt) {
+    const { error: fehler } = await supabase.rpc('gutschein_einloesen', { p_code: gemerkt });
+    if (!fehler) try { localStorage.removeItem('fanwelt-ticket-gutschein'); } catch {}
+  }
+  try { await zeigen(); } finally { laeuft = false; }
+}
+
+async function zeigen() {
   const { data, error } = await supabase.rpc('meine_tickets');
   if (error || !Array.isArray(data)) return;
   const neu = data.filter(t => !t.gesehen);

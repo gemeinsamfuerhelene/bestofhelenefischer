@@ -5,7 +5,7 @@
 // Zum Testen als Admin: beliebige Seite mit ?hfsc-erinnerung (zeigt die nächste Runde, nichts wird gespeichert)
 import { supabase, esc, safeUrl } from './app.js';
 
-const AUSNAHMEN = ['song-contest.html', 'login.html', 'datenschutz.html', 'impressum.html', 'neujahr.html', 'passwort.html'];
+const AUSNAHMEN = ['song-contest.html', 'login.html', 'ticket.html', 'datenschutz.html', 'impressum.html', 'neujahr.html', 'passwort.html'];
 const CACHE = 'hfsc-offen';            // sessionStorage: { t, runde } – 10 Minuten gültig, nach dem Abstimmen gelöscht
 
 async function offeneRunde(probe) {
