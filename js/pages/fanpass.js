@@ -36,7 +36,7 @@ if (weihnachtszeit) {
   const KOPF = /^(cd|disc|disk|dvd|blu-?ray|bonus|bonustitel|bonustracks?|seite\s*[ab12])\s*[0-9]*\s*:?$/i;
   const [{ data: rel }, { data: kugel }] = await Promise.all([
     supabase.from('releases').select('titel,trackliste').ilike('titel', '%weihnacht%').not('trackliste', 'is', null),
-    supabase.from('weihnachtskugeln').select('farbe,farbe2,muster,verzierung,kappe,aufkleber').eq('jahr', WJAHR).maybeSingle(),
+    supabase.from('weihnachtskugeln').select('farbe,farbe2,muster,verzierung,kappe,aufkleber').eq('jahr', WJAHR).eq('user_id', user.id).maybeSingle(),   // nur die eigene (Admins dürfen alle lesen!)
   ]);
   // Wie bei den Top-Listen: das Album „Weihnachten“ (42 Titel). Gibt es mehrere, nehmen wir die längste Trackliste.
   const zeilenAnzahl = r => String(r.trackliste || '').split('\n').filter(x => x.trim()).length;
