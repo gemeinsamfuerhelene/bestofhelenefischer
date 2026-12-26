@@ -11,7 +11,10 @@ export async function zeigen(body) {
     supabase.from('raetsel_einstellungen').select('*').eq('id', 1).maybeSingle(),
     supabase.rpc('admin_raetsel_planung'),
   ]);
-  if (error || e2 || !e) { body.innerHTML = msgHtml('Bitte zuerst update-142-wir-raetseln.sql im Supabase-Editor ausführen.', 'warn'); return; }
+  if (error || e2 || !e) {
+    const f = error || e2;
+    body.innerHTML = msgHtml(!e && !f || /does not exist|schema cache/i.test(f?.message || '') ? 'Bitte zuerst update-142-wir-raetseln.sql im Supabase-Editor ausführen.' : 'Fehler: ' + (f?.message || 'unbekannt'), 'warn'); return;
+  }
   const an = e.aktiv;
   body.innerHTML = `<div style="display:grid;gap:1rem">
     <div style="${box}">
