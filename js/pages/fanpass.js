@@ -3,6 +3,7 @@
 import { supabase, initLayout, getProfile, esc, msgHtml, sammelEreignis } from '../app.js';
 import { weihnachtspassZeichnen } from '../weihnachtspass.js';
 import { FANWELT_INSTAGRAM } from '../config.js';
+import { ticketCanvas, ticketStory, bildSpeichern, ticketDateiname, ticketDatum } from '../fanticket.js';
 
 const root = document.getElementById('fanpass');
 const { user } = await initLayout({ requireLogin: true });
@@ -114,7 +115,12 @@ root.innerHTML = `
       </section>
       ${pass.nummer ? '' : msgHtml('Deine Mitgliedsnummer wird gerade eingerichtet – der Fanpass funktioniert trotzdem schon.', 'info')}
     </div>
-  </div>`;
+  </div>
+  <section class="card pad fp-tickets" id="tickets" hidden>
+    <h2>🎟️ Meine Tickets</h2>
+    <p class="meta">Für jedes Fanwelt-Event, bei dem du dabei warst, bekommst du eine persönliche Eintrittskarte – deine kleine Sammlung an Erinnerungen.</p>
+    <div class="ft-liste" id="ft-liste"></div>
+  </section>`;
 
 // Eigenes Foto (bleibt nur im Browser)
 const foto = { bild: null, zoom: 1, x: 0, y: 0 };
@@ -364,3 +370,23 @@ canvas.addEventListener('pointermove', e => {
 const loslassen = () => { zug = null; };
 canvas.addEventListener('pointerup', loslassen);
 canvas.addEventListener('pointercancel', loslassen);
+
+// ---------- 🎟️ Meine Tickets (update-133) ----------
+(async () => {
+  const { data, error } = await supabase.rpc('meine_tickets');
+  if (error || !Array.isArray(data) || !data.length) return;   // ohne Tickets bleibt der Bereich unsichtbar
+  const box = document.getElementById('tickets'), liste = document.getElementById('ft-liste');
+  liste.innerHTML = data.map((t, i) => `<article class="ft-eintrag">
+      <img src="${ticketCanvas(t).toDataURL('image/png')}" alt="Fanticket ${esc(t.titel)}, Reihe ${Number(t.reihe)}, Platz ${Number(t.platz)}" loading="lazy">
+      <p class="meta"><strong>${esc(t.titel)}</strong> · ${esc(ticketDatum(t.datum))} · Reihe ${Number(t.reihe)}, Platz ${Number(t.platz)}</p>
+      <div class="actions"><button class="btn btn-small" type="button" data-story="${i}">Story-Bild teilen</button>
+        <button class="btn btn-ghost btn-small" type="button" data-png="${i}">Ticket speichern</button></div>
+    </article>`).join('');
+  box.hidden = false;
+  liste.addEventListener('click', e => {
+    const s = e.target.closest('[data-story]'), p = e.target.closest('[data-png]');
+    if (s) bildSpeichern(ticketStory(data[s.dataset.story]), ticketDateiname(data[s.dataset.story], 'Story'), true);
+    if (p) bildSpeichern(ticketCanvas(data[p.dataset.png]), ticketDateiname(data[p.dataset.png]), false);
+  });
+  if (location.hash === '#tickets') box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+})();

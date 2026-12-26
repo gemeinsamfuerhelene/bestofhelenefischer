@@ -2665,3 +2665,15 @@ html[data-theme] .xb h2 { font-family: var(--font-script, cursive); text-transfo
 #news.news-slider > * { scroll-snap-align: start; min-width: 0; margin: 0; }
 @media (max-width: 900px) { #news.news-slider { grid-auto-columns: calc((100% - 1rem) / 2); } }
 @media (max-width: 600px) { #news.news-slider { grid-auto-columns: 86%; } .ns-zahl { display: none; } }
+
+/* 🎟️ Fantickets (update-133) */
+.sp-fenster.ft-fenster { width: min(680px, 100%); }
+.ft-bild { display: block; width: 100%; height: auto; margin: 1rem 0 .2rem; filter: drop-shadow(0 10px 20px rgba(0,0,0,.4)); }
+.ft-liste { display: grid; gap: 1.2rem; margin-top: .8rem; }
+.ft-eintrag img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.ft-eintrag .actions { margin-top: .5rem; }
+.ft-leer { color: var(--muted, #b9a7a7); }
+/* 🤫 Gerüchte im Sammelalbum */
+.sa-geruechte { border: 1.5px dashed rgba(226,184,90,.55); background: linear-gradient(135deg, rgba(75,42,107,.35), rgba(122,20,36,.25)); }
+.sa-geruechte h2 { margin-top: 0; }
+.sa-geruechte p { font-style: italic; margin: .35rem 0; }

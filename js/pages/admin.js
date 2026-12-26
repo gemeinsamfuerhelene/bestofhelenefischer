@@ -49,6 +49,7 @@ const TABLES = {
   songcontest: { label: '🎤 Song Contest', custom: true, zeigen: body => import('../admin-songcontest.js').then(m => m.zeigen(body)) },
   verlosung: { label: '🎁 Verlosung', custom: true, zeigen: body => verlosungZeigen(body) },
   geburtstage: { label: '🎂 Geburtstage', custom: true, zeigen: body => geburtstageZeigen(body) },
+  fantickets: { label: '🎟️ Fantickets', custom: true, zeigen: body => import('../admin-fantickets.js').then(m => m.zeigen(body)) },
   sammelkarten: {
     label: 'Sammelkarten', order: 'reihenfolge', desc: false,
     keinLoeschen: 'Sammelkarten werden nie gelöscht – die Fans behalten ihre Karten und ihren Sternenstaub. Zum Ausblenden „Aktiv“ abwählen.',
@@ -345,7 +346,7 @@ function fuellen(form, cfg, r) {
 
 const GRUPPEN = [
   { id: 'uebersicht', label: '📊 Übersicht', tabs: ['statistik', 'meldungen'] },
-  { id: 'aktionen', label: '🎉 Aktionen', tabs: ['songcontest', 'verlosung', 'voting', 'weihnachtskugeln', 'geburtstage', 'freunde'] },
+  { id: 'aktionen', label: '🎉 Aktionen', tabs: ['songcontest', 'fantickets', 'verlosung', 'voting', 'weihnachtskugeln', 'geburtstage', 'freunde'] },
   { id: 'inhalte', label: '📰 Inhalte', tabs: ['news', 'konzerte', 'tv_termine', 'konzert_berichte', 'gaestebuch'] },
   { id: 'musik', label: '💿 Musik', tabs: ['releases', 'chartplatzierungen', 'musikpreise', 'auszeichnungen', 'affiliate'] },
   { id: 'zeilen', label: '✒️ Hinter den Zeilen', tabs: ['autoren', 'song_autoren', 'einladungen'] },
@@ -795,6 +796,7 @@ async function statistikZeigen(body) {
   });
   chart.addEventListener('mouseleave', () => { tip.hidden = true; chart.querySelectorAll('.tag.aktiv').forEach(x => x.classList.remove('aktiv')); });
   fanweltZahlen(body);
+  import('../admin-fantickets.js').then(m => m.geheimeKarten(body)).catch(() => {});   // 🤫 update-133
 }
 
 

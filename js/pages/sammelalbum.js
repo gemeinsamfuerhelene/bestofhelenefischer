@@ -155,6 +155,7 @@ root.innerHTML = `
     <div><p class="eyebrow">Dein nächster Meilenstein</p>
       <h2>${esc(naechste.titel)}</h2>${infoHtml(naechste)}</div>
   </section>` : ''}
+  <div id="sa-geruechte"></div>
 
   ${neue.length ? `<div class="sa-neu-hinweis card"><span>✨ <strong>${neue.length} neue Karte${neue.length === 1 ? '' : 'n'}</strong> ${neue.length === 1 ? 'ist' : 'sind'} ins Album gekommen!</span>
     <button type="button" class="btn btn-small" id="sa-nur-neu">Nur neue zeigen</button></div>` : ''}
@@ -270,3 +271,12 @@ root.addEventListener('keydown', e => {
 });
 
 ansicht(startAnsicht);
+
+// 🤫 Gerüchte: geheimnisvolle Hinweise auf bald erreichbare geheime Karten (update-133) – ohne Namen, ohne Bedingung
+supabase.rpc('geheime_geruechte').then(({ data, error }) => {
+  if (error || !Array.isArray(data) || !data.length) return;
+  document.getElementById('sa-geruechte').innerHTML = `<section class="card pad sa-geruechte" aria-label="Gerüchte">
+    <h2>🤫 Gerüchte in der Fanwelt …</h2>
+    ${data.map(g => `<p>„${esc(g.text)}“</p>`).join('')}
+  </section>`;
+}, () => {});

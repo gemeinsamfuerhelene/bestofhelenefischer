@@ -538,6 +538,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     if (SAMMELALBUM_FUER_ALLE || profile?.is_admin) import('./sammelalbum-popup.js').then(m => m.starten()).catch(() => {});
     else supabase.rpc('sammel_besuch').then(() => {}, () => {});   // still: nur Besuchstage mitzählen
     setTimeout(() => import('./herzen-hinweis.js').then(m => m.starten()).catch(() => {}), 1500);   // neue Herzen für eigene Erlebnisse
+    setTimeout(() => import('./fanticket-popup.js').then(m => m.starten()).catch(() => {}), 2500);   // 🎟️ neue Fantickets (update-133)
   }
 
   if (autorFehler) document.querySelector('main')?.insertAdjacentHTML('afterbegin', `<div class="notice warn">✒️ ${esc(autorFehler)}</div>`);
