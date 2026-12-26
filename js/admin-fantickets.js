@@ -63,6 +63,7 @@ function formHtml(e) {
     ${f('bonus_ab', 'Bonuskarte ab Nachrichten', e.bonus_ab, 'number', 'min="1"')}
     <label style="display:grid;gap:.2rem">Farbe<select name="farbe">${[['bordeaux', 'Bordeaux'], ['nacht', 'Nachtblau (Silvester)'], ['navy', 'Navy (Fleetopia)'], ['rose', 'Rosé']].map(([w, l]) => `<option value="${w}" ${e.farbe === w ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     ${f('spruch', 'Spruch', e.spruch ?? 'Ich war dabei!', 'text', 'maxlength="40"')}
+    <label style="display:grid;gap:.2rem;grid-column:1/-1">Dankeschön im Brief (optional – beginnt nach „Hallo Vorname,“)<textarea name="dankeschoen" rows="3" maxlength="400" placeholder="leer = Standardtext">${esc(e.dankeschoen ?? '')}</textarea></label>
     <label style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" name="aktiv" ${e.aktiv === false ? '' : 'checked'}> Aktiv</label>
     <div style="grid-column:1/-1;display:flex;gap:.6rem;align-items:center"><button class="btn btn-small" type="submit">Speichern</button><span class="meta" data-msg></span></div>
   </form>`;
@@ -76,7 +77,7 @@ async function speichern(ev, body) {
     titel: d.titel.trim(), code: d.code.trim().toUpperCase(), untertitel: d.untertitel.trim() || null, event_datum: d.event_datum,
     einlass: d.einlass.trim() || null, ort: d.ort.trim() || 'Fan-Chat · helene-fanwelt.de', von: ausLokal(d.von), bis: ausLokal(d.bis),
     min_nachrichten: zahl(d.min_nachrichten), reihe1_ab: zahl(d.reihe1_ab), reihe2_ab: zahl(d.reihe2_ab),
-    bonus_karte: d.bonus_karte.trim() || null, bonus_ab: zahl(d.bonus_ab), farbe: d.farbe, spruch: d.spruch.trim() || 'Ich war dabei!', aktiv: !!d.aktiv,
+    bonus_karte: d.bonus_karte.trim() || null, bonus_ab: zahl(d.bonus_ab), farbe: d.farbe, spruch: d.spruch.trim() || 'Ich war dabei!', aktiv: !!d.aktiv, dankeschoen: (d.dankeschoen || '').trim() || null,
   };
   const id = f.dataset.ev;
   const { error } = id ? await supabase.from('fanwelt_events').update(row).eq('id', id) : await supabase.from('fanwelt_events').insert(row);
