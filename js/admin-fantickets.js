@@ -26,6 +26,7 @@ export async function zeigen(body) {
   body.querySelectorAll('form[data-ev]').forEach(f => f.addEventListener('submit', e => speichern(e, body)));
   body.querySelectorAll('[data-vorschau]').forEach(b => b.addEventListener('click', () => vorschau(b)));
   body.querySelectorAll('[data-vergeben]').forEach(b => b.addEventListener('click', () => vergeben(b, body)));
+  body.querySelectorAll('[data-liste]').forEach(b => b.addEventListener('click', () => liste(b)));
   body.querySelectorAll('[data-muster]').forEach(b => b.addEventListener('click', () => muster(b, events.find(x => x.id === Number(b.dataset.muster)))));
 }
 
@@ -39,6 +40,7 @@ function eventHtml(e) {
       <button class="btn btn-small btn-ghost" type="button" data-vorschau="${e.id}">👀 Vorschau</button>
       <button class="btn btn-small" type="button" data-vergeben="${e.id}">🎟️ Tickets vergeben</button>
       <button class="btn btn-small btn-ghost" type="button" data-muster="${e.id}">Muster-Ticket</button>
+      <button class="btn btn-small btn-ghost" type="button" data-liste="${e.id}">👥 Wer hat ein Ticket?</button>
     </div>
     <div data-ausgabe="${e.id}" style="margin-top:.6rem"></div>
     <details style="margin-top:.6rem"><summary class="meta">Bearbeiten</summary>${formHtml(e)}</details>
@@ -103,6 +105,21 @@ async function vergeben(b, body) {
   b.disabled = false;
   if (error) { aus.innerHTML = msgHtml(deFehler(error), 'error'); return; }
   aus.innerHTML = `<div class="notice success">🎟️ ${r.tickets_neu} neue Tickets ausgestellt (insgesamt ${r.tickets_gesamt})${r.karten_neu ? ` · ${r.karten_neu} Bonuskarten vergeben` : ''}.</div>`;
+}
+
+async function liste(b) {
+  const aus = document.querySelector(`[data-ausgabe="${b.dataset.liste}"]`);
+  const { data, error } = await supabase.from('fantickets').select('name,fanpass_nr,reihe,platz,nachrichten,ticket_nr,gesehen')
+    .eq('event_id', Number(b.dataset.liste)).order('reihe').order('platz');
+  if (error) { aus.innerHTML = msgHtml(deFehler(error), 'error'); return; }
+  if (!data.length) { aus.innerHTML = '<p class="meta">Noch keine Tickets vergeben.</p>'; return; }
+  const ev = document.querySelector(`[data-event="${b.dataset.liste}"]`);
+  aus.innerHTML = `<p class="meta">${data.length} Tickets · 👀 = hat die Überraschung schon gesehen</p>
+    <div style="overflow-x:auto"><table class="admin-tabelle" style="width:100%;border-collapse:collapse;font-size:.92rem">
+      <thead><tr style="text-align:left"><th>Fan</th><th>Fanpass</th><th>Reihe</th><th>Platz</th><th>Nachrichten</th><th>Ticket</th><th></th></tr></thead>
+      <tbody>${data.map(t => `<tr style="border-top:1px solid var(--border)"><td><strong>${esc(t.name)}</strong></td><td>${t.fanpass_nr ? '#' + String(t.fanpass_nr).padStart(4, '0') : '–'}</td>
+        <td>${t.reihe}</td><td>${t.platz}</td><td>${t.nachrichten}</td><td>${esc(t.ticket_nr)}</td><td>${t.gesehen ? '👀' : ''}</td></tr>`).join('')}</tbody>
+    </table></div>`;
 }
 
 async function muster(b, e) {
