@@ -58,3 +58,22 @@ html .nj-folie h2, html[data-theme] .nj-folie h2 { margin: .2rem 0 .5rem !import
 body.nj-seite main { cursor: crosshair; }
 body.nj-seite main :is(a, button, input, .nj-buehne) { cursor: auto; }
 body.nj-seite main :is(a, button) { cursor: pointer; }
+
+/* Teaser Countdown-Party & geheime Karte */
+.nj-geheim { display: flex; gap: 1.1rem; align-items: center; max-width: 560px; margin: 1.6rem auto 0; padding: 1rem 1.2rem; text-align: left;
+  border-radius: 18px; border: 1px dashed rgba(243,220,140,.55); background: rgba(20,2,8,.55); backdrop-filter: blur(4px); }
+.nj-geheim[hidden] { display: none; }
+.nj-geheim .btn { margin-top: .6rem; }
+.nj-g-titel { margin: 0; font-weight: 800; letter-spacing: .04em; color: #f3dc8c; }
+.nj-g-text { margin: .25rem 0 0; color: #f6dede; line-height: 1.45; font-size: .95rem; }
+.nj-g-text b { color: #ffe7a8; font-variant-numeric: tabular-nums; }
+.nj-g-munkel { margin: .45rem 0 0; font-family: Cardo, Georgia, serif; font-style: italic; color: #ffd9e0; font-size: 1.02rem; line-height: 1.4; }
+.nj-gk { flex: 0 0 auto; width: 64px; height: 90px; border-radius: 10px; display: grid; place-items: center; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, #3a0612, #12020a); border: 2px solid #e2b85a; box-shadow: 0 0 18px rgba(243,220,140,.3); animation: njGk 3.2s ease-in-out infinite; }
+.nj-gk span { font-family: Cardo, Georgia, serif; font-size: 2.4rem; color: #f3dc8c; text-shadow: 0 0 14px rgba(243,220,140,.6); }
+.nj-gk::after { content: ""; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 40%, rgba(255,240,200,.35) 50%, transparent 60%); animation: njGlanz 3.2s ease-in-out infinite; }
+.nj-geheim-jetzt { border-style: solid; border-color: #e2b85a; box-shadow: 0 0 30px rgba(243,220,140,.25); }
+@keyframes njGk { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-4px); } }
+@keyframes njGlanz { 0%, 30% { transform: translateX(-60%); } 70%, 100% { transform: translateX(60%); } }
+@media (max-width: 520px) { .nj-geheim { gap: .8rem; padding: .9rem; } .nj-gk { width: 52px; height: 74px; } }
+@media (prefers-reduced-motion: reduce) { .nj-gk, .nj-gk::after { animation: none; } }

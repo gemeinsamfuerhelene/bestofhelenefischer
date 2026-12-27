@@ -46,6 +46,7 @@ root.innerHTML = `
   <section class="nj-kopf" aria-live="polite">
     <p class="nj-eyebrow">✦ Silvester in der Fanwelt ✦</p>
     <div id="nj-uhr"></div>
+    ${user ? '<div class="nj-geheim" id="nj-geheim" hidden></div>' : ''}
   </section>
   <section class="nj-buehne" aria-roledescription="Karussell" aria-label="Rückblick, Wünsche und Ausblick">
     <div class="nj-kapitel" role="tablist">${KAPITEL.map((k, i) => `<button type="button" role="tab" data-kap="${i}">${k}</button>`).join('')}</div>
@@ -93,8 +94,38 @@ function mitternacht() {
   document.body.classList.add('nj-neujahr');
   fw.finale(30);
 }
-countdownZeichnen();
-setInterval(countdownZeichnen, 250);
+// ---------- Teaser: Countdown-Party & geheime Karte „Punkt Mitternacht“ (nur Mitglieder) ----------
+const geheim = document.getElementById('nj-geheim');
+const PARTY = ZIEL - 36e5, KARTE_BIS = ZIEL + 18e5;   // Party ab 23 Uhr, Karte bis 0:30
+let geheimPhase = '';
+function geheimZeichnen() {
+  if (!geheim) return;
+  const jetzt = Date.now();
+  const phase = jetzt < PARTY ? 'vorher' : jetzt < ZIEL ? 'party' : jetzt < KARTE_BIS ? 'jetzt' : 'vorbei';
+  if (phase === 'vorbei') { geheim.hidden = true; return; }
+  if (phase !== geheimPhase) {
+    geheimPhase = phase; geheim.hidden = false;
+    const karte = '<div class="nj-gk" aria-hidden="true"><span>?</span></div>';
+    geheim.className = 'nj-geheim nj-geheim-' + phase;
+    geheim.innerHTML = phase === 'vorher'
+      ? `${karte}<div><p class="nj-g-titel">🥂 Countdown-Party im Fan-Chat</p>
+         <p class="nj-g-text">Silvester ab 23 Uhr zählen wir gemeinsam ins neue Jahr.</p>
+         <p class="nj-g-munkel">🤫 Man munkelt: Wer um Mitternacht im Fan-Chat aufs neue Jahr anstößt, erlebt eine Überraschung …</p></div>`
+      : phase === 'party'
+      ? `${karte}<div><p class="nj-g-titel">🥂 Die Countdown-Party läuft!</p>
+         <p class="nj-g-text">Komm in den Fan-Chat und zähl mit uns die letzten Minuten von 2026 runter.</p>
+         <a class="btn" href="chat.html">💬 Zur Party im Fan-Chat</a></div>`
+      : `${karte}<div><p class="nj-g-titel">✨ Jetzt anstoßen!</p>
+         <p class="nj-g-text">Schreib der Fanwelt deinen Neujahrsgruß in den Fan-Chat – die Überraschung wartet nur noch <b id="nj-g-rest">30:00</b> Minuten …</p></div>`;
+  }
+  if (phase === 'jetzt') {
+    const r = Math.max(0, Math.ceil((KARTE_BIS - jetzt) / 1000)), el = document.getElementById('nj-g-rest');
+    if (el) el.textContent = `${String(Math.floor(r / 60)).padStart(2, '0')}:${String(r % 60).padStart(2, '0')}`;
+  }
+}
+function alleUhren() { countdownZeichnen(); geheimZeichnen(); }
+alleUhren();
+setInterval(alleUhren, 250);
 
 // ---------- Wünsche ----------
 let wuensche = [], wunschNr = 0;
