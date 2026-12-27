@@ -19,6 +19,8 @@ export async function zeigeWeihnachtsIntro(user, { phase: wunschPhase = null } =
   const t = k => new Date(st[k]).getTime();
   let phase = jetzt() < t('start') ? 'vorher' : jetzt() < t('einsendeschluss') ? 'gestalten' : jetzt() < t('enthuellung') ? 'warten' : jetzt() < t('archiv_ab') ? 'baum' : 'archiv';
   if ((phase === 'vorher' || phase === 'archiv') && !vorschau) return false;
+  // Ab 27.12. 0:00 gehört die Vorseite dem Silvester-Countdown – der Baum-Intro kommt dann nie mehr als Ersatz
+  if (!vorschau && jetzt() >= new Date('2026-12-27T00:00:00+01:00').getTime()) return false;
   // Vorschau: …&phase=warten / baum zeigt eine bestimmte Phase (z. B. wie es ab Heiligabend aussieht)
   if (vorschau && ['gestalten', 'warten', 'baum'].includes(wunschPhase)) phase = wunschPhase;
 
