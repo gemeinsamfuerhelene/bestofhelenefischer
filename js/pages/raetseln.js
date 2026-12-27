@@ -30,12 +30,22 @@ async function laden() {
   zeichnen();
 }
 
+// Logo: „Wir“ + Spielsteine R Ä T S E L N + HELENE FISCHER FANWELT (Steine drehen sich nur beim ersten Aufbau ein)
+let logoAnim = true;
+function logoHtml() {
+  const farben = 'GPGNGPG';
+  const steine = [...'RÄTSELN'].map((z, i) => `<span class="wl-s wl-${farben[i]}" style="--i:${i}" aria-hidden="true">${z}</span>`).join('');
+  const h = `<div class="wl${logoAnim ? ' wl-an' : ''}" role="heading" aria-level="1" aria-label="Wir rätseln – Helene Fischer Fanwelt">
+    <div class="wl-wir" aria-hidden="true">Wir</div><div class="wl-reihe">${steine}</div>
+    <div class="wl-fw" aria-hidden="true">HELENE FISCHER <span>FANWELT</span></div></div>`;
+  logoAnim = false;
+  return h;
+}
+
 function kopf() {
   return `<header class="wr-kopf">
     <div class="wr-knoepfe-oben"><button type="button" data-statistik aria-label="Meine Statistik">📊</button><button type="button" data-einst aria-label="Einstellungen">⚙︎</button></div>
-    <p class="eyebrow">✦ Fanwelt-Rätsel ✦</p>
-    <div class="wr-logo" role="heading" aria-level="1">WIR RÄTSELN</div>
-    <div class="wr-unter">Das Tageswort</div>
+    ${logoHtml()}
     ${st?.nr ? `<div class="wr-meta">Rätsel #${String(st.nr).padStart(3, '0')} · ${esc(datumText(st.datum))}</div>` : ''}
   </header>
   ${st?.admin && !st.aktiv ? '<div class="wr-hinweis">👀 Vorschau nur für Admins – WIR RÄTSELN ist noch nicht freigeschaltet.</div>' : ''}`;

@@ -81,3 +81,21 @@
 @keyframes wrToast { 0% { opacity: 0; transform: translate(-50%, -8px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 @keyframes wrFunke { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .wr *, .wr *::before { animation: none !important; } }
+
+/* Logo WIR RÄTSELN (Wortmarke mit Spielsteinen) */
+.wl { margin: .2rem auto .3rem; --st: clamp(34px, 10.5vw, 54px); }
+.wl-wir { font-family: var(--font-script); font-size: calc(var(--st) * 1.15); line-height: .8; color: #ffd9e0; text-shadow: 0 0 16px rgba(255,150,170,.45); margin-bottom: -2px; }
+.wl-reihe { display: flex; justify-content: center; gap: calc(var(--st) * .1); }
+.wl-s { width: var(--st); height: var(--st); display: inline-flex; align-items: center; justify-content: center; border-radius: 14%;
+  font-family: Inter, system-ui, sans-serif; font-weight: 800; font-size: calc(var(--st) * .6); color: #3a0409;
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), inset 0 2px 0 rgba(255,255,255,.45), 0 5px 12px rgba(0,0,0,.35); }
+.wl-G { background: linear-gradient(180deg, #f8e7a8, #d9aa4c); }
+.wl-P { background: linear-gradient(180deg, #ffd6df, #f2b8c4); }
+.wl-N { background: linear-gradient(180deg, #5e363d, #3e2227); color: rgba(255,255,255,.75); }
+.wl-fw { margin-top: .7rem; font-size: clamp(.62rem, 2.6vw, .8rem); font-weight: 800; letter-spacing: .38em; padding-left: .38em; color: #f3dc8c; }
+.wl-fw span { color: #ffd9e0; text-shadow: 0 0 10px rgba(255,150,170,.5); }
+.wl-an .wl-s { animation: wlDreh .55s ease both; animation-delay: calc(.15s + var(--i) * .09s); }
+.wl-an .wl-wir, .wl-an .wl-fw { animation: wlEin .8s ease both; } .wl-an .wl-fw { animation-delay: .9s; }
+@keyframes wlDreh { 0% { transform: rotateX(90deg); opacity: 0; } 60% { transform: rotateX(-12deg); opacity: 1; } 100% { transform: none; } }
+@keyframes wlEin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wl-an .wl-s, .wl-an .wl-wir, .wl-an .wl-fw { animation: none; } }
