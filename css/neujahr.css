@@ -1,7 +1,8 @@
 /* 🎆 Silvester-Countdown 2027 */
 body.nj-seite { background: radial-gradient(ellipse 120% 80% at 50% 0%, #2a0610 0%, #12020a 45%, #050106 100%) fixed !important; }
 #nj-himmel { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
-body.nj-seite main, body.nj-seite .site-header, body.nj-seite footer { position: relative; z-index: 1; }
+body.nj-seite main, body.nj-seite footer { position: relative; z-index: 1; }
+body.nj-seite .site-header { position: sticky; top: 0; z-index: 30; } /* Menü liegt immer über dem Countdown */
 #neujahr { text-align: center; padding: 1.2rem 0 2rem; }
 .nj-eyebrow { margin: 0; font-size: .85rem; letter-spacing: .35em; font-weight: 800; color: #f3dc8c; text-transform: uppercase; }
 html .nj-titel, html[data-theme] .nj-titel { margin: .6rem 0 1.2rem !important; font-family: Cardo, Georgia, serif !important; font-weight: 400 !important; text-transform: none !important;
