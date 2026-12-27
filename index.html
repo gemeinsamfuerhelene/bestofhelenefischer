@@ -1,219 +1,132 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WIR ZUHAUSE – Testzimmer</title>
-<style>
-@font-face{font-family:Skript;src:url(g/Sacramento-Regular.ttf)}
-*{margin:0;box-sizing:border-box}
-html,body{height:100%;background:#0d0104;color:#fbf3e4;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-#rahmen{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;touch-action:none}
-#buehne{position:absolute;left:50%;top:50%;width:1672px;height:941px;transform-origin:50% 50%}
-.ebene{position:absolute;inset:0;will-change:transform;pointer-events:none}
-.klick,.in button{pointer-events:auto}
-.o{position:absolute}
-.o>img.b{display:block;width:100%;height:100%;filter:brightness(.8) saturate(.95) sepia(.1);pointer-events:none}
-.klick{cursor:pointer}
-.klick:hover>img.b{filter:brightness(.92) saturate(1) sepia(.1) drop-shadow(0 0 14px rgba(255,220,150,.55))}
-.sch{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.7),rgba(0,0,0,.3) 50%,transparent 72%);pointer-events:none}
-.glow{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,190,110,.4),rgba(255,160,80,.12) 40%,transparent 70%)}
-.in{position:absolute;display:flex;align-items:flex-end;justify-content:center;gap:4%}
-.in img{filter:brightness(.85) sepia(.08)}
-.spine{width:9%;border-radius:2px;box-shadow:inset -3px 0 4px rgba(0,0,0,.4);filter:brightness(.75)}
-#e0 #schalter{pointer-events:auto}
-#fenster{position:absolute;left:662px;top:70px;width:348px;height:495px;overflow:hidden;pointer-events:none;border-radius:174px 174px 0 0}
-.schnuppe{position:absolute;width:120px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);opacity:0;transform:rotate(-24deg)}
-#nacht{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .7s ease;background:
-  radial-gradient(ellipse 22% 55% at 50% 38%,rgba(120,150,230,.0),rgba(0,0,0,0) 60%),
-  linear-gradient(rgba(8,12,38,.62),rgba(8,12,38,.62));mix-blend-mode:multiply}
-#mond{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .7s ease;
-  background:radial-gradient(ellipse 30% 40% at 50% 92%,rgba(150,175,255,.22),transparent 70%),radial-gradient(ellipse 16% 40% at 50% 34%,rgba(150,175,255,.18),transparent 70%);mix-blend-mode:screen}
-body.dunkel #nacht,body.dunkel #mond{opacity:1}
-body.dunkel .glow{opacity:0!important;transition:opacity .5s}
-#schalter{position:absolute;left:1559px;top:322px;width:26px;height:40px;border-radius:5px;border:0;padding:0;cursor:pointer;pointer-events:auto;
-  background:linear-gradient(145deg,#f3dc9a,#b8862f 55%,#7a5418);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.5)}
-#schalter::after{content:"";position:absolute;left:9px;width:8px;height:14px;border-radius:3px;background:linear-gradient(180deg,#fbf3e4,#c9b48a);box-shadow:0 2px 3px rgba(0,0,0,.5);top:6px;transition:top .15s}
-body.dunkel #schalter::after{top:20px}
-#vign{position:absolute;inset:0;background:radial-gradient(ellipse 65% 75% at 50% 45%,transparent 55%,rgba(0,0,0,.45));pointer-events:none}
-#kopf{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:14px 18px;background:linear-gradient(180deg,rgba(10,1,4,.85),rgba(10,1,4,0));z-index:20}
-#kopf>div:first-child{flex:1 1 auto;min-width:0}
-#kopf .t1{font-size:10px;letter-spacing:.3em;font-weight:800;color:#f3dc8c}
-#kopf .t2{font-family:Skript,cursive;font-size:clamp(22px,6vw,30px);white-space:nowrap;line-height:1;color:#ffd9e0}
-#kopf button{flex:0 0 auto;font-size:12px!important;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(243,220,140,.6);background:rgba(20,2,8,.6);color:#fbf3e4;font:inherit;font-size:13px;cursor:pointer}
-#hinweis{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:rgba(20,2,8,.75);border:1px solid rgba(243,220,140,.45);font-size:13px;z-index:20;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-#toast{position:absolute;left:50%;top:76px;transform:translateX(-50%);padding:12px 18px;border-radius:14px;background:#fbf3e4;color:#3a0409;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:30;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
-.flocke{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;pointer-events:none}
-@media (max-width:520px){#kopf .t1{display:none}#kopf .lang{display:none}#kopf button{min-width:44px;padding:0 12px}}
-@media (prefers-reduced-motion: reduce){.glow{animation:none!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start · Helene Fischer Fanwelt</title>
+  <meta name="description" content="Inoffizielle Helene Fischer Fanseite: News, Termine, Fan-Erlebnisse, Fan-Chat, Charts und Diskografie.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/einheitlich.css">
+  <script src="js/theme.js"></script>
+  <script type="module" src="js/pages/index.js"></script>
+  <script type="module" src="js/weihnachts-banner.js"></script>
+  <script type="module" src="js/show-banner.js"></script>
+  <script type="module" src="js/paderborn-banner.js"></script>
+  <script type="module" src="js/hfsc-banner.js"></script>
+  <script type="module" src="js/neujahr-banner.js"></script>
+  <script type="module" src="js/fleetopia-banner.js"></script>
+  <script type="module" src="js/whatsapp-kachel.js"></script>
 </head>
 <body>
-<div id="rahmen">
-  <div id="buehne">
-    <div class="ebene" id="e0"><img src="g/raum.webp" alt="" style="position:absolute;inset:0;width:1672px;height:941px"><div id="fenster"></div><button type="button" id="schalter" aria-label="Licht aus" aria-pressed="false"></button></div>
-    <div class="ebene" id="e1"></div>
-    <div class="ebene" id="e2"></div>
-    <div class="ebene" id="e3"></div>
-    <div id="nacht"></div><div id="mond"></div><div id="vign"></div>
+<main class="container">
+<div id="weihnachts-banner"></div>
+<div id="show-banner"></div>
+<div id="fleetopia-banner"></div>
+<!-- Ansicht für Gäste -->
+<div id="gast" hidden>
+  <section class="hero">
+    <p class="eyebrow">Die inoffizielle Fanseite</p>
+    <h1>Willkommen in der Helene Fischer <span class="glitzer">Fanwelt</span></h1>
+    <p>Der Treffpunkt für Fans aus Deutschland, Österreich, der Schweiz, den Niederlanden – und von überall. Als Mitglied teilst du deine Konzerterlebnisse und Fotos, verfolgst Tourdaten und Chartplatzierungen, stöberst in der kompletten Diskografie und schreibst live mit anderen Fans im Fan-Chat.</p>
+    <div class="hero-actions">
+      <a class="btn" href="login.html#registrieren">Kostenlos Mitglied werden</a>
+      <a class="btn btn-ghost" href="login.html">Anmelden</a>
+    </div>
+  </section>
+  <div id="weihnachtsalbum-gast"></div>
+  <div id="video-kachel-gast"></div>
+
+
+  <!-- Neugierig machen: verschwommene News, nächste Termine -->
+  <section class="gast-teaser" id="gast-teaser" hidden>
+    <div class="gast-verpasst card">
+      <p class="eyebrow">Das verpasst du gerade</p>
+      <ul class="gast-news" id="gast-news"></ul>
+      <a class="btn btn-small" href="login.html#registrieren">Anmelden &amp; weiterlesen</a>
+    </div>
+    <div class="gast-demnaechst" id="gast-demnaechst"></div>
+  </section>
+
+  <a class="hdz-teaser card" href="login.html#registrieren">
+    <span class="hdz-feder" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4c-6 0-11 5-12 11l-3 5"/><path d="M8 15c3 0 6-1 8-4M11 11h5"/></svg></span>
+    <span><span class="eyebrow">Exklusiv für Mitglieder</span>
+      <strong class="hdz-teaser-titel">Hinter den <span class="glitzer">Zeilen</span></strong>
+      <span class="hdz-teaser-text">Songwriterinnen und Songwriter erzählen, was hinter Helenes Songs steckt.</span></span>
+    <span class="news-weiter" aria-hidden="true">→</span>
+  </a>
+
+  <h2>Das erwartet dich als Mitglied</h2>
+  <div class="features">
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h3>Fan-Erlebnisse</h3><p>Berichte, Bewertungen und Fotos von anderen Fans – und deine eigenen.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Konzerte &amp; Termine</h3><p>Alle Tourdaten auf einen Blick, mit Ticket-Links.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Charts</h3><p>Chartplatzierungen von Alben und Singles – durchsuchbar.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><h3>Diskografie</h3><p>Alle Veröffentlichungen mit Tracklisten und Details.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><h3>News &amp; Gästebuch</h3><p>Aktuelle Neuigkeiten und ein Ort für Grüße an alle Fans.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span><h3>Fan-Chat</h3><p>Live mit anderen Fans schreiben – zum Beispiel beim gemeinsamen Mitfiebern vor dem Fernseher.</p></div>
+    <div class="feature"><span class="trust-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 5-12 11l-3 5"/><path d="M8 15c3 0 6-1 8-4M11 11h5"/></svg></span><h3>Hinter den Zeilen</h3><p>Interviews mit den Autorinnen und Autoren von Helenes Songs.</p></div>
   </div>
-  <div id="kopf">
-    <div><div class="t1">WIR ZUHAUSE · TESTZIMMER</div><div class="t2">Mein Fan-Zimmer</div></div>
-    <button type="button" id="licht" aria-label="Licht aus" style="margin-left:auto">💡 <span class="lang">Licht aus</span></button>
-    <button type="button" id="neigen" aria-label="Bewegung durch Neigen einschalten" style="margin-left:8px">📱 <span class="lang">Neigen an</span></button>
+
+  <h2 id="mitglied">So wirst du Mitglied</h2>
+  <div class="steps">
+    <div class="step"><h3>Registrieren</h3><p>Benutzername, E-Mail-Adresse, Land und Passwort eingeben – kostenlos und in einer Minute erledigt.</p></div>
+    <div class="step"><h3>E-Mail bestätigen</h3><p>Du bekommst eine E-Mail von uns. Ein Klick auf den Link bestätigt, dass die Adresse wirklich dir gehört.</p></div>
+    <div class="step"><h3>Loslegen</h3><p>Anmelden und alle Bereiche entdecken – und dein erstes Konzerterlebnis teilen.</p></div>
   </div>
-  <div id="toast" role="status" aria-live="polite"></div>
-  <div id="hinweis">Maus bewegen oder Handy neigen · Flügel, Schneekugel, Ticket und Pokal antippen</div>
+
+  <section class="trust" style="margin-top:2.6rem">
+    <h2>Deine Daten sind bei uns sicher</h2>
+    <div id="trust"></div>
+  </section>
+  <div id="partner-karte-gast"></div>
+
+  <section class="gast-faq">
+    <h2>Häufige Fragen</h2>
+    <details><summary>Ist das die offizielle Seite von Helene Fischer?</summary>
+      <p>Nein. Die Fanwelt ist eine <strong>inoffizielle Fanseite</strong>, die von Fans für Fans betrieben wird. Sie steht in keiner Verbindung zu Helene Fischer, ihrem Management oder ihrer Plattenfirma. Die offiziellen Kanäle findest du ganz unten auf jeder Seite.</p></details>
+    <details><summary>Kostet die Mitgliedschaft etwas?</summary>
+      <p>Nein, die Mitgliedschaft ist und bleibt <strong>kostenlos</strong>. Es gibt keine versteckten Kosten und kein Abo.</p></details>
+    <details><summary>Was passiert mit meinen Daten?</summary>
+      <p>Wir speichern nur, was für dein Konto nötig ist, auf Servern in der <strong>EU</strong>. Deine E-Mail-Adresse sieht niemand außer dir, wir verkaufen keine Daten und setzen keine Tracking-Cookies. Dein Konto kannst du jederzeit selbst löschen. Alle Details stehen in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
+    <details><summary>Wer kann sich anmelden?</summary>
+      <p>Alle Helene-Fans ab 16 Jahren (jüngere mit dem Einverständnis der Eltern) – besonders aus Deutschland, Österreich, der Schweiz und den Niederlanden – aber auch von überall sonst. Respektvoller Umgang ist uns wichtig: Hass und Beleidigungen haben bei uns keinen Platz.</p></details>
+    <details><summary>Ich habe eine Frage oder Idee – wie erreiche ich euch?</summary>
+      <p>Schreib uns jederzeit an <a href="mailto:helene-fanwelt@web.de">helene-fanwelt@web.de</a>. Wir freuen uns über Anregungen, Verbesserungsvorschläge und Anfragen!</p></details>
+  </section>
+
+  <div class="cta-band">
+    <h2>Bist du dabei?</h2>
+    <p class="lead">Werde Teil der Fanwelt – kostenlos, werbearm und mit ganz viel Herz.</p>
+    <div class="hero-actions"><a class="btn" href="login.html#registrieren">Jetzt registrieren</a><a class="btn btn-ghost" href="login.html">Ich habe schon ein Konto</a></div>
+  </div>
+  <div class="ad-slot" data-ad-slot="unten"></div>
 </div>
-<script>
-const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const B = document.getElementById('buehne'), E = [0,1,2,3].map(i => document.getElementById('e' + i));
-const TIEFE = [6, 9, 16, 30];   // wie weit sich jede Ebene bewegt (px)
 
-// ---------- Bühne an die Fenstergröße anpassen (etwas größer, damit beim Bewegen kein Rand sichtbar wird) ----------
-let skala = 1, pan = 0, maxPan = 0;
-function passen() {
-  const hoch = innerWidth / innerHeight < 1.2;          // Handy hochkant: Zimmer in voller Höhe, seitlich wischen
-  skala = hoch ? innerHeight / 941 * 1.04 : Math.min(innerWidth / 1672, innerHeight / 941) * 1.04;
-  maxPan = Math.max(0, (1672 * skala - innerWidth) / 2);
-  pan = Math.max(-maxPan, Math.min(maxPan, pan));
-  document.getElementById('hinweis').textContent = hoch ? 'Wischen zum Umschauen · Dinge antippen' : 'Maus bewegen oder Handy neigen · Flügel, Schneekugel, Ticket und Pokal antippen';
-}
-function buehneSetzen() { B.style.transform = `translate(calc(-50% + ${pan}px),-50%) scale(${skala})`; }
-// Wischen (Handy) bzw. Ziehen
-let zieht = null;
-addEventListener('pointerdown', e => { if (maxPan > 0) zieht = { x: e.clientX, p: pan }; });
-addEventListener('pointermove', e => { if (zieht) pan = Math.max(-maxPan, Math.min(maxPan, zieht.p + (e.clientX - zieht.x))); });
-addEventListener('pointerup', () => zieht = null); addEventListener('pointercancel', () => zieht = null);
-addEventListener('resize', passen); passen();
+<!-- Ansicht für Mitglieder -->
+<div id="mitglieder" hidden>
+  <section class="hero">
+    <p class="eyebrow">Schön, dass du da bist</p>
+    <h1 id="begruessung">Willkommen in der Helene Fischer <span class="glitzer">Fanwelt</span></h1>
+    <div class="hero-actions" id="mitglied-knoepfe">
+      <a class="btn" href="sammelalbum.html">✦ Mein Sammelalbum</a>
+      <a class="btn btn-ghost" href="chat.html">💬 Zum Fan-Chat</a>
+    </div>
+  </section>
+  <div id="weihnachtsalbum"></div>
+  <div id="video-kachel"></div>
 
-// ---------- Gegenstände setzen ----------
-function teil(ebene, src, { x, b, h, w, schatten = true, boden = true, inner, klick, titel }) {
-  return new Promise(r => {
-    const im = new Image(); im.src = 'g/' + src + '.webp'; im.alt = '';
-    im.onload = () => {
-      const ww = w || h * im.naturalWidth / im.naturalHeight, hh = h || ww * im.naturalHeight / im.naturalWidth;
-      if (schatten && boden) { const s = document.createElement('div'); s.className = 'sch'; s.style.cssText = `left:${x - ww * .55}px;top:${b - hh * .05 - 8}px;width:${ww * 1.1}px;height:${Math.max(18, hh * .1)}px`; E[ebene].appendChild(s); }
-      const d = document.createElement(klick ? 'button' : 'div');
-      d.className = 'o' + (klick ? ' klick' : '');
-      d.style.cssText = `left:${x - ww / 2}px;top:${b - hh}px;width:${ww}px;height:${hh}px` + (klick ? ';background:none;border:0;padding:0' : '');
-      if (klick) { d.type = 'button'; d.setAttribute('aria-label', titel); d.addEventListener('click', klick); }
-      im.className = 'b'; d.appendChild(im); if (inner) inner(d); E[ebene].appendChild(d); r(d);
-    };
-  });
-}
-const box = (d, css, html) => { const e = document.createElement('div'); e.className = 'in'; e.style.cssText = css; e.innerHTML = html; d.appendChild(e); };
-const glow = (ebene, l, t, s, tempo) => { const e = document.createElement('div'); e.className = 'glow'; e.style.cssText = `left:${l}px;top:${t}px;width:${s}px;height:${s}px`; e.dataset.tempo = tempo; E[ebene].appendChild(e); return e; };
+  <div class="ad-slot" data-ad-slot="oben"></div>
 
-const toastEl = document.getElementById('toast'); let toastT;
-function toast(t) { toastEl.textContent = t; toastEl.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => toastEl.style.opacity = 0, 2600); }
-
-// ---------- Klänge (selbst erzeugt, kein fremdes Material) ----------
-let ac;
-function ton(f, start, dauer = 1.6, laut = .18) {
-  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-  const t = ac.currentTime + start, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
-  o.type = 'triangle'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(laut, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + dauer);
-  o.connect(g); o2.connect(g); g.connect(ac.destination); o.start(t); o2.start(t); o.stop(t + dauer); o2.stop(t + dauer);
-}
-function fluegelSpielen() { [523.3, 659.3, 784, 1046.5, 784, 1318.5].forEach((f, i) => ton(f, i * .22)); toast('🎹 Ein kleines Ständchen für dich'); }
-
-function schneien(d) {
-  const r = d.getBoundingClientRect(); const n = ruhig ? 0 : 40;
-  for (let i = 0; i < n; i++) {
-    const f = document.createElement('div'); f.className = 'flocke';
-    f.style.left = (15 + Math.random() * 70) + '%'; f.style.top = (5 + Math.random() * 30) + '%';
-    d.appendChild(f);
-    f.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 20}px,${30 + Math.random() * 30}px)`, opacity: 0 }], { duration: 1800 + Math.random() * 1500, easing: 'ease-in' }).onfinish = () => f.remove();
-  }
-  toast('❄️ Es schneit in der Schneekugel');
-}
-
-(async () => {
-  // Ebene 1: Wand
-  await teil(1, '17_ticketrahmen', { x: 348, b: 505, h: 118, boden: false, titel: 'Mein Fanticket ansehen', klick: () => toast('🎟️ Ticket HFS26-003 – hier öffnet sich später dein echtes Fanticket'),
-    inner: d => box(d, 'left:9%;right:9%;top:15%;bottom:14%;align-items:center', '<img src="g/t_hfs.webp" alt="" style="width:100%;box-shadow:0 4px 10px rgba(0,0,0,.6)">') });
-  await teil(1, '11_platte', { x: 1330, b: 520, h: 118, boden: false });
-  await teil(1, '18_urkundenrahmen', { x: 1572, b: 300, h: 150, boden: false,
-    inner: d => box(d, 'left:15%;right:15%;top:12%;bottom:12%;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#3a0409;text-align:center;font-family:Georgia,serif', '<div style="font-size:7px;letter-spacing:.2em;font-weight:700">URKUNDE</div><div style="font-family:Skript,cursive;font-size:17px;color:#8a1a2c;line-height:1">Rätselkönigin</div><div style="font-size:6px">Januar 2027</div><div style="width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#f8e7a8,#c9973a);margin-top:3px"></div>') });
-  glow(1, 180, 120, 330, 1.3); glow(1, 1165, 120, 330, 1.1);
-  // Ebene 2: Möbel an der Wand
-  await teil(2, '03_regal', { x: 135, b: 712, h: 290,
-    inner: d => box(d, 'left:13%;right:12%;top:39%;bottom:46%;justify-content:flex-start;gap:2%', '<div class="spine" style="height:88%;background:linear-gradient(90deg,#5a0c1a,#8a1a2c);border-left:3px solid #e2b85a"></div><div class="spine" style="height:88%;background:linear-gradient(90deg,#16264a,#2c4a78);border-left:3px solid #cfe4ff"></div><div class="spine" style="height:88%;background:linear-gradient(90deg,#4a0815,#6a1426);border-left:3px solid #f2b8c4"></div><div style="width:13%;height:70%;border-radius:2px;background:linear-gradient(180deg,#f8e7a8,#d9aa4c);margin-left:6%;filter:brightness(.8)"></div><div style="width:13%;height:70%;border-radius:2px;background:linear-gradient(180deg,#ffd6df,#f2b8c4);filter:brightness(.8)"></div>') });
-  await teil(2, '08_monstera', { x: 560, b: 722, h: 200 });
-  await teil(2, '04_sideboard', { x: 836, b: 712, h: 140 });
-  await teil(2, '10_kerzen', { x: 730, b: 584, h: 78, schatten: false });
-  await teil(2, '20_silvester', { x: 830, b: 582, h: 72, schatten: false });
-  await teil(2, '09_rosen', { x: 935, b: 584, h: 82, schatten: false });
-  await teil(2, '05_vitrine', { x: 1555, b: 716, h: 310, inner: d => {
-    box(d, 'left:13%;right:13%;top:15%;height:15%', '<button type="button" aria-label="Pokal" style="height:92%;background:none;border:0;padding:0;cursor:pointer" onclick="toast(\'🏆 Pokal „Song Contest 2027“ – Beispiel\')"><img src="g/14_pokal.webp" alt="" style="height:100%"></button>');
-    box(d, 'left:13%;right:13%;top:33%;height:16%', '<img src="g/15_schiff.webp" alt="" style="width:96%">');
-    box(d, 'left:13%;right:13%;top:52%;height:13%', '<img src="g/chat-250.svg" alt="" style="width:28%;max-height:95%;object-fit:contain;border-radius:2px"><img src="g/album-komplett-2026.svg" alt="" style="width:28%;max-height:95%;object-fit:contain;border-radius:2px"><img src="g/besuch-365.svg" alt="" style="width:28%;max-height:95%;object-fit:contain;border-radius:2px">');
-    box(d, 'left:13%;right:13%;top:67%;height:12%', '<img src="g/13_schneekugel.webp" alt="" style="height:95%"><img src="g/16_feder.webp" alt="" style="height:100%">'); } });
-  glow(2, 680, 470, 110, 1.7);
-  // Ebene 3: vorne
-  await teil(3, '07_teppich', { x: 820, b: 935, w: 640, h: 190, schatten: false });
-  await teil(3, '06_lampe', { x: 1110, b: 800, h: 310 });
-  await teil(3, '12_noten', { x: 520, b: 860, h: 250 });
-  await teil(3, 'fluegel', { x: 250, b: 915, h: 340, titel: 'Flügel spielen', klick: fluegelSpielen });
-  await teil(3, '01_sessel', { x: 1270, b: 888, h: 255 });
-  await teil(3, '02_tisch', { x: 1465, b: 880, h: 150 });
-  // Schneekugel als eigener Knopf vorne auf dem Tischchen wäre zu klein – Klick auf die Vitrine-Kugel:
-  const kugel = [...document.querySelectorAll('img[src="g/13_schneekugel.webp"]')][0];
-  if (kugel) { const k = document.createElement('button'); k.type = 'button'; k.setAttribute('aria-label', 'Schneekugel schütteln'); k.style.cssText = 'position:relative;height:95%;background:none;border:0;padding:0;cursor:pointer'; kugel.replaceWith(k); kugel.style.height = '100%'; k.appendChild(kugel); k.addEventListener('click', () => schneien(k)); }
-  glow(3, 1010, 470, 200, .9); glow(3, 1425, 690, 90, 2);
-})();
-
-// ---------- Lichtschalter ----------
-function klick() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const n = ac.createBufferSource(), b = ac.createBuffer(1, 2205, 44100), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 180); n.buffer = b; const g = ac.createGain(); g.gain.value = .35; n.connect(g); g.connect(ac.destination); n.start(); } catch {} }
-function lichtUm() {
-  const aus = document.body.classList.toggle('dunkel'); klick();
-  const sch = document.getElementById('schalter'), kn = document.getElementById('licht');
-  sch.setAttribute('aria-pressed', aus); sch.setAttribute('aria-label', aus ? 'Licht an' : 'Licht aus');
-  kn.innerHTML = aus ? '💡 <span class="lang">Licht an</span>' : '💡 <span class="lang">Licht aus</span>'; kn.setAttribute('aria-label', aus ? 'Licht an' : 'Licht aus');
-  toast(aus ? '🌙 Gute Nacht – nur noch der Mond scheint herein' : '🕯️ Licht an – willkommen zurück');
-}
-document.getElementById('schalter').addEventListener('click', lichtUm);
-document.getElementById('licht').addEventListener('click', lichtUm);
-
-// ---------- Flackernde Lichter ----------
-function flackern(t) {
-  document.querySelectorAll('.glow').forEach((g, i) => {
-    const s = +g.dataset.tempo || 1;
-    g.style.opacity = ruhig ? .9 : (.78 + .14 * Math.sin(t / 1000 * 3.1 * s + i) + .08 * Math.sin(t / 1000 * 7.3 * s + i * 2));
-  });
-  requestAnimationFrame(flackern);
-}
-requestAnimationFrame(flackern);
-
-// ---------- Sternschnuppen im Fenster ----------
-const fenster = document.getElementById('fenster');
-function schnuppe() {
-  if (!ruhig) {
-    const s = document.createElement('div'); s.className = 'schnuppe';
-    s.style.left = (60 + Math.random() * 200) + 'px'; s.style.top = (20 + Math.random() * 160) + 'px'; fenster.appendChild(s);
-    s.animate([{ transform: 'rotate(-24deg) translateX(0)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'rotate(-24deg) translateX(-260px)', opacity: 0 }], { duration: 1300, easing: 'ease-out' }).onfinish = () => s.remove();
-  }
-  setTimeout(schnuppe, 5000 + Math.random() * 7000);
-}
-setTimeout(schnuppe, 2500);
-
-// ---------- Tiefe: Maus oder Handy-Neigung ----------
-let zx = 0, zy = 0, ax = 0, ay = 0;
-addEventListener('pointermove', e => { zx = (e.clientX / innerWidth - .5) * 2; zy = (e.clientY / innerHeight - .5) * 2; });
-function neigung(e) { if (e.gamma == null) return; zx = Math.max(-1, Math.min(1, e.gamma / 25)); zy = Math.max(-1, Math.min(1, (e.beta - 40) / 25)); }
-document.getElementById('neigen').addEventListener('click', async () => {
-  try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const p = await DeviceOrientationEvent.requestPermission(); if (p !== 'granted') return toast('Bewegung wurde nicht erlaubt'); } } catch {}
-  addEventListener('deviceorientation', neigung); toast('📱 Neig dein Handy ein wenig');
-});
-function tiefe() {
-  ax += (zx - ax) * .06; ay += (zy - ay) * .06; buehneSetzen();
-  if (!ruhig) E.forEach((e, i) => { e.style.transform = `translate(${-ax * TIEFE[i]}px,${-ay * TIEFE[i] * .5}px)`; });
-  requestAnimationFrame(tiefe);
-}
-requestAnimationFrame(tiefe);
-</script>
+  <section>
+    <h2>Neueste News</h2>
+    <div id="news" class="cards"></div>
+    <a class="more" href="news.html">Alle News →</a>
+  </section>
+  <div id="partner-karte"></div>
+  <div class="ad-slot" data-ad-slot="unten"></div>
+</div>
+</main>
 </body>
 </html>
