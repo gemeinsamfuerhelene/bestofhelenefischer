@@ -2853,3 +2853,17 @@ html[data-theme] .kp-links a { color: #fff; text-decoration: none; font-size: .9
 .fp-rang-zeile { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .4rem; margin: .2rem 0 .6rem; }
 .fp-rang-name { font-family: var(--font-script, cursive); font-size: 2rem; line-height: 1.1; color: #f3dc8c; }
 .fp-rang .pa-balken { margin-bottom: .5rem; }
+/* ❄️ Rahmen & Titel aus dem Fanwelt-Pass – im Fan-Chat und in der Mitgliederliste (update-148) */
+[data-rahmen] { position: relative; overflow: visible !important; }
+[data-rahmen]::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; padding: 3px; background: var(--r);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  filter: drop-shadow(0 0 6px var(--g)); pointer-events: none; }
+[data-rahmen="goldener-winter"]::before, [data-rahmen="polarlicht"]::before { inset: -6px; padding: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-rahmen="polarlicht"]::before { background-size: 200% 200%; animation: rahmen-schimmer 4s ease-in-out infinite alternate; }
+  [data-rahmen="goldener-winter"]::before { background-size: 200% 200%; animation: rahmen-schimmer 3s ease-in-out infinite alternate; }
+  @keyframes rahmen-schimmer { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+}
+.pass-titel { display: inline-block; margin-left: .4rem; padding: .05rem .5rem; border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: .04em;
+  color: #cfe4ff; border: 1px solid rgba(207, 228, 255, .45); background: rgba(120, 165, 235, .15); vertical-align: .1em; white-space: nowrap; }
+.ml-karte .pass-titel { margin: .2rem 0 0; }

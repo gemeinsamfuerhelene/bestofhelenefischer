@@ -66,7 +66,7 @@ function auswahlHtml() {
   const chip = (art, code, text, stil = '') => `<button type="button" class="ps-chip" data-art="${art}" data-code="${esc(code || '')}" aria-pressed="${(a[art] || '') === (code || '')}"${stil}>${text}</button>`;
   return `${titel.length ? `<h3>Titel</h3><div class="ps-chips">${chip('titel', '', 'Kein Titel')}${titel.map(b => chip('titel', b.code, esc(b.titel.replace(/^Titel\s*/, '')))).join('')}</div>` : ''}
     ${rahmen.length ? `<h3>Fanpass-Rahmen</h3><div class="ps-chips">${chip('rahmen', '', 'Ohne Rahmen')}${rahmen.map(b => chip('rahmen', b.code, `<span class="ps-rahmen-mini" style="--r:${rahmenCss(b.code)}"></span>${esc(RAHMEN[b.code]?.name || b.titel)}`)).join('')}</div>` : ''}
-    <p class="meta">Titel und Rahmen erscheinen auf deinem <a href="fanpass.html">Fanpass</a> (Edition „Winterzauber“) und in deinem Konto oben rechts.</p>`;
+    <p class="meta">Titel und Rahmen erscheinen auf deinem <a href="fanpass.html">Fanpass</a> (Edition „Winterzauber“) – und alle Mitglieder sehen sie bei dir im <b>Fan-Chat</b> und in der <b>Mitgliederliste</b>.</p>`;
 }
 
 function zeichnen() {

@@ -1,6 +1,7 @@
 // Steckbrief eines Mitglieds: mitglied.html?nr=0001 (oder ?id=…)
 // Zeigt nur, was das Mitglied selbst freigegeben hat – das entscheidet der Server.
 import { supabase, initLayout, esc, fmtDate, msgHtml, sammelEreignis, klappbar } from '../app.js';
+import { rahmenAttr, titelHtml } from '../pass-rahmen.js';
 import { karteHtml } from '../sammelkarte.js';
 
 const root = document.getElementById('mitglied');
@@ -40,10 +41,11 @@ const nichts = !allgemein && !songs && !fan && !konzerte && !sammel && !listen &
 root.innerHTML = `
   <p class="sb-zurueck"><a href="mitglieder.html">← Alle Mitglieder</a></p>
   <header class="sb-pass">
-    <span class="sb-avatar" aria-hidden="true">${esc((m.username || '?').slice(0, 1).toUpperCase())}</span>
+    <span class="sb-avatar" aria-hidden="true"${rahmenAttr(m.pass_rahmen)}>${esc((m.username || '?').slice(0, 1).toUpperCase())}</span>
     <div class="sb-pass-text">
       <p class="eyebrow">Fanpass ${m.nummer ? nr(m.nummer) : ''}</p>
       <h1>${esc(m.username || 'Fan')}${m.team ? ' <span class="chat-team">Team</span>' : ''}${m.autor ? ' ' : ''}${m.autor ? '<span class="chat-team chat-autor">✒️ Autor/in</span>' : ''}</h1>
+      ${titelHtml(m.pass_titel)}
       ${m.seit ? `<p class="meta">Mitglied seit ${fmtDate(m.seit)}</p>` : ''}
       ${ig ? `<a class="mg-insta" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener noreferrer nofollow">${esc(m.instagram)}</a>` : ''}
     </div>
