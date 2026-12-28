@@ -1,6 +1,6 @@
 // Hinweis beim nächsten Besuch: „Deine Konzerterlebnisse haben neue Herzen bekommen ❤️“
 // Erscheint erst, wenn kein Sammelalbum-Fenster mehr offen ist, und nur einmal pro neuem Herz.
-import { supabase, esc } from './app.js';
+import { supabase, esc, aufBuehneWarten, buehneBelegt } from './app.js';
 
 const namenText = n => !n?.length ? '' : n.length === 1 ? n[0] : n.slice(0, -1).join(', ') + ' und ' + n.at(-1);
 
@@ -9,8 +9,8 @@ export async function starten() {
   if (error || !Array.isArray(data) || !data.length) return;
 
   // Warten, bis andere Fenster (Sammelkarten) zu sind – höchstens eine Minute
-  for (let i = 0; i < 60 && document.querySelector('.sp-hintergrund'); i++) await new Promise(r => setTimeout(r, 1000));
-  if (document.querySelector('.sp-hintergrund')) return;
+  await aufBuehneWarten(true, 90);
+  if (buehneBelegt(true)) return;
 
   const summe = data.reduce((a, b) => a + Number(b.anzahl || 0), 0);
   const zeilen = data.slice(0, 4).map(b => {

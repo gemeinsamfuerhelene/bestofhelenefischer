@@ -1,7 +1,7 @@
 // 🎟️ Überraschung: Ein Brief fliegt herein, öffnet sich, ein Dankeschön kommt heraus –
 // und darin liegt das persönliche Fanticket (update-133/134). Einmal pro neuem Ticket.
 // Wartet, bis andere Fenster (Sammelkarten, Herzen) zu sind. Tippen überspringt die Animation.
-import { supabase, esc } from './app.js';
+import { supabase, esc, aufBuehneWarten, buehneBelegt } from './app.js';
 import { ticketCanvas, ticketStory, bildSpeichern, ticketDateiname, schriftLaden } from './fanticket.js';
 
 const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,8 +25,8 @@ async function zeigen() {
   const neu = data.filter(t => !t.gesehen);
   if (!neu.length) return;
 
-  for (let i = 0; i < 90 && document.querySelector('.sp-hintergrund'); i++) await warte(1000);
-  if (document.querySelector('.sp-hintergrund')) return;
+  await aufBuehneWarten(true, 120);
+  if (buehneBelegt(true)) return;
   await schriftLaden();
 
   const t = neu[0];

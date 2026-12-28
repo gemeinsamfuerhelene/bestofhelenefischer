@@ -16,19 +16,24 @@ const merken = () => { try { localStorage.setItem(KEY, String(Date.now())); } ca
 
 export function starten(user, profile, seite) {
   const test = new URLSearchParams(location.search).get('praesentation') === '1' && profile?.is_admin;
-  if (test) return warten(() => zeigen(profile));
+  if (test) { window.__praesiAusstehend = true; return warten(() => zeigen(profile)); }
   if (gesehen() || Date.now() >= ENDE) return;
   if (Date.now() >= START) {
     if (RUHIGE_SEITEN.includes(seite)) return hinweis(profile);
+    window.__praesiAusstehend = true;   // Karten-, Ticket- und Rang-Fenster warten, bis die Präsentation vorbei ist
     return warten(() => zeigen(profile));
   }
   // Noch vor Mitternacht: wer online ist, erlebt den Wechsel live (höchstens 6 Stunden im Voraus planen)
   const bis = START - Date.now();
   if (bis > 6 * 3600e3) return;
-  setTimeout(async () => {
-    await verwandlung(true);   // Rot → Winter, live
-    if (RUHIGE_SEITEN.includes(seite)) hinweis(profile, true);
-    else zeigen(profile, true, false);
+  setTimeout(() => {
+    if (!RUHIGE_SEITEN.includes(seite)) window.__praesiAusstehend = true;
+    // läuft gerade die Silvester-Vorschaltseite? Dann erst danach verwandeln
+    warten(async () => {
+      await verwandlung(true);   // Rot → Winter, live
+      if (RUHIGE_SEITEN.includes(seite)) hinweis(profile, true);
+      else zeigen(profile, true, false);
+    }, 0);
   }, bis + 1500);   // kurz nach 0:00, damit der Server schon das neue Datum hat
 }
 
@@ -40,10 +45,12 @@ function verwandeln() {
 }
 
 // Warten, bis andere Vorschaltseiten (Silvester-/Neujahrs-Intro) zu sind
-function warten(fn) {
+function warten(fn, pause = 400) {
   let n = 0;
+  const frei = () => !document.querySelector('.intro, .nji, .sp-hintergrund, .rg-feier, .gs-overlay');
+  if (frei()) return setTimeout(fn, pause);
   const t = setInterval(() => {
-    if (!document.querySelector('.intro, .nji') || ++n > 600) { clearInterval(t); setTimeout(fn, 400); }
+    if (frei() || ++n > 1200) { clearInterval(t); setTimeout(fn, pause); }
   }, 500);
 }
 
@@ -62,7 +69,7 @@ const FOLIEN = (d, name) => [
   { gross: '2027', titel: 'Die Fanwelt hat sich verwandelt', text: `Frohes neues Jahr, ${esc(name)}! ✨ Zum Jahreswechsel haben wir die Fanwelt für dich neu eingerichtet – mit einem neuen Spiel, einem Belohnungspass und einem winterlichen Look. Komm, wir zeigen dir alles!`, deko: 'schnee' },
   { kacheln: 'RÄTSELN', eyebrow: 'Neu · jeden Tag', titel: 'WIR RÄTSELN', text: 'Jeden Tag ein neues Wort rund um Helene und ihre Karriere – Songs, Alben, Tourneen. Du hast <b>6 Versuche</b>. Löst du es, gibt es Sternenstaub, und auf der Tagesrangliste kannst du dich mit allen Fans messen.', link: ['raetseln.html', 'Zum Tageswort'] },
   { symbol: '❄️', eyebrow: 'Saison 1 · bis 28. Februar', titel: 'Der Fanwelt-Pass „Winterzauber“', text: 'Für alles, was du in der Fanwelt machst, bekommst du <b>Fanpunkte</b>: vorbeischauen, rätseln, chatten, abstimmen, Karten sammeln … Mit jedem der <b>30 Level</b> wartet eine Belohnung – Sternenstaub, exklusive Karten, Titel und Rahmen. Auf Level 30: die legendäre Karte und deine Saisonurkunde. <b>Komplett kostenlos.</b>' },
-  { eyebrow: 'Oben rechts', titel: 'Dein Konto mit Checkliste', text: 'Neben dem Menü siehst du jetzt deinen <b>Level-Ring</b> und deinen <b>Fanpunkte-Balken</b>. Ein Klick darauf klappt deine Checkliste auf: was du heute schon geschafft hast, deine Wochenaufgaben und deine Login-Serie. Das 🎁 zeigt dir, wenn eine Belohnung auf dich wartet.', deko: 'konto' },
+  { eyebrow: 'Oben rechts', titel: 'Dein Konto mit Checkliste', text: 'Neben dem Menü siehst du jetzt deinen <b>Level-Ring</b> und deinen <b>Fanpunkte-Balken</b>. Ein Klick darauf klappt deine Checkliste auf: was du heute schon geschafft hast, deine Wochenaufgaben und deine Login-Serie. Das 🎁 zeigt dir, wenn eine Belohnung auf dich wartet. Und dort gestaltest du jetzt auch dein eigenes <b>Profilbild</b> – mit Symbol und Farbe.', deko: 'konto' },
   { symbol: '🔥', eyebrow: 'Dranbleiben lohnt sich', titel: 'Serie, Aufgaben & doppelte Fanpunkte', text: 'Jeder Tag in Folge bringt extra Fanpunkte – und verpasst du mal einen Tag, rettet dich einmal pro Woche der <b>Serienjoker</b>. Schaffst du alle <b>Tagesaufgaben</b>, gibt es einen Bonus, dazu jede Woche neue <b>Wochenaufgaben</b>. Und an den <b>Song-Contest-Showtagen</b> zählt alles doppelt!' },
   { symbol: '🎫', eyebrow: 'Für immer', titel: 'Dein Fanpass-Rang', text: 'Neben der Saison hast du jetzt ein dauerhaftes <b>Fanpass-Level</b> mit 30 Rängen – von „Neuankömmling“ bis „Unendlich“. Alle starten heute gemeinsam bei Rang 1, und alle Fanpunkte aus allen Saisons zählen dafür zusammen. Dein Fanpass hat dazu eine neue Edition: <b>Winterzauber</b>.', link: ['fanpass.html', 'Zu meinem Fanpass'] },
   { bild: 'img/sternenstaub-winter.svg', eyebrow: 'Neuer Name', titel: 'Aus Punkten wird Sternenstaub', text: 'Deine Kartenpunkte heißen ab sofort <b>Sternenstaub</b> ✨ – <b>alles bleibt erhalten</b>, 1 Punkt = 1 Sternenstaub. Sternenstaub bekommst du für Sammelkarten, fürs Tageswort und als Belohnung im Pass.' },
@@ -192,7 +199,7 @@ async function zeigen(profile, live = false, mitVerwandlung = true) {
   const vorher = document.body.style.overflow; document.body.style.overflow = 'hidden';
   const box = el.querySelector('.prs-box');
   let i = 0;
-  const zu = () => { el.remove(); document.body.style.overflow = vorher; cancelAnimationFrame(raf); };
+  const zu = () => { el.remove(); document.body.style.overflow = vorher; cancelAnimationFrame(raf); window.__praesiAusstehend = false; };
   const male = () => {
     const f = folien[i];
     box.innerHTML = `<div class="prs-folie">

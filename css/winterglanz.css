@@ -184,6 +184,7 @@ html[data-theme]:where([data-saison="winterglanz"]) .erfolge-tabs a[aria-current
 :where(html[data-saison="winterglanz"]) .vk{background:linear-gradient(160deg, rgba(31, 61, 111, .55), rgba(7, 15, 29, .75))}
 :where(html[data-saison="winterglanz"]) .konto-ring b{background:#08101d}
 :where(html[data-saison="winterglanz"]) .konto-panel{background:#08101d}
+:where(html[data-saison="winterglanz"]) .konto-lv{box-shadow:0 0 0 2px #08101d}
 
 /* ---- aus themes.css ---- */
 [data-theme="wir"]:where([data-saison="winterglanz"]){--bg:#08101d;--bg-2:#0c1629;--surface:#11203a;--surface-2:#142543;--border:#233b65;--muted:#beceea;--accent:#3871d2;--accent-2:#2251a1;--accent-hover:#89aff0;--accent-soft:rgba(56, 113, 210, .22);--accent-glow:rgba(56, 113, 210, .45);--glow-1:rgba(56, 113, 210, .55);--glow-2:rgba(25, 66, 135, .6);--headline-gradient:linear-gradient(90deg, #ffffff, #e2ebfb)}

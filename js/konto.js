@@ -1,7 +1,8 @@
 // 👤 Konto-Knopf oben rechts (Start · News · Fan-Chat · Konto · Menü)
 // Zeigt Name, Level-Ring und Fanpunkte-Balken; klappt die Checkliste des Fanwelt-Passes auf.
-import { esc, heuteISO } from './app.js';
+import { esc, heuteISO, buehneBelegt } from './app.js';
 import { stufeVon } from './fanpass-stufen.js';
+import { avatarInnen, avatarAttr } from './avatar.js';
 import { passLaden, saisonAktiv, fortschritt, offeneBelohnungen, zahl, tagesHtml, wochenHtml, serieHtml, doppelHtml, PASS_START } from './pass-daten.js';
 
 export async function starten(user, profile, header) {
@@ -25,11 +26,13 @@ export async function starten(user, profile, header) {
     const ring = knopf.querySelector('.konto-ring');
     const balken = knopf.querySelector('.konto-balken');
     knopf.querySelector('.konto-punkt')?.remove();
+    const av = `<b${avatarAttr({ avatar_farbe: profile?.avatar_farbe })}>${avatarInnen(name, profile?.avatar_symbol)}</b>`;
+    ring.innerHTML = av;
     if (aktiv && lv) {
       const p = fortschritt(lv);
       ring.style.setProperty('--p', p);
       ring.classList.add('mit-level');
-      ring.innerHTML = `<b>${Number(lv.level)}</b>`;
+      ring.innerHTML = av + `<i class="konto-lv" aria-hidden="true">${Number(lv.level)}</i>`;
       balken.hidden = false; balken.querySelector('i').style.width = p + '%';
       knopf.setAttribute('aria-label', `Mein Konto: ${name}, Fanwelt-Pass Level ${lv.level}, ${p} Prozent bis zum nächsten Level`);
       const offen = offeneBelohnungen(d).length;
@@ -38,8 +41,9 @@ export async function starten(user, profile, header) {
     const titel = d?.auswahl?.titel ? (d.belohnungen || []).find(b => b.art === 'titel' && b.code === d.auswahl.titel)?.titel?.replace(/^Titel\s*/, '') : '';
     panel.innerHTML = `<div class="container kp-inner">
       <div class="kp-kopf">
-        <span class="konto-ring gross ${aktiv && lv ? 'mit-level' : ''}" style="--p:${aktiv && lv ? fortschritt(lv) : 0}" aria-hidden="true"><b>${aktiv && lv ? Number(lv.level) : esc(name.slice(0, 1).toUpperCase())}</b></span>
+        <span class="konto-ring gross ${aktiv && lv ? 'mit-level' : ''}" style="--p:${aktiv && lv ? fortschritt(lv) : 0}" aria-hidden="true"><b${avatarAttr({ avatar_farbe: profile?.avatar_farbe })}>${avatarInnen(name, profile?.avatar_symbol)}</b>${aktiv && lv ? `<i class="konto-lv">${Number(lv.level)}</i>` : ''}</span>
         <div><p class="kp-name">${esc(name)}</p>
+          ${passZeit ? '<button class="kp-avatar" type="button">🎨 Profilbild gestalten</button>' : ''}
           <p class="kp-sub">${titel ? `<span class="kp-titel">${esc(titel)}</span> · ` : ''}${fp && passZeit ? `Fanpass-Rang <b>${esc(fp.rang)}</b> (Level ${Number(fp.level)})` : 'Mitglied der Fanwelt'}</p></div>
       </div>
       ${aktiv && lv ? `
@@ -57,6 +61,7 @@ export async function starten(user, profile, header) {
       <a class="btn btn-small kp-pass" href="pass.html">Zum Fanwelt-Pass →</a>` : ''}
       ${links()}
     </div>`;
+    panel.querySelector('.kp-avatar')?.addEventListener('click', () => import('./avatar-designer.js').then(m => m.oeffnen(profile, d?.auswahl?.rahmen || null, zeichnen)));
     panel.querySelector('.kp-ab')?.addEventListener('click', e => { e.preventDefault(); header.querySelector('.menue-panel .logout')?.click(); });
   }
 
@@ -94,7 +99,8 @@ function rangPruefen(d) {
   try { localStorage.setItem(KEY, String(Math.max(lv, alt))); } catch {}
   if (!alt || lv <= alt) return;
   const zeigen = () => {
-    if (document.querySelector('.prs, .rg-feier')) return setTimeout(zeigen, 2000);
+    if (document.querySelector('.rg-feier')) return;
+    if (buehneBelegt(true)) return setTimeout(zeigen, 2000);
     const st = stufeVon(lv), neueStufe = stufeVon(alt).name !== st.name;
     const el = document.createElement('div');
     el.className = 'rg-feier'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Neuer Fanpass-Rang');

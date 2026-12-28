@@ -24,6 +24,13 @@ export function fmtDate(d, opts = { day: 'numeric', month: 'long', year: 'numeri
 }
 // Heutiges Datum nach deutscher Zeit (YYYY-MM-DD)
 export const heuteISO = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
+// 🎭 Eine Bühne für alle Fenster: Pop-ups (Karten, Tickets, Herzen, Rang) warten, bis Vorschaltseiten,
+//    Neujahrs-Präsentation & Co. zu sind – so überlappt nie etwas.
+export const BUEHNE = '.intro, .nji, .prs, .prs-wandel, .rg-feier, .gs-overlay';
+export const buehneBelegt = (mitPopups = true) => !!window.__praesiAusstehend || !!document.querySelector(BUEHNE + (mitPopups ? ', .sp-hintergrund' : ''));
+export async function aufBuehneWarten(mitPopups = true, maxSek = 600) {
+  for (let i = 0; i < maxSek * 2 && buehneBelegt(mitPopups); i++) await new Promise(r => setTimeout(r, 500));
+}
 // ✨ Ab 1.1.2027 heißen die Kartenpunkte „Sternenstaub“ (update-146)
 export const sternenstaubZeit = () => heuteISO() >= '2027-01-01';
 export const pktWort = (dativ = false) => sternenstaubZeit() ? 'Sternenstaub' : dativ ? 'Punkten' : 'Punkte';

@@ -1,5 +1,6 @@
 import { zeigeMitglied } from '../mitglied.js';
 import { rahmenAttr, titelHtml } from '../pass-rahmen.js';
+import { avatarAttr, avatarInnen } from '../avatar.js';
 import { supabase, initLayout, configured, esc, msgHtml, deFehler } from '../app.js';
 import { hinweiseAn, hinweiseSetzen, browserErlaubt } from '../chat-hinweis.js';
 
@@ -18,7 +19,7 @@ const feld = document.getElementById('nachricht');
 const zaehler = document.getElementById('zaehler');
 const neuBtn = document.getElementById('neu');
 const meldung = document.getElementById('chat-msg');
-let AUSWAHL = 'id,text,created_at,user_id,news_id,geburtstag_von,news(titel),profiles(username,is_admin,ist_autor,pass_titel,pass_rahmen)';
+let AUSWAHL = 'id,text,created_at,user_id,news_id,geburtstag_von,news(titel),profiles(username,is_admin,ist_autor,pass_titel,pass_rahmen,avatar_symbol,avatar_farbe)';
 const AUSWAHL_ALT = 'id,text,created_at,user_id,profiles(username,is_admin)';   // falls update-21 noch fehlt
 let letzterTag = '';
 const gemeldet = new Set();   // eigene Meldungen – Fähnchen bleibt markiert
@@ -194,7 +195,7 @@ function nachrichtHtml(n) {
   const darfMelden = !eigen && !profile?.is_admin && !n.profiles?.is_admin;
   const schonGemeldet = gemeldet.has(String(n.id));
   return tagesTrenner(n.created_at) + `<article class="chat-nachricht${eigen ? ' eigen' : ''}${fuerMich ? ' erwaehnt' : ''}" data-id="${n.id}" data-zeit="${n.created_at}">
-    <button class="chat-avatar" type="button" data-profil="${esc(n.user_id)}" tabindex="-1" aria-hidden="true"${rahmenAttr(n.profiles?.pass_rahmen)}>${esc(name.slice(0, 1).toUpperCase())}</button>
+    <button class="chat-avatar" type="button" data-profil="${esc(n.user_id)}" tabindex="-1" aria-hidden="true"${avatarAttr(n.profiles)}>${avatarInnen(name, n.profiles?.avatar_symbol)}</button>
     <div class="chat-blase">
       <header><button class="chat-name" type="button" data-profil="${esc(n.user_id)}" title="Profil von ${esc(name)} ansehen"><strong>${esc(name)}</strong></button>${titelHtml(n.profiles?.pass_titel)}${n.profiles?.is_admin ? '<span class="chat-team">Team</span>' : ''}${n.profiles?.ist_autor ? '<span class="chat-team chat-autor">✒️ Autor/in</span>' : ''}
         <time datetime="${n.created_at}">${uhrzeit(n.created_at)}</time>
@@ -227,6 +228,7 @@ async function laden() {
   (meine || []).forEach(m => m.nachricht_id && gemeldet.add(String(m.nachricht_id)));
   const laden = () => supabase.from('chat_nachrichten').select(AUSWAHL).order('created_at', { ascending: false }).limit(100);
   let { data, error } = await laden();
+  if (error && /avatar_|permission denied/i.test(error.message || '') && AUSWAHL.includes(',avatar_symbol')) { AUSWAHL = AUSWAHL.replace(',avatar_symbol,avatar_farbe', ''); ({ data, error } = await laden()); }   // update-149 fehlt noch
   if (error && /pass_titel|pass_rahmen|permission denied/i.test(error.message || '') && AUSWAHL.includes(',pass_titel')) { AUSWAHL = AUSWAHL.replace(',pass_titel,pass_rahmen', ''); ({ data, error } = await laden()); }   // update-148 fehlt noch
   if (error && /ist_autor|permission denied/i.test(error.message || '') && AUSWAHL.includes(',ist_autor')) { AUSWAHL = AUSWAHL.replace(',ist_autor', ''); ({ data, error } = await laden()); }   // update-90 fehlt noch
   if (error && /geburtstag_von/i.test(error.message || '')) { AUSWAHL = AUSWAHL.replace(',geburtstag_von', ''); ({ data, error } = await laden()); }   // update-100 fehlt noch

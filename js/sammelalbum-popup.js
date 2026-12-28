@@ -3,7 +3,7 @@
 // zählt den heutigen Besuch und meldet nur Karten, die noch nie gezeigt wurden.
 // Nach Aktionen (Top-Liste gespeichert, Stimme abgegeben …) feuern die Seiten
 // das Ereignis „fanwelt:aktion“ – dann wird sofort erneut geprüft.
-import { supabase, esc, pktWort } from './app.js';
+import { supabase, esc, pktWort, aufBuehneWarten } from './app.js';
 import { karteHtml, drehkarteHtml, sternenstaub, RUECKSEITE_BILD, jingle, tonAn, tonSetzen } from './sammelkarte.js';
 
 let warteschlange = [], gezeigt = [], offen = false, name = '', letztePruefung = 0, laeuft = false;
@@ -68,6 +68,7 @@ async function zeigen() {
   const g = warteschlange.shift();
   if (!g) { offen = false; return; }
   offen = true;
+  await aufBuehneWarten(false);   // erst nach Präsentation, Vorschaltseiten & Co.
   await vorladen([RUECKSEITE_BILD, ...g.karten.map(k => k.bild_url)]);
   const gruppe = g.karten;
   gezeigt.push(...gruppe.map(k => k.id));

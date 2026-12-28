@@ -2867,3 +2867,13 @@ html[data-theme] .kp-links a { color: #fff; text-decoration: none; font-size: .9
 .pass-titel { display: inline-block; margin-left: .4rem; padding: .05rem .5rem; border-radius: 999px; font-size: .68rem; font-weight: 700; letter-spacing: .04em;
   color: #cfe4ff; border: 1px solid rgba(207, 228, 255, .45); background: rgba(120, 165, 235, .15); vertical-align: .1em; white-space: nowrap; }
 .ml-karte .pass-titel { margin: .2rem 0 0; }
+/* 🎨 Avatar (update-149) */
+.av-sym { display: grid; place-items: center; width: 100%; height: 100%; }
+.av-sym svg { width: 56%; height: 56%; }
+.konto-ring { position: relative; }
+.konto-ring b { overflow: hidden; }
+.konto-lv { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 999px;
+  background: linear-gradient(180deg, #fff3c4, #c99a3c); color: #2a1a00; font-style: normal; font-size: .62rem; font-weight: 800; line-height: 1; box-shadow: 0 0 0 2px #1a0407; }
+.konto-ring.gross .konto-lv { min-width: 24px; height: 24px; font-size: .8rem; }
+.kp-avatar { margin-top: .35rem; padding: .3rem .8rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .4); background: rgba(255, 255, 255, .06); color: #fff; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.kp-avatar:hover { background: rgba(255, 255, 255, .14); }

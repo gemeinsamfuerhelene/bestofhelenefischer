@@ -3,7 +3,7 @@
 //  – einmal pro Besuch eine Vorseite mit Cover, Countdown und „Jetzt abstimmen“ (kleiner Link „Diesmal nicht“)
 //  – auf allen Seiten ein goldener Hinweis-Balken oben
 // Zum Testen als Admin: beliebige Seite mit ?hfsc-erinnerung (zeigt die nächste Runde, nichts wird gespeichert)
-import { supabase, esc, safeUrl } from './app.js';
+import { supabase, esc, safeUrl, aufBuehneWarten } from './app.js';
 
 const AUSNAHMEN = ['song-contest.html', 'login.html', 'ticket.html', 'datenschutz.html', 'impressum.html', 'neujahr.html', 'passwort.html'];
 const CACHE = 'hfsc-offen';            // sessionStorage: { t, runde } – 10 Minuten gültig, nach dem Abstimmen gelöscht
@@ -60,7 +60,8 @@ async function vorseite(r, probe) {
     const c = l.find(x => x.typ === 'Studioalbum') || l[0];
     if (c) cover = { url: safeUrl(c.cover_url), label: c.label };
   }
-  if (document.querySelector('.intro')) return;
+  await aufBuehneWarten(false, 300);   // Neujahrs-Präsentation & Co. zuerst
+  if (document.querySelector('.intro, .prs, .prs-wandel')) return;
   const farbe = esc(r.farbe || '#f3dc8c');
   const el = document.createElement('div');
   el.className = 'intro hfe';

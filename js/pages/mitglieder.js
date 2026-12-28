@@ -2,6 +2,7 @@
 // alles andere zeigt jedes Mitglied selbst im Steckbrief frei.
 import { supabase, initLayout, esc, msgHtml } from '../app.js';
 import { rahmenAttr, titelHtml } from '../pass-rahmen.js';
+import { avatarAttr, avatarInnen } from '../avatar.js';
 
 const root = document.getElementById('mitglieder');
 await initLayout({ requireLogin: true });
@@ -36,7 +37,7 @@ function zeigen() {
   const liste = data.filter(m => !q || (m.username || '').toLowerCase().includes(q) || String(m.nummer).padStart(4, '0').includes(q))
     .sort((a, b) => sort === 'name' ? (a.username || '').localeCompare(b.username || '', 'de') : a.nummer - b.nummer);
   raster.innerHTML = liste.map(m => `<li><a class="ml-karte${m.eigenes ? ' ml-ich' : ''}" href="mitglied.html?nr=${m.nummer}">
-      <span class="ml-avatar" aria-hidden="true"${rahmenAttr(m.pass_rahmen)}>${esc((m.username || '?').slice(0, 1).toUpperCase())}</span>
+      <span class="ml-avatar" aria-hidden="true"${avatarAttr(m)}>${avatarInnen(m.username, m?.avatar_symbol)}</span>
       <span class="ml-name">${esc(m.username || 'Fan')}${m.team ? ' <span class="chat-team">Team</span>' : ''}${m.autor ? ' ' : ''}${m.autor ? '<span class="chat-team chat-autor">✒️ Autor/in</span>' : ''}${m.geburtstag ? ' <span class="chat-team geb-badge" title="Hat heute Geburtstag!">🎂 Geburtstag</span>' : ''}${m.eigenes ? ' <span class="ml-du">Du</span>' : ''}</span>${titelHtml(m.pass_titel)}
       <span class="ml-nr">${nr(m.nummer)}</span>
       ${m.karten != null ? `<span class="ml-karten">✦ ${m.karten} Karten</span>` : ''}
