@@ -1,6 +1,7 @@
 // 👤 Konto-Knopf oben rechts (Start · News · Fan-Chat · Konto · Menü)
 // Zeigt Name, Level-Ring und Fanpunkte-Balken; klappt die Checkliste des Fanwelt-Passes auf.
 import { esc, heuteISO } from './app.js';
+import { stufeVon } from './fanpass-stufen.js';
 import { passLaden, saisonAktiv, fortschritt, offeneBelohnungen, zahl, tagesHtml, wochenHtml, serieHtml, doppelHtml, PASS_START } from './pass-daten.js';
 
 export async function starten(user, profile, header) {
@@ -81,5 +82,42 @@ export async function starten(user, profile, header) {
   window.addEventListener('fanwelt:neujahr', async () => { passZeit = true; d = await passLaden({ frisch: true }); zeichnen(); });
 
   zeichnen();
-  if (passZeit) { d = await passLaden(); zeichnen(); }
+  if (passZeit) { d = await passLaden(); zeichnen(); rangPruefen(d); }
+}
+
+// 🎉 Neuer Fanpass-Rang? Einmal feiern (merkt sich den zuletzt gefeierten Rang im Browser)
+function rangPruefen(d) {
+  const lv = Number(d?.fanpass?.level || 0);
+  if (!lv || !saisonAktiv(d) || d.vorschau) return;
+  const KEY = 'fanwelt-rang-gesehen';
+  let alt = 0; try { alt = Number(localStorage.getItem(KEY) || 0); } catch {}
+  try { localStorage.setItem(KEY, String(Math.max(lv, alt))); } catch {}
+  if (!alt || lv <= alt) return;
+  const zeigen = () => {
+    if (document.querySelector('.prs, .rg-feier')) return setTimeout(zeigen, 2000);
+    const st = stufeVon(lv), neueStufe = stufeVon(alt).name !== st.name;
+    const el = document.createElement('div');
+    el.className = 'rg-feier'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Neuer Fanpass-Rang');
+    el.innerHTML = `<style>
+.rg-feier{position:fixed;inset:0;z-index:260;display:grid;place-items:center;padding:1rem;background:rgba(2,6,18,.78);backdrop-filter:blur(4px);animation:rg-ein .3s}
+.rg-box{width:min(420px,100%);padding:2rem 1.5rem;border-radius:24px;text-align:center;color:#fff;background:radial-gradient(120% 100% at 50% 0%,#2c4a8a,#0b1530);border:2px solid ${st.akzent};box-shadow:0 0 70px ${st.akzent}66;animation:rg-pop .6s cubic-bezier(.2,1.4,.4,1)}
+.rg-plakette{display:grid;place-items:center;width:96px;height:96px;margin:0 auto .8rem;border-radius:50%;background:linear-gradient(180deg,${st.plakette[0]},${st.plakette[1]});color:${st.schrift};border:4px solid ${st.ring[1]};box-shadow:0 0 30px ${st.akzent};font:800 2.4rem/1 system-ui,sans-serif}
+.rg-eyebrow{margin:0;font-size:.75rem;letter-spacing:.3em;font-weight:800;text-transform:uppercase;color:${st.akzent}}
+html .rg-feier .rg-rang{margin:.3rem 0 .4rem!important;font-family:var(--font-script,cursive);font-size:2.6rem!important;line-height:1.15;color:${st.akzent}}
+.rg-box p{margin:.4rem 0}.rg-knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1.2rem}
+@keyframes rg-ein{from{opacity:0}}@keyframes rg-pop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rg-feier,.rg-box{animation:none}}</style>
+      <div class="rg-box"><div class="rg-plakette" aria-hidden="true">${lv}</div>
+        <p class="rg-eyebrow">Neuer Fanpass-Rang</p>
+        <p class="rg-rang">${esc(d.fanpass.rang)}</p>
+        <p>Glückwunsch – du bist jetzt <b>Level ${lv}</b> von 30! 🎉</p>
+        ${neueStufe ? `<p>✨ Dein Fanpass ist aufgestiegen in die <b>${esc(st.name)}-Stufe</b> – mit neuem Look!</p>` : '<p>Dein Fanpass zeigt ab sofort deinen neuen Rang.</p>'}
+        <div class="rg-knoepfe"><a class="btn" href="fanpass.html?edition=winter">Neuen Fanpass ansehen</a><button class="btn btn-ghost" type="button">Später</button></div></div>`;
+    document.body.append(el);
+    const zu = () => el.remove();
+    el.querySelector('button').onclick = zu;
+    el.addEventListener('click', e => { if (e.target === el) zu(); });
+    el.querySelector('.btn').focus();
+  };
+  setTimeout(zeigen, 1200);
 }

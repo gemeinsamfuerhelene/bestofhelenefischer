@@ -1,6 +1,7 @@
 // ❄️ Fanpass – Edition „Winterzauber“ (3. Edition, 1.1.–28.2.2027)
 // Mit dauerhaftem Fanpass-Rang, Saison-Level, gewähltem Titel und Rahmen.
 import { rahmenZeichnen } from './pass-rahmen.js';
+import { stufeVon } from './fanpass-stufen.js';
 
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 const SCRIPT = '"Fanwelt Script", Sacramento, "Segoe Script", "Snell Roundhand", "Brush Script MT", cursive';
@@ -50,18 +51,56 @@ export function winterpassZeichnen(ctx, o) {
   ctx.font = `400 64px ${SCRIPT}`; ctx.textAlign = 'center'; ctx.fillStyle = EIS;
   ctx.shadowColor = 'rgba(160,205,255,.8)'; ctx.shadowBlur = 18; ctx.fillText('Winterzauber', W / 2, 410); ctx.shadowBlur = 0;
 
-  // Monogramm mit eisigem Ring
+  // Stufe (alle 5 Ränge edler)
+  const st = stufeVon(o.fanLevel);
+  const nr = Math.ceil((o.fanLevel || 1) / 5);   // 1 … 6
+  const verlauf = (x0, y0, x1, y1, farben) => { const v = ctx.createLinearGradient(x0, y0, x1, y1); farben.forEach((f, i) => v.addColorStop(i / (farben.length - 1), f)); return v; };
+  // Innere Zierlinie ab Silber, Eck-Ornamente ab Gold, Steine ab Saphir
+  if (nr >= 2) {
+    ctx.save(); ctx.strokeStyle = verlauf(0, 0, W, H, st.ring); ctx.lineWidth = nr >= 3 ? 3 : 2; ctx.globalAlpha = .9;
+    ctx.beginPath(); ctx.roundRect(40, 40, W - 80, H - 80, 40); ctx.stroke();
+    if (nr >= 3) { ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(50, 50, W - 100, H - 100, 34); ctx.stroke(); }
+    if (nr >= 3) for (const [x, y, rx, ry] of [[40, 40, 1, 1], [W - 40, 40, -1, 1], [40, H - 200, 1, -1], [W - 40, H - 200, -1, -1]]) {
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + rx * 10, y + ry * 90); ctx.quadraticCurveTo(x + rx * 10, y + ry * 10, x + rx * 90, y + ry * 10); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + rx * 30, y + ry * 30, 6, 0, 7); ctx.fillStyle = st.stein || st.akzent; ctx.fill();
+      if (st.stein) { ctx.shadowColor = st.stein; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(x + rx * 30, y + ry * 30, 6, 0, 7); ctx.fill(); ctx.shadowBlur = 0; }
+    }
+    ctx.restore();
+  }
+  // Monogramm mit Stufen-Ring
   const cy = 620;
+  if (nr >= 5) {   // Diamant & Legende: Strahlenkranz
+    ctx.save(); ctx.translate(W / 2, cy);
+    for (let i = 0; i < 24; i++) { ctx.rotate(Math.PI / 12); ctx.fillStyle = `rgba(255,255,255,${i % 2 ? .08 : .16})`; ctx.beginPath(); ctx.moveTo(-10, -180); ctx.lineTo(0, -260 - (i % 2) * 30); ctx.lineTo(10, -180); ctx.fill(); }
+    ctx.restore();
+  }
   ctx.beginPath(); ctx.arc(W / 2, cy, 150, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
-  ctx.beginPath(); ctx.arc(W / 2, cy, 172, 0, Math.PI * 2); ctx.strokeStyle = EIS; ctx.lineWidth = 4; ctx.shadowColor = EIS; ctx.shadowBlur = 20; ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.save(); ctx.shadowColor = st.akzent; ctx.shadowBlur = 22;
+  ctx.beginPath(); ctx.arc(W / 2, cy, 172, 0, Math.PI * 2); ctx.strokeStyle = verlauf(W / 2 - 172, cy - 172, W / 2 + 172, cy + 172, st.ring); ctx.lineWidth = 3 + nr * 1.5; ctx.stroke();
+  if (nr >= 3) { ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(W / 2, cy, 186 + nr, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.restore();
+  if (st.stein && nr >= 4) for (let i = 0; i < 8; i++) {   // Steine rund um den Ring
+    const a = i * Math.PI / 4 - Math.PI / 2, x = W / 2 + Math.cos(a) * 172, y = cy + Math.sin(a) * 172;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillStyle = st.stein; ctx.shadowColor = st.stein; ctx.shadowBlur = 12;
+    ctx.fillRect(-7, -7, 14, 14); ctx.restore();
+  }
   o.monogramm(ctx, W, cy, 146, '#1f3a72');
-  // Level-Plakette am Monogramm
+  // Level-Plakette am Monogramm (Farbe nach Stufe)
   if (o.fanLevel) {
+    ctx.save();
     ctx.beginPath(); ctx.arc(W / 2 + 128, cy + 118, 54, 0, Math.PI * 2);
-    const gg = ctx.createLinearGradient(0, cy + 64, 0, cy + 172); gg.addColorStop(0, '#fff3c4'); gg.addColorStop(1, '#c99a3c');
-    ctx.fillStyle = gg; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = '#2a1a00'; ctx.textAlign = 'center'; ctx.font = `700 18px ${SANS}`; ctx.fillText('LEVEL', W / 2 + 128, cy + 104);
+    ctx.fillStyle = verlauf(0, cy + 64, 0, cy + 172, st.plakette); ctx.shadowColor = st.akzent; ctx.shadowBlur = nr >= 3 ? 18 : 0; ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = verlauf(0, cy + 64, 0, cy + 172, st.ring); ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = st.schrift; ctx.textAlign = 'center'; ctx.font = `700 18px ${SANS}`; ctx.fillText('LEVEL', W / 2 + 128, cy + 104);
     ctx.font = `800 40px ${SANS}`; ctx.fillText(String(o.fanLevel), W / 2 + 128, cy + 146);
+    ctx.restore();
+  }
+  if (st.krone) {   // Legende: goldene Krone auf der Level-Plakette
+    const kx = W / 2 + 128, ky = cy + 74;
+    ctx.save(); ctx.translate(kx, ky); ctx.scale(.8, .8); ctx.translate(-kx, -ky); ctx.fillStyle = verlauf(0, ky - 60, 0, ky + 10, ['#fffaf0', '#f3dc8c', '#a8741f']); ctx.shadowColor = '#f3dc8c'; ctx.shadowBlur = 20;
+    ctx.beginPath(); ctx.moveTo(kx - 70, ky + 10); ctx.lineTo(kx - 80, ky - 40); ctx.lineTo(kx - 40, ky - 12); ctx.lineTo(kx, ky - 58); ctx.lineTo(kx + 40, ky - 12); ctx.lineTo(kx + 80, ky - 40); ctx.lineTo(kx + 70, ky + 10); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.fillStyle = '#ffffff'; for (const dx of [-80, 0, 80]) { ctx.beginPath(); ctx.arc(kx + dx, ky - (dx ? 40 : 58), 7, 0, 7); ctx.fill(); }
+    ctx.restore();
   }
 
   // Name + Titel + Rang
@@ -70,7 +109,7 @@ export function winterpassZeichnen(ctx, o) {
   ctx.fillText(o.username, W / 2, 900);
   if (o.titel) { ctx.font = `600 30px ${SANS}`; ctx.fillStyle = GOLD; gesperrt(ctx, '❄ ' + o.titel.toUpperCase() + ' ❄', W / 2, 952, 5); }
   ctx.textAlign = 'center';
-  ctx.font = `400 58px ${SCRIPT}`; ctx.fillStyle = EIS; ctx.fillText(o.rang || 'Neuankömmling', W / 2, o.titel ? 1028 : 990);
+  ctx.font = `400 58px ${SCRIPT}`; ctx.fillStyle = nr >= 3 ? st.akzent : EIS; ctx.fillText(o.rang || 'Neuankömmling', W / 2, o.titel ? 1028 : 990);
 
   // Felder: Mitglied seit · Nr. · Saison-Level
   const fy = 1080, fw = W - 2 * P;
@@ -99,8 +138,8 @@ export function winterpassZeichnen(ctx, o) {
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, H - fh, W, fh);
   ctx.fillStyle = '#1f3a72'; ctx.textAlign = 'left';
   ctx.font = `600 40px ${SANS}`; ctx.fillText('helene-fanwelt.de', P, H - fh + 74);
-  ctx.font = `400 22px ${SANS}`; ctx.fillText('INOFFIZIELLE FANSEITE · SAISON 1', P, H - fh + 116);
-  ctx.textAlign = 'right'; ctx.font = `400 50px ${SCRIPT}`; ctx.fillText('Gemeinsam für Helene', W - P, H - fh + 100);
+  ctx.font = `600 20px ${SANS}`; ctx.fillText(`${st.name.toUpperCase()}-STUFE · INOFFIZIELLE FANSEITE`, P, H - fh + 114);
+  ctx.textAlign = 'right'; ctx.font = `400 44px ${SCRIPT}`; ctx.fillText('Gemeinsam für Helene', W - P, H - fh + 76);
   ctx.textAlign = 'left';
   ctx.restore();
   if (o.rahmen) rahmenZeichnen(ctx, o.rahmen, 0, 0, W, H, 56, 22);
