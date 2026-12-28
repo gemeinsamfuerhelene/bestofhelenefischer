@@ -74,7 +74,7 @@ root.innerHTML = `
         <h2>🎫 Mein Fanpass-Level</h2>
         <p class="fp-rang-zeile"><span class="fp-rang-name">${esc(pd.fanpass.rang)}</span><span>Level <b>${Number(pd.fanpass.level)}</b> von 30</span></p>
         ${pd.fanpass.naechste_schwelle ? `<div class="pa-balken"><i style="width:${Math.round(100 * (pd.fanpass.exp - pd.fanpass.schwelle) / Math.max(1, pd.fanpass.naechste_schwelle - pd.fanpass.schwelle))}%"></i></div>
-        <p class="meta">${zahl(pd.fanpass.exp)} Fanpunkte seit deinem Beitritt · noch ${zahl(pd.fanpass.naechste_schwelle - pd.fanpass.exp)} bis „${esc(pd.fanpass.naechster_rang)}“</p>` : '<p>Höchster Rang erreicht! 💫</p>'}
+        <p class="meta">${zahl(pd.fanpass.exp)} Fanpunkte insgesamt · noch ${zahl(pd.fanpass.naechste_schwelle - pd.fanpass.exp)} bis „${esc(pd.fanpass.naechster_rang)}“</p>` : '<p>Höchster Rang erreicht! 💫</p>'}
         <p class="meta">Fanpunkte sammelst du mit allem, was du in der Fanwelt machst – Details im <a href="pass.html">Fanwelt-Pass</a>.</p>
       </section>` : ''}
       ${weihnachtszeit || winterzeit ? `<section class="card pad fp-edition">

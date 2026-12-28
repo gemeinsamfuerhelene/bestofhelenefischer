@@ -7,7 +7,7 @@
 --  • 30 Level, Login-Serie mit Serienjoker (1 pro Woche), Tages- und
 --    Wochenaufgaben, doppelte EXP an Song-Contest-Showtagen
 --  • Belohnungen zum Abholen: Sternenstaub, Sammelkarten, Titel, Rahmen, Urkunde
---  • Dauerhaftes Fanpass-Level (Ränge 1–30) aus allen EXP seit Beitritt
+--  • Dauerhaftes Fanpass-Level (Ränge 1–30) aus allen Fanpunkten aller Saisons – alle starten bei Rang 1
 --  • Sammelkarte „Wintereinzug“: um Mitternacht für alle + Neuanmeldungen bis 31.1.
 --  • Um Mitternacht wird außerdem WIR RÄTSELN automatisch für alle freigeschaltet
 --  • Alles startet automatisch am 1.1.2027 um 0:00 Uhr (vorher nur für Admins sichtbar)
@@ -320,19 +320,12 @@ language sql stable security definer set search_path = public as $$
    order by von desc limit 1;
 $$;
 
--- ---------- 7) Dauerhaftes Fanpass-Level: alle EXP seit Beitritt ----------
--- Vor der ersten Saison zählen die Tages-EXP (ohne Wochenaufgaben/Doppel-EXP), danach jede Saison komplett.
+-- ---------- 7) Dauerhaftes Fanpass-Level: alle Fanpunkte aus allen Saisons ----------
+-- Mit dem Pass starten alle gemeinsam bei Rang 1 – was vor der ersten Saison war, zählt nicht mit.
 create or replace function public.fanpass_exp(p_user uuid) returns int
 language plpgsql stable security definer set search_path = public as $$
-declare s public.pass_saisons; erste public.pass_saisons; summe int := 0; beitritt date;
+declare s public.pass_saisons; summe int := 0;
 begin
-  select * into erste from public.pass_saisons where aktiv order by von limit 1;
-  if not found then return 0; end if;
-  select (created_at at time zone 'Europe/Berlin')::date into beitritt from public.profiles where id = p_user;
-  if beitritt is not null and beitritt < erste.von then
-    s := erste; s.von := beitritt; s.bis := erste.von - 1; s.wochenaufgaben := '[]'; s.doppel_tage := '{}'; s.doppel_hfsc := false;
-    summe := summe + (public.pass_rechnen(p_user, s, false) ->> 'exp')::int;
-  end if;
   for s in select * from public.pass_saisons where aktiv and von <= public.sammel_heute() order by von loop
     summe := summe + (public.pass_rechnen(p_user, s, false) ->> 'exp')::int;
   end loop;

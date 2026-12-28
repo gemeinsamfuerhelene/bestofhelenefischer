@@ -120,7 +120,7 @@ function zeichnen() {
 
   <section class="card pad ps-rang">
     <h2>🎫 Dein Fanpass-Rang</h2>
-    <p>Neben der Saison hast du ein <b>dauerhaftes Fanpass-Level</b>: Es zählen alle Fanpunkte seit deinem Beitritt – auch alles, was du vor dem Pass schon gemacht hast.</p>
+    <p>Neben der Saison hast du ein <b>dauerhaftes Fanpass-Level</b>: Alle Fanpunkte aus allen Saisons zählen dafür zusammen – er wächst also mit jeder Saison weiter und geht nie verloren. Mit dem Start des Passes beginnen alle gemeinsam bei Rang 1.</p>
     <div class="ps-rang-zeile"><span class="ps-rang-name">${esc(fp?.rang || '')}</span><span>Level <b>${Number(fp?.level || 1)}</b> von 30</span></div>
     ${fp?.naechste_schwelle ? `<div class="pa-balken"><i style="width:${Math.round(100 * (fp.exp - fp.schwelle) / Math.max(1, fp.naechste_schwelle - fp.schwelle))}%"></i></div>
       <p class="kp-klein">${zahl(fp.exp)} Fanpunkte · noch ${zahl(fp.naechste_schwelle - fp.exp)} bis „${esc(fp.naechster_rang)}“</p>` : '<p>Höchster Rang erreicht – <b>Unendlich</b>! 💫</p>'}
