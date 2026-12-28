@@ -1,0 +1,233 @@
+/* =====================================================================
+   ❄️ WINTERGLANZ – Saison-Design 1.1.–28.2. (automatisch per js/theme.js)
+   Erzeugt aus style.css/themes.css/einheitlich.css: alle Rottöne → Winterblau.
+   Gold und Weiß bleiben. Ganz unten: Extras (Schnee, Glanz).
+   ===================================================================== */
+
+/* ---- aus style.css ---- */
+:where(html[data-saison="winterglanz"]) .intro{background:radial-gradient(1100px 800px at 30% 30%, #3870ce 0%, #2453a3 45%, #0c2146 100%)}
+:where(html[data-saison="winterglanz"]) .intro-cover{box-shadow:0 30px 80px rgba(6, 20, 44, .55)}
+:where(html[data-saison="winterglanz"]) .intro-countdown > div{background:rgba(8, 30, 67, .25)}
+:where(html[data-saison="winterglanz"]) .intro .btn.intro-weiter{color:#204b93;box-shadow:0 10px 30px rgba(6, 20, 44, .35)}
+:where(html[data-saison="winterglanz"]) .intro .btn.intro-weiter:hover{background:#eaf1fc;color:#204b93}
+:where(html[data-saison="winterglanz"]) .art-badge.tv{color:#1b4181}
+:where(html[data-saison="winterglanz"]) .cover-bild{box-shadow:0 14px 34px rgba(4, 15, 33, .55)}
+:where(html[data-saison="winterglanz"]) .cover-karte:hover .cover-bild{box-shadow:0 20px 44px rgba(4, 15, 33, .7)}
+:where(html[data-saison="winterglanz"]) .cover-platzhalter{background:radial-gradient(120% 90% at 30% 20%, #3870ce 0%, #204c97 55%, #0e2751 100%)}
+:where(html[data-saison="winterglanz"]) .album-dialog::backdrop{background:rgba(1, 5, 11, .75)}
+:where(html[data-saison="winterglanz"]) .dlg-cover .cover-bild{box-shadow:0 24px 60px rgba(4, 15, 33, .7)}
+:where(html[data-saison="winterglanz"]) .chart-tooltip{color:#0d2142}
+:where(html[data-saison="winterglanz"]) .chart-tooltip span{color:#505e75}
+:where(html[data-saison="winterglanz"]) .chat-nachricht.eigen .chat-avatar{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .chat-team{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .chat-loeschen:hover, :where(html[data-saison="winterglanz"]) .chat-loeschen:focus-visible{color:#b9cff6;background:rgba(123, 166, 239, .14)}
+:where(html[data-saison="winterglanz"]) .nav-badge{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .chat-toast{color:#09172f}
+:where(html[data-saison="winterglanz"]) .chat-toast .meta{color:#314464}
+:where(html[data-saison="winterglanz"]) .chat-toast strong{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .chat-toast > span:last-child{color:#09172f}
+:where(html[data-saison="winterglanz"]) .nav-toggle .nav-badge{box-shadow:0 0 0 2px #1e478c}
+:where(html[data-saison="winterglanz"]) .melden-dialog::backdrop{background:rgba(1, 5, 11, .75)}
+:where(html[data-saison="winterglanz"]) .meldung-grund{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .tab.active .nav-badge{background:#1e478c}
+:where(html[data-saison="winterglanz"]) .sort-btn.aktiv .pfeil{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .news-kopf{background:#0f2854}
+:where(html[data-saison="winterglanz"]) .news-grafik{background:radial-gradient(120% 140% at 85% 10%, #3870ce 0%, #2453a3 45%, #0f2854 100%)}
+:where(html[data-saison="winterglanz"]) .news-thema{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .hdz-bild{background:#0f2854}
+:where(html[data-saison="winterglanz"]) .hdz-platzhalter{background:radial-gradient(120% 140% at 80% 10%, #3870ce 0%, #2453a3 45%, #0f2854 100%)}
+:where(html[data-saison="winterglanz"]) .einl-status.ok{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .menue-knopf:hover, :where(html[data-saison="winterglanz"]) .site-header.menue-offen .menue-knopf{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .menue-knopf .menue-punkt{box-shadow:0 0 0 2px #08101d}
+:where(html[data-saison="winterglanz"]) .menue-panel{background:#08101d}
+:where(html[data-saison="winterglanz"]) .menue-panel::before{background:radial-gradient(600px 300px at 85% 0%, rgba(56, 112, 206, .22), transparent 70%)}
+:where(html[data-saison="winterglanz"]) .menue-gruppe summary{color:#b9cff6}
+:where(html[data-saison="winterglanz"]) .menue-gruppe a[aria-current="page"] .menue-name::after{color:#b9cff6}
+:where(html[data-saison="winterglanz"]) .gast-zahlen{background:radial-gradient(120% 160% at 85% 0%, #3870ce 0%, #2453a3 45%, #0f2854 100%)}
+html[data-theme]:where([data-saison="winterglanz"]) .gast-faq summary:hover{color:#b9cff6}
+:where(html[data-saison="winterglanz"]) .gast-termin-datum{color:#b9cff6}
+:where(html[data-saison="winterglanz"]) .vt-countdown-box{background:radial-gradient(120% 160% at 85% 0%, #3870ce 0%, #2453a3 45%, #0f2854 100%)}
+:where(html[data-saison="winterglanz"]) .vt-punkt{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .vt-platz.belegt .vt-platz-nr{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .vt-song.gewaehlt{color:#1e478c}
+:where(html[data-saison="winterglanz"]) .vt-podest-platz.vt-top1{background:radial-gradient(120% 160% at 85% 0%, #3870ce 0%, #2453a3 45%, #0f2854 100%)}
+:where(html[data-saison="winterglanz"]) .vt-banner{background:radial-gradient(120% 200% at 90% 0%, #3870ce 0%, #2453a3 45%, #0f2854 100%)}
+@media (max-width: 900px){
+:where(html[data-saison="winterglanz"]) .vt-leiste{background:#08101d}
+}
+:where(html[data-saison="winterglanz"]) .vt-intro-regeln b{color:#204b93}
+:where(html[data-saison="winterglanz"]) .chat-news a{background:linear-gradient(135deg, #285cb4, #1b4181);box-shadow:0 10px 30px rgba(8, 30, 67, .35)}
+:where(html[data-saison="winterglanz"]) .chat-news .chat-loeschen{color:#204b93}
+:where(html[data-saison="winterglanz"]) .ueber-ruth{background:linear-gradient(135deg, #285cb4, #1b4181)}
+:where(html[data-saison="winterglanz"]) .rk-slot.voll{border-color:rgba(56, 112, 206, .45);background:rgba(40, 92, 180, .14)}
+:where(html[data-saison="winterglanz"]) .rk-slot.rk-podest.voll{background:linear-gradient(135deg, #285cb4, #1b4181)}
+:where(html[data-saison="winterglanz"]) .rk-teil{color:#1b4181}
+:where(html[data-saison="winterglanz"]) .rk-teil.gewaehlt{outline:3px solid #d7e4fa;background:#ebf2fd}
+:where(html[data-saison="winterglanz"]) .ueber-gast .ueber-sicherheit{border:1px solid rgba(56, 112, 206, .45);background:rgba(40, 92, 180, .12)}
+:where(html[data-saison="winterglanz"]) .ueber-punkte li::before{color:#204b93}
+:where(html[data-saison="winterglanz"]) .mg-dialog::backdrop{background:rgba(1, 5, 11, .7)}
+:where(html[data-saison="winterglanz"]) .mg-avatar{background:linear-gradient(135deg, #285cb4, #1b4181)}
+:where(html[data-saison="winterglanz"]) .mg-tabs button[aria-selected="true"]{color:#1b4181}
+:where(html[data-saison="winterglanz"]) .mg-top li.mg-podest{background:linear-gradient(135deg, #285cb4, #1b4181)}
+:where(html[data-saison="winterglanz"]) .mg-zitat{border-left:3px solid #3870ce}
+:where(html[data-saison="winterglanz"]) .rk-gross::backdrop{background:rgba(1, 5, 11, .85)}
+:where(html[data-saison="winterglanz"]) .rk-gross .mg-zu{color:#1b4181}
+:where(html[data-saison="winterglanz"]) .fp-zoom input[type=range]{accent-color:#3870ce}
+:where(html[data-saison="winterglanz"]) .mi-frage{background:linear-gradient(140deg, #285cb4, #15356d)}
+:where(html[data-saison="winterglanz"]) .mb-band{color:#204b93}
+:where(html[data-saison="winterglanz"]) .mb-chip, html[data-theme]:where([data-saison="winterglanz"]) .mb-chips a.mb-chip{color:#204b93 !important}
+html[data-theme]:where([data-saison="winterglanz"]) .erfolge-tabs a[aria-current="page"], :where(html[data-saison="winterglanz"]) .erfolge-tabs a[aria-current="page"]{color:#204b93}
+:where(html[data-saison="winterglanz"]) .mp-anzahl{color:#204b93}
+:where(html[data-saison="winterglanz"]) .gp-zahl{color:#204b93}
+:where(html[data-saison="winterglanz"]) .sk{--kf:#2454a6}
+:where(html[data-saison="winterglanz"]) .sa-aktion{color:#cad9f1}
+:where(html[data-saison="winterglanz"]) .sp-hintergrund{background:radial-gradient(circle at 50% 40%, rgba(22, 54, 108, .7), rgba(2, 6, 11, .92))}
+:where(html[data-saison="winterglanz"]) .sp-fenster{background:radial-gradient(130% 70% at 50% 0%, #214b93, #102851 60%, #09172f)}
+:where(html[data-saison="winterglanz"]) .sp-eyebrow{color:#cad9f1}
+:where(html[data-saison="winterglanz"]) .sp-text{color:#beceea}
+:where(html[data-saison="winterglanz"]) .sp-punkte{color:#204b93}
+:where(html[data-saison="winterglanz"]) .sp-zu{color:#beceea}
+:where(html[data-saison="winterglanz"]) .sk-rueck .sk-rahmen{background:repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 1px, transparent 1px 11px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.05) 0 1px, transparent 1px 11px),
+    radial-gradient(circle at 50% 42%, #2454a6 0%, #153263 55%, #0a1b38 100%)}
+:where(html[data-saison="winterglanz"]) .sk-rueck-mit-bild .sk-rahmen{background:#2454a6}
+:where(html[data-saison="winterglanz"]) .ml-karte{background:linear-gradient(180deg, rgba(36, 84, 166, .35), rgba(10, 26, 52, .55))}
+:where(html[data-saison="winterglanz"]) .ml-avatar, :where(html[data-saison="winterglanz"]) .sb-avatar{color:#204b93}
+:where(html[data-saison="winterglanz"]) .ml-karten{color:#cad9f1}
+:where(html[data-saison="winterglanz"]) .sb-pass{background:radial-gradient(120% 120% at 0% 0%, #285cb4, #17376e 55%, #0a1a34)}
+:where(html[data-saison="winterglanz"]) .hof-pod{background:linear-gradient(180deg, rgba(40, 92, 180, .45), rgba(10, 26, 52, .65))}
+:where(html[data-saison="winterglanz"]) .herz-knopf.ist-meins{border-color:#5783cf;background:rgba(87, 131, 207, .16)}
+:where(html[data-saison="winterglanz"]) .cw-typen button[aria-pressed="true"]{color:#1d4280}
+:where(html[data-saison="winterglanz"]) .cw-punkt{fill:#09172f}
+:where(html[data-saison="winterglanz"]) .wn-opt[aria-checked="true"]{color:#1d4280}
+:where(html[data-saison="winterglanz"]) .wn-archiv a[aria-current]{color:#1d4280}
+@media (max-width: 760px){
+:where(html[data-saison="winterglanz"]) .wn-vorschau{background:rgba(9, 23, 47, .92)}
+}
+:where(html[data-saison="winterglanz"]) .wb-knopf-foto{color:#1d4280}
+:where(html[data-saison="winterglanz"]) .wb-knopf-foto:hover{background:#e8ecf4}
+:where(html[data-saison="winterglanz"]) .wb-karte{background:rgba(9, 18, 34, .92)}
+:where(html[data-saison="winterglanz"]) .wb-buehne::after{background:radial-gradient(ellipse 80% 75% at 50% 48%, rgba(0,0,0,0) 55%, rgba(4, 7, 14, .55) 100%)}
+:where(html[data-saison="winterglanz"]) .xb{background:radial-gradient(ellipse 70% 90% at 22% 50%, rgba(255,190,120,.16), transparent 60%), linear-gradient(135deg, #1d4280 0%, #112953 55%, #09172f 100%)}
+:where(html[data-saison="winterglanz"]) .cw-land[aria-pressed="true"]{color:#1d4280}
+:where(html[data-saison="winterglanz"]) .cw-ansicht button[aria-pressed="true"]{color:#1d4280}
+:where(html[data-saison="winterglanz"]) .fp-editionen button[aria-checked="true"]{color:#17376e}
+:where(html[data-saison="winterglanz"]) .wn-insta{background:linear-gradient(45deg, #f09433, #4f80d3 25%, #3b6fc8 50%, #cc2366 75%, #bc1888) !important}
+:where(html[data-saison="winterglanz"]) .wi-intro{color:#1c3052}
+:where(html[data-saison="winterglanz"]) .wi-fenster-innen{background:radial-gradient(ellipse 90% 70% at 50% 40%, #1d4280 0%, #112953 55%, #09172f 100%)}
+:where(html[data-saison="winterglanz"]) .wi-zeile{color:#285cb4}
+:where(html[data-saison="winterglanz"]) .wi-unten{color:#1c3052}
+:where(html[data-saison="winterglanz"]) .wi-countdown .zahl{color:#17376e}
+:where(html[data-saison="winterglanz"]) .intro .btn.wi-los{background:#17376e;border-color:#17376e;box-shadow:0 12px 30px rgba(23, 55, 110, .3)}
+:where(html[data-saison="winterglanz"]) .intro .btn.wi-los:hover{background:#1d4280}
+:where(html[data-saison="winterglanz"]) .intro .btn.wi-spaeter{color:#17376e}
+:where(html[data-saison="winterglanz"]) .intro .btn.wi-spaeter:hover{color:#17376e}
+:where(html[data-saison="winterglanz"]) .wi-hinweis a{color:#17376e}
+:where(html[data-saison="winterglanz"]) .news-neu{color:#1d4280}
+:where(html[data-saison="winterglanz"]) .na-zahl{background:#285cb4}
+:where(html[data-saison="winterglanz"]) .na-bild{background:#0f2854}
+:where(html[data-saison="winterglanz"]) .gs-overlay{color:#1c3052}
+:where(html[data-saison="winterglanz"]) .gs-zu{color:#17376e}
+:where(html[data-saison="winterglanz"]) .gs-overlay .gs-titel{color:#285cb4}
+:where(html[data-saison="winterglanz"]) .gs-box{background:radial-gradient(circle at 25% 30%, rgba(255,255,255,.14) 0 2px, transparent 3px) 0 0 / 34px 34px,
+              radial-gradient(circle at 70% 70%, rgba(255,230,170,.18) 0 1.5px, transparent 2.5px) 0 0 / 26px 26px,
+              linear-gradient(160deg, #356dcb 0%, #285cb4 40%, #1d4280 100%);box-shadow:inset 0 -18px 30px rgba(8, 30, 67, .35), inset 0 10px 18px rgba(255,255,255,.12)}
+:where(html[data-saison="winterglanz"]) .gs-deckel{background:linear-gradient(170deg, #3c74d4 0%, #285cb4 50%, #1f478c 100%);box-shadow:0 10px 18px rgba(8, 30, 67, .35), inset 0 6px 10px rgba(255,255,255,.18)}
+:where(html[data-saison="winterglanz"]) .gs-schleife:focus-visible{outline:3px dashed #17376e}
+:where(html[data-saison="winterglanz"]) .gs-anhaenger{color:#17376e}
+:where(html[data-saison="winterglanz"]) .gs-tipp{color:#17376e}
+:where(html[data-saison="winterglanz"]) .gs-brief-rand{background:radial-gradient(circle at 92% 6%, rgba(201,164,90,.14) 0 60px, transparent 61px), radial-gradient(circle at 6% 96%, rgba(40, 92, 180, .06) 0 80px, transparent 81px)}
+:where(html[data-saison="winterglanz"]) .gs-overlay .gs-anrede{color:#285cb4}
+:where(html[data-saison="winterglanz"]) .gs-brief-text p{color:#182844}
+:where(html[data-saison="winterglanz"]) .gs-overlay .gs-gruss{color:#182844}
+:where(html[data-saison="winterglanz"]) .gs-overlay .gs-unterschrift{color:#17376e}
+:where(html[data-saison="winterglanz"]) .gs-overlay .gs-pass-titel{color:#17376e}
+:where(html[data-saison="winterglanz"]) .gs-overlay .btn{background:#17376e;border-color:#17376e}
+:where(html[data-saison="winterglanz"]) .gs-overlay .btn:hover{background:#1d4280}
+:where(html[data-saison="winterglanz"]) .gs-overlay .btn.btn-ghost{color:#17376e}
+:where(html[data-saison="winterglanz"]) .gs-gast{color:#1c3052}
+:where(html[data-saison="winterglanz"]) .gs-knopf{background:linear-gradient(135deg, #285cb4, #1d4280)}
+:where(html[data-saison="winterglanz"]) .gs-overlay .gs-inhalt .btn{background:#17376e;border:1.5px solid #17376e}
+:where(html[data-saison="winterglanz"]) .gs-overlay .gs-inhalt .btn:hover{background:#1d4280}
+:where(html[data-saison="winterglanz"]) .gs-overlay .gs-inhalt .btn.btn-ghost{color:#17376e}
+:where(html[data-saison="winterglanz"]) .gs-schloss{background:rgba(23, 55, 110, .92);box-shadow:0 12px 30px rgba(18, 38, 72, .4)}
+:where(html[data-saison="winterglanz"]) .gs-overlay .gs-vorteile li{color:#1c3052}
+:where(html[data-saison="winterglanz"]) .gs-overlay .gs-vorteile li::before{background:#17376e}
+:where(html[data-saison="winterglanz"]) .gv-gratis{color:#17376e}
+:where(html[data-saison="winterglanz"]) .gv-ja{color:#17376e}
+:where(html[data-saison="winterglanz"]) .vs{background:radial-gradient(ellipse 60% 55% at 50% 45%, #112443 0%, #081326 55%, #0b0105 100%)}
+:where(html[data-saison="winterglanz"]) .vs-weiter{color:#112953}
+:where(html[data-saison="winterglanz"]) .ei-status.ei-nein{background:rgba(123, 166, 239, .15);color:#c9daf8}
+:where(html[data-saison="winterglanz"]) .zs{background:linear-gradient(135deg, rgba(17, 41, 83, .85), rgba(6, 16, 34, .9))}
+:where(html[data-saison="winterglanz"]) .zs-modal{background:rgba(1, 5, 11, .85)}
+:where(html[data-saison="winterglanz"]) .chat-erwaehnung.ich{color:#0b1a34}
+:where(html[data-saison="winterglanz"]) .chat-vorschlaege{background:#0a182f}
+:where(html[data-saison="winterglanz"]) .chat-vs-avatar{color:#1d4280}
+:where(html[data-saison="winterglanz"]) .chat-team.geb-badge{color:#0a1a34}
+:where(html[data-saison="winterglanz"]) .news-grafik.news-contest{background:radial-gradient(120% 140% at 30% 40%, #19386e 0%, #0e2243 55%, #081326 100%)}
+:where(html[data-saison="winterglanz"]) .sa-neu-badge{color:#142a51}
+:where(html[data-saison="winterglanz"]) .sa-neu-zahl{color:#142a51}
+:where(html[data-saison="winterglanz"]) .sa-geruechte{background:linear-gradient(135deg, rgba(75,42,107,.35), rgba(31, 61, 111, .25))}
+:where(html[data-saison="winterglanz"]) .ft-rueck{background:linear-gradient(160deg, #152b51, #0a182f)}
+:where(html[data-saison="winterglanz"]) .ft-front{background:linear-gradient(170deg, #2b4f8c, #1c3764 55%, #0f2243)}
+:where(html[data-saison="winterglanz"]) .ft-klappe{background:linear-gradient(180deg, #355da1, #1f3d6f)}
+:where(html[data-saison="winterglanz"]) .ft-siegel{color:#1c3764}
+:where(html[data-saison="winterglanz"]) .ft-brief{color:#122443}
+:where(html[data-saison="winterglanz"]) .ft-brief i{background:rgba(39, 73, 130, .18)}
+:where(html[data-saison="winterglanz"]) .ft-gross{color:#122443}
+:where(html[data-saison="winterglanz"]) .ft-anrede, :where(html[data-saison="winterglanz"]) .ft-gruss{color:#274982}
+:where(html[data-saison="winterglanz"]) .ft-dank-kurz{color:#beceea}
+:where(html[data-saison="winterglanz"]) .tk-siegel{color:#0a1a34}
+:where(html[data-saison="winterglanz"]) .yt-start{background:radial-gradient(120% 90% at 50% 20%, #26477e, #0c1b34 70%, #070f1d)}
+:where(html[data-saison="winterglanz"]) .yt-play{color:#0a1a34}
+:where(html[data-saison="winterglanz"]) .yt-start small{color:rgba(224, 234, 251, .75)}
+:where(html[data-saison="winterglanz"]) .vk{background:linear-gradient(160deg, rgba(31, 61, 111, .55), rgba(7, 15, 29, .75))}
+:where(html[data-saison="winterglanz"]) .konto-ring b{background:#08101d}
+:where(html[data-saison="winterglanz"]) .konto-panel{background:#08101d}
+
+/* ---- aus themes.css ---- */
+[data-theme="wir"]:where([data-saison="winterglanz"]){--bg:#08101d;--bg-2:#0c1629;--surface:#11203a;--surface-2:#142543;--border:#233b65;--muted:#beceea;--accent:#3871d2;--accent-2:#2251a1;--accent-hover:#89aff0;--accent-soft:rgba(56, 113, 210, .22);--accent-glow:rgba(56, 113, 210, .45);--glow-1:rgba(56, 113, 210, .55);--glow-2:rgba(25, 66, 135, .6);--headline-gradient:linear-gradient(90deg, #ffffff, #e2ebfb)}
+[data-theme="wir"]:where([data-saison="winterglanz"]) .btn:hover{background:#5089e9}
+[data-theme="wir"]:where([data-saison="winterglanz"]) :where(a:not(.btn, .logo, .ad)){color:#b9cff6}
+[data-theme="wir"]:where([data-saison="winterglanz"]) .site-header{background:rgba(8, 16, 29, .85)}
+
+/* ---- aus einheitlich.css ---- */
+html[data-theme]:where([data-saison="winterglanz"]) .btn{color:#1e478c;box-shadow:0 8px 22px rgba(3, 10, 22, .28)}
+html[data-theme]:where([data-saison="winterglanz"]) .btn:hover{color:#16376e;box-shadow:0 12px 30px rgba(3, 10, 22, .38)}
+html[data-theme]:where([data-saison="winterglanz"]) .btn::after{background:linear-gradient(100deg, transparent, rgba(36, 83, 163, .14), transparent)}
+html[data-theme]:where([data-saison="winterglanz"]) :is(.chip.active, .tab.active){color:#1e478c}
+html[data-theme]:where([data-saison="winterglanz"]) input[type="file"]::file-selector-button{color:#1e478c}
+html[data-theme]:where([data-saison="winterglanz"]) input[type="file"]::file-selector-button:hover{background:#eaf1fc}
+
+/* ---- Extras: zarter Schneefall im Hintergrund + eisiger Glanz ---- */
+html[data-saison="winterglanz"] body {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 32% 62%, rgba(255,255,255,.45) 50%, transparent 51%),
+    radial-gradient(2px 2px at 58% 28%, rgba(207,228,255,.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 76% 74%, rgba(255,255,255,.4) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 12%, rgba(255,255,255,.5) 50%, transparent 51%),
+    radial-gradient(1200px 700px at 80% -10%, rgba(120,170,240,.18), transparent 60%),
+    radial-gradient(900px 600px at -10% 40%, rgba(90,130,210,.14), transparent 60%);
+  background-size: 260px 260px, 340px 340px, 420px 420px, 300px 300px, 380px 380px, auto, auto;
+  background-attachment: fixed;
+}
+html[data-saison="winterglanz"] .logo-mark { color: #cfe4ff; text-shadow: 0 0 12px rgba(160,205,255,.8); }
+html[data-saison="winterglanz"] .site-header { border-bottom-color: rgba(207,228,255,.18); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-saison="winterglanz"] body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .35;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 120px 90px, #fff 50%, transparent 51%),
+      radial-gradient(2.5px 2.5px at 200px 160px, #dbeaff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 60px 210px, #fff 50%, transparent 51%);
+    background-size: 240px 240px;
+    animation: wg-schnee 38s linear infinite;
+  }
+  @keyframes wg-schnee { from { background-position: 0 0; } to { background-position: 60px 240px; } }
+}
+/* Akzent auf dunklem Blau etwas heller, damit Texte gut lesbar bleiben */
+html[data-theme][data-saison="winterglanz"] { --accent: #4f86e0; --accent-hover: #a9c8f5; }
+html[data-saison="winterglanz"] summary { color: #a9c8f5; }
+html[data-saison="winterglanz"] .menue-gruppe summary { color: #cfe4ff; }

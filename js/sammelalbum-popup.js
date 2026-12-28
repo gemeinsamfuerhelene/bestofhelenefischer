@@ -3,7 +3,7 @@
 // zählt den heutigen Besuch und meldet nur Karten, die noch nie gezeigt wurden.
 // Nach Aktionen (Top-Liste gespeichert, Stimme abgegeben …) feuern die Seiten
 // das Ereignis „fanwelt:aktion“ – dann wird sofort erneut geprüft.
-import { supabase, esc } from './app.js';
+import { supabase, esc, pktWort } from './app.js';
 import { karteHtml, drehkarteHtml, sternenstaub, RUECKSEITE_BILD, jingle, tonAn, tonSetzen } from './sammelkarte.js';
 
 let warteschlange = [], gezeigt = [], offen = false, name = '', letztePruefung = 0, laeuft = false;
@@ -85,12 +85,12 @@ async function zeigen() {
     inhalt = `<p class="sp-eyebrow">✦ WIR SAMMELN ✦</p>
        <h2 id="sp-titel">Willkommen im Sammelalbum${anrede}!</h2>
        <p class="sp-text">Für alles, was du in der Fanwelt schon erlebt hast, bekommst du ${viele ? `<strong>${gruppe.length} Sammelkarten</strong>` : 'deine erste Karte'} geschenkt:</p>
-       ${faecher(false)}<p class="sp-punkte">+${punkte} Punkte</p>`;
+       ${faecher(false)}<p class="sp-punkte">+${punkte} ${pktWort()}</p>`;
   } else if (g.typ === 'nachtrag') {
     inhalt = `<p class="sp-eyebrow">✦ Neu im Sammelalbum ✦</p>
        <h2 id="sp-titel">${viele ? 'Neue Karten' : 'Eine neue Karte'} für dich${anrede}!</h2>
        <p class="sp-text">Im Sammelalbum gibt es neue Karten – und für das, was du schon erlebt hast, bekommst du ${viele ? `<strong>${gruppe.length} davon</strong>` : 'diese hier'} direkt geschenkt:</p>
-       ${faecher(false)}<p class="sp-punkte">+${punkte} Punkte</p>`;
+       ${faecher(false)}<p class="sp-punkte">+${punkte} ${pktWort()}</p>`;
   } else if (verdeckt) {
     inhalt = `<p class="sp-eyebrow">✦ ${viele ? `${gruppe.length} neue Sammelkarten` : 'Neue Sammelkarte'} ✦</p>
        <h2 id="sp-titel">${viele ? 'Überraschung' : 'Eine Überraschung'} für dich${anrede}!</h2>
@@ -98,14 +98,14 @@ async function zeigen() {
        <p class="sp-text sp-hinweis">${viele ? 'Tippe auf die Karten, um alle aufzudecken.' : 'Tippe auf die Karte, um sie aufzudecken.'}</p>
        <div class="sp-danach" hidden>
          ${!viele && gruppe[0].kategorie ? `<p class="sp-text sp-klein">${esc(gruppe[0].icon || '')} ${esc(gruppe[0].kategorie)}</p>` : ''}
-         <p class="sp-punkte">+${punkte} Punkte</p>
+         <p class="sp-punkte">+${punkte} ${pktWort()}</p>
        </div>`;
   } else {
     inhalt = `<p class="sp-eyebrow">✦ ${viele ? `${gruppe.length} neue Sammelkarten` : 'Neue Sammelkarte'} ✦</p>
        <h2 id="sp-titel">Glückwunsch${anrede}!</h2>
        ${viele ? faecher(false) : `<div class="sp-karte">${karteHtml(gruppe[0], { gross: true })}</div>
        ${gruppe[0].kategorie ? `<p class="sp-text sp-klein">${esc(gruppe[0].icon || '')} ${esc(gruppe[0].kategorie)}</p>` : ''}`}
-       <p class="sp-punkte">+${punkte} Punkte</p>`;
+       <p class="sp-punkte">+${punkte} ${pktWort()}</p>`;
   }
 
   const rest = () => warteschlange.length;

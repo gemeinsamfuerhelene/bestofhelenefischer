@@ -1,6 +1,6 @@
 // Hall of Fame – Monats-, Jahres- und ewige Bestenliste des Sammelalbums.
 // Alles wird in der Datenbank berechnet (hall_of_fame), der Browser zeigt nur an.
-import { supabase, initLayout, esc, msgHtml } from '../app.js';
+import { supabase, initLayout, esc, msgHtml, pktWort } from '../app.js';
 
 const root = document.getElementById('hall-of-fame');
 await initLayout({ requireLogin: true });
@@ -37,8 +37,8 @@ root.innerHTML = `
   <div id="hof-inhalt"><p class="meta">Lädt …</p></div>
   <details class="hof-regeln card" open>
     <summary><strong>So funktioniert's</strong></summary>
-    <p>Für jede Sammelkarte bekommst du Punkte. Die Monatsrangliste startet am 1. jedes Monats bei null, die Jahresrangliste am 1. Januar. In der ewigen Bestenliste zählt alles.</p>
-    <p class="meta">Jede Karte zählt in dem Monat, in dem sie in dein Album kam – auch geschenkte und rückwirkend vergebene. In der ewigen Bestenliste stehen alle deine Punkte, genau wie im Sammelalbum. Das Team der Fanwelt läuft außer Konkurrenz. Du möchtest nicht in der Hall of Fame stehen? Das kannst du in deinem <a href="profil.html#steckbrief">Profil</a> ausschalten.</p>
+    <p>Für jede Sammelkarte bekommst du ${pktWort()}. Die Monatsrangliste startet am 1. jedes Monats bei null, die Jahresrangliste am 1. Januar. In der ewigen Bestenliste zählt alles.</p>
+    <p class="meta">Jede Karte zählt in dem Monat, in dem sie in dein Album kam – auch geschenkte und rückwirkend vergebene. In der ewigen Bestenliste steht dein gesamter ${pktWort() === 'Sternenstaub' ? 'Sternenstaub' : 'Punktestand'}, genau wie im Sammelalbum. Das Team der Fanwelt läuft außer Konkurrenz. Du möchtest nicht in der Hall of Fame stehen? Das kannst du in deinem <a href="profil.html#steckbrief">Profil</a> ausschalten.</p>
   </details>`;
 if (matchMedia('(max-width: 640px)').matches) root.querySelector('.hof-regeln').open = false;
 
@@ -57,7 +57,7 @@ function podest(l) {
       ${n === 1 ? '<span class="hof-krone" aria-hidden="true">👑</span>' : ''}
       <span class="ml-avatar" aria-hidden="true">${esc((e.username || '?').slice(0, 1).toUpperCase())}</span>
       <strong>${esc(e.username)}</strong><span class="ml-nr">${nr(e.nummer)}</span>
-      <span class="hof-punkte">${zahl(e.punkte)} <small>Punkte</small></span>
+      <span class="hof-punkte">${zahl(e.punkte)} <small>${pktWort()}</small></span>
       <span class="hof-stufe">${e.platz}</span></a>` : `<div class="hof-pod hof-pod-${n} hof-frei"><span class="hof-stufe">${n}</span></div>`;
   return `<div class="hof-podest">${platz(p2, 2)}${platz(p1, 1)}${platz(p3, 3)}</div>`;
 }
@@ -74,12 +74,12 @@ async function laden() {
   let meins;
   const joker = data.joker || [];
   const meinJoker = joker.find(j => j.eigenes);
-  if (data.ich_joker) meins = meinJoker ? `Du bist der Joker 🃏 – du stehst mit <strong>${zahl(meinJoker.punkte)} Punkten</strong> in der Liste, aber die Plätze gehen an die Fans. Wer hinter dir steht, rückt nach.` : 'Du bist der Joker 🃏 – sobald du in diesem Zeitraum Punkte hast, stehst du in der Liste.';
+  if (data.ich_joker) meins = meinJoker ? `Du bist der Joker 🃏 – du stehst mit <strong>${zahl(meinJoker.punkte)} ${pktWort(true)}</strong> in der Liste, aber die Plätze gehen an die Fans. Wer hinter dir steht, rückt nach.` : 'Du bist der Joker 🃏 – sobald du in diesem Zeitraum Punkte hast, stehst du in der Liste.';
   else if (data.team) meins = 'Als Team läufst du außer Konkurrenz. 😊 <a href="urkunde.html?monat=' + stichtag.slice(0, 7) + '">Urkunde ansehen (Vorschau) →</a>';
   else if (data.ausgetragen) meins = 'Du hast dich aus der Hall of Fame ausgetragen. <a href="profil.html#steckbrief">Wieder mitmachen →</a>';
-  else if (ich) meins = `Dein Platz: <strong>${ich.platz}.</strong> mit <strong>${zahl(ich.punkte)} Punkten</strong>`
+  else if (ich) meins = `Dein Platz: <strong>${ich.platz}.</strong> mit <strong>${zahl(ich.punkte)} ${pktWort(true)}</strong>`
     + (URKUNDE_AKTIV && vorbei && ich.platz <= 3 ? ` <a class="btn btn-small" href="urkunde.html?monat=${stichtag.slice(0, 7)}">🏆 Meine Urkunde</a>` : '');
-  else meins = art === 'ewig' ? 'Sammle Karten, um in die Bestenliste zu kommen!' : `Du hast in diesem Zeitraum noch keine Punkte – <a href="sammelalbum.html">jetzt Karten sammeln →</a>`;
+  else meins = art === 'ewig' ? 'Sammle Karten, um in die Bestenliste zu kommen!' : `Du hast in diesem Zeitraum noch keine ${pktWort()} – <a href="sammelalbum.html">jetzt Karten sammeln →</a>`;
 
   // Fans ab Platz 4 und der Joker – nach Punkten einsortiert
   const rest = [...l.slice(3), ...joker].sort((a, b) => b.punkte - a.punkte);
@@ -90,8 +90,8 @@ async function laden() {
     ${rest.length ? `<ol class="hof-liste">${rest.map(e => `<li class="${e.joker ? 'hof-joker' : ''}${e.eigenes ? ' hof-ich' : ''}">
         <span class="hof-platz">${e.joker ? '<span title="Joker – läuft außer Konkurrenz">🃏</span>' : e.platz + '.'}</span>
         <a href="mitglied.html?nr=${e.nummer}">${esc(e.username)}</a> <span class="ml-nr">${nr(e.nummer)}</span>${e.joker ? ' <span class="hof-joker-label">Joker</span>' : ''}
-        <span class="hof-pkt">${zahl(e.punkte)} Punkte</span></li>`).join('')}</ol>` : ''}
-    ${joker.length ? '<p class="meta hof-joker-info">🃏 Der Joker steht mit seinen Punkten in der Liste, läuft aber außer Konkurrenz – die Plätze gehen an die Fans.</p>' : ''}
+        <span class="hof-pkt">${zahl(e.punkte)} ${pktWort()}</span></li>`).join('')}</ol>` : ''}
+    ${joker.length ? `<p class="meta hof-joker-info">🃏 Der Joker steht mit ${pktWort() === 'Sternenstaub' ? 'seinem Sternenstaub' : 'seinen Punkten'} in der Liste, läuft aber außer Konkurrenz – die Plätze gehen an die Fans.</p>` : ''}
     ${art === 'monat' && !vorbei ? `<p class="meta hof-hinweis">🏆 Am 1. des nächsten Monats stehen die Gewinner fest${URKUNDE_AKTIV ? ' – die Top 3 finden dann hier ihre Urkunde.' : '. <br>✨ Für die Top 3 ist gerade eine kleine Überraschung <strong>im Aufbau</strong> – bleib gespannt!'}</p>` : ''}`;
 }
 

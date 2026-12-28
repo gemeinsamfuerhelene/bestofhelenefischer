@@ -24,6 +24,9 @@ export function fmtDate(d, opts = { day: 'numeric', month: 'long', year: 'numeri
 }
 // Heutiges Datum nach deutscher Zeit (YYYY-MM-DD)
 export const heuteISO = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
+// ✨ Ab 1.1.2027 heißen die Kartenpunkte „Sternenstaub“ (update-146)
+export const sternenstaubZeit = () => heuteISO() >= '2027-01-01';
+export const pktWort = (dativ = false) => sternenstaubZeit() ? 'Sternenstaub' : dativ ? 'Punkten' : 'Punkte';
 export const stars = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '';
 export function nl2p(text) {
   return esc(text).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
@@ -385,7 +388,9 @@ export async function initLayout({ requireLogin = false } = {}) {
         ...(VERLOSUNG_LAEUFT() || profile?.is_admin ? [['verlosung.html', '🎁 Verlosung', 'Gewinne die neue Single-CD']] : []),
         // 🧩 WIR RÄTSELN: ab Neujahr für alle im Menü (Team schon vorher; freigeschaltet wird im Admin)
         ...(heute >= '2027-01-01' || profile?.is_admin ? [['raetseln.html', '🧩 WIR RÄTSELN', 'Das tägliche Fanwort']] : []),
-        ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', 'Karten sammeln & Punkte holen']] : []),
+        // ❄️ Fanwelt-Pass: ab Neujahr für alle (Team schon vorher)
+        ...(heute >= '2027-01-01' || profile?.is_admin ? [['pass.html', '❄️ Fanwelt-Pass', 'Level, Aufgaben & Belohnungen']] : []),
+        ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', heute >= '2027-01-01' ? 'Karten sammeln & Sternenstaub holen' : 'Karten sammeln & Punkte holen']] : []),
         ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
       ]],
       // 🎤 Unser großes Projekt bekommt eine eigene Reihe
@@ -408,10 +413,14 @@ export async function initLayout({ requireLogin = false } = {}) {
         <a class="logo" href="index.html"><span class="logo-mark">✦</span>${esc(SITE_NAME)}</a>
         <nav class="main-nav" aria-label="Hauptmenü">
           <span class="nav-schnell">${SCHNELL.map(([h, l]) => `<a href="${h}"${aktuell(h)}>${l}</a>`).join('')}</span>
+          <button class="konto-knopf" type="button" aria-expanded="false" aria-controls="konto-panel" aria-label="Mein Konto öffnen">
+            <span class="konto-ring" aria-hidden="true"><b>${esc((profile?.username || '?').slice(0, 1).toUpperCase())}</b></span>
+            <span class="konto-text"><span class="konto-name">${esc(profile?.username || 'Mein Konto')}</span><span class="konto-balken" hidden><i></i></span></span></button>
           <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue-panel" aria-label="Menü öffnen">
             <span class="menue-striche" aria-hidden="true"><i></i><i></i><i></i></span><span class="menue-wort">Menü</span></button>
         </nav>
       </div>
+      <div class="konto-panel" id="konto-panel" hidden></div>
       <div class="menue-panel" id="menue-panel" hidden>
         <div class="container menue-raster">
           ${gruppen.map(([titel, links], i) => `<details class="menue-gruppe"${i === hier ? ' data-hier' : ''}>
@@ -426,6 +435,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     // „Mein Bereich“: Reiter oben auf der Seite statt vieler Menüpunkte (wie bei „Erfolge“)
     const MEIN_REITER = [
       ['mein-bereich.html', '🏠', 'Meine Fanwelt'],
+      ...(heuteISO() >= '2027-01-01' || profile?.is_admin ? [['pass.html', '❄️', 'Fanwelt-Pass']] : []),
       ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦', 'Sammelalbum'], ['hall-of-fame.html', '🏆', 'Hall of Fame']] : []),
       ['fanpass.html', '🎫', 'Fanpass'],
       ['ranking.html', '🎵', 'Top-Listen'],
@@ -458,7 +468,8 @@ export async function initLayout({ requireLogin = false } = {}) {
       header.classList.toggle('menue-offen', auf);
       if (auf) panel.querySelector('a')?.focus({ preventScroll: true });
     };
-    knopf.onclick = () => setzen(panel.hidden);
+    knopf.onclick = () => { setzen(panel.hidden); header.dispatchEvent(new Event('menue:auf')); };
+    header.addEventListener('konto:auf', () => { if (!panel.hidden) setzen(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { setzen(false); knopf.focus(); } });
     document.addEventListener('click', e => { if (!panel.hidden && !header.contains(e.target)) setzen(false); });
   } else {
@@ -529,6 +540,8 @@ export async function initLayout({ requireLogin = false } = {}) {
       header.querySelector('.menue-knopf')?.insertAdjacentHTML('beforeend', `<span class="nav-badge menue-punkt" title="Offene Chat-Meldungen" aria-label="${count} offene Meldungen">${count}</span>`);
     }, () => {});
   }
+  if (user && configured) import('./konto.js').then(m => m.starten(user, profile, header)).catch(() => {});   // 👤 Konto-Knopf mit Fanwelt-Pass (update-146)
+  if (user && configured) import('./praesentation.js').then(m => m.starten(user, profile, page)).catch(() => {});   // ❄️ Neujahrs-Präsentation 2027
   if (user && configured) import('./chat-hinweis.js').then(m => m.starten(user, page)).catch(() => {});
   if (user && configured) {   // 🎂 Geburtstage: einmal am Tag die Gratulation im Fan-Chat anstoßen
     const tag = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });

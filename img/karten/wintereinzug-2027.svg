@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300">
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="80%"><stop offset="0" stop-color="#3e6aa8"/><stop offset=".5" stop-color="#1b3263"/><stop offset="1" stop-color="#070d1f"/></radialGradient>
+<linearGradient id="tuer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4f0ff"/><stop offset="1" stop-color="#9cc3f0"/></linearGradient>
+<radialGradient id="licht" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe7b0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd27a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#cfe4ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfe4ff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="500" height="300" fill="url(#bg)"/>
+<circle cx="250" cy="150" r="140" fill="url(#glow)"/>
+<!-- Schnee am Boden -->
+<path d="M0 262 Q90 244 180 258 T360 252 T500 260 L500 300 L0 300 Z" fill="#e4f0ff" opacity=".9"/>
+<path d="M0 274 Q120 262 250 272 T500 270 L500 300 L0 300 Z" fill="#ffffff"/>
+<!-- Tür mit Rundbogen -->
+<path d="M196 262 L196 128 A54 54 0 0 1 304 128 L304 262 Z" fill="url(#tuer)" stroke="#ffffff" stroke-width="4"/>
+<path d="M210 262 L210 132 A40 40 0 0 1 290 132 L290 262" fill="none" stroke="#7aa6dc" stroke-width="3"/>
+<!-- Schnee auf dem Bogen -->
+<path d="M190 130 Q196 76 250 72 Q304 76 310 130 Q300 112 286 108 Q270 96 250 96 Q230 96 214 108 Q200 112 190 130 Z" fill="#ffffff"/>
+<!-- Kranz mit Schleife -->
+<circle cx="250" cy="150" r="22" fill="none" stroke="#2c4a78" stroke-width="9"/>
+<circle cx="250" cy="150" r="22" fill="none" stroke="#cfe4ff" stroke-width="2" stroke-dasharray="2 6"/>
+<path d="M240 170 l10 -8 l10 8 l-4 14 l-6 -9 l-6 9 Z" fill="#ffd6e2"/>
+<!-- Türknauf und Lichtspalt -->
+<circle cx="282" cy="206" r="5" fill="#ffffff"/>
+<circle cx="250" cy="215" r="70" fill="url(#licht)" opacity=".0"/>
+<!-- Laterne -->
+<line x1="334" y1="148" x2="334" y2="262" stroke="#cfe4ff" stroke-width="4"/>
+<rect x="322" y="124" width="24" height="30" rx="4" fill="#1b3263" stroke="#cfe4ff" stroke-width="3"/>
+<circle cx="334" cy="139" r="40" fill="url(#licht)"/>
+<rect x="328" y="131" width="12" height="16" rx="3" fill="#ffe7b0"/>
+<!-- Schneeflocken -->
+<g fill="#ffffff">
+<circle cx="60" cy="50" r="2.2"/><circle cx="120" cy="96" r="1.6"/><circle cx="96" cy="190" r="2"/><circle cx="420" cy="60" r="2.4"/><circle cx="452" cy="150" r="1.6"/><circle cx="400" cy="210" r="2"/><circle cx="160" cy="40" r="1.4"/><circle cx="370" cy="34" r="1.6"/><circle cx="40" cy="140" r="1.4"/><circle cx="470" cy="236" r="1.6"/>
+</g>
+<g stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".9">
+<path d="M90 70 v20 M80 80 h20 M83 73 l14 14 M97 73 l-14 14"/>
+<path d="M430 108 v16 M422 116 h16 M424 110 l12 12 M436 110 l-12 12"/>
+</g>
+<path d="M140 150 l3 7 7 3 -7 3 -3 7 -3-7 -7-3 7-3Z" fill="#ffd6e2"/>
+</svg>

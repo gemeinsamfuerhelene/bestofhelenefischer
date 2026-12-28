@@ -1,6 +1,6 @@
 // „Mein Bereich“ – alles Persönliche auf einen Blick:
 // Fanpass, Top-Listen (mit Häkchen für die Sichtbarkeit), Fan-Voting und Profil.
-import { supabase, initLayout, getProfile, esc, msgHtml, SAMMELALBUM_FUER_ALLE } from '../app.js';
+import { supabase, initLayout, getProfile, esc, msgHtml, SAMMELALBUM_FUER_ALLE, pktWort } from '../app.js';
 
 const root = document.getElementById('mein-bereich');
 const { user } = await initLayout({ requireLogin: true });
@@ -128,7 +128,7 @@ root.innerHTML = `
     </section>`}
     <section class="card mb-karte mb-einladen">
       <p class="eyebrow">💌 Freunde einladen</p>
-      <p>Hol deine Freunde ins WIR – für jeden Fan, der wirklich dabei ist, gibt's Karten aus der Reihe „Gemeinsam WIR“ mit bis zu 1.000 Punkten.</p>
+      <p>Hol deine Freunde ins WIR – für jeden Fan, der wirklich dabei ist, gibt's Karten aus der Reihe „Gemeinsam WIR“ mit bis zu 1.000 ${pktWort(true)}.</p>
       <a class="btn" href="einladen.html">Zum Einladungslink</a>
     </section>
     <section class="card mb-karte">

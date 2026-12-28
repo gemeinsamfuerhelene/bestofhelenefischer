@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+ <defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#cfe4ff"/><stop offset="1" stop-color="#7aa6dc"/></linearGradient>
+  <radialGradient id="h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e4f0ff" stop-opacity=".9"/><stop offset="1" stop-color="#e4f0ff" stop-opacity="0"/></radialGradient>
+ </defs>
+ <circle cx="58" cy="58" r="40" fill="url(#h)" opacity=".55"/>
+ <!-- Hauptstern: vierzackig, geschwungen -->
+ <path d="M58 14 C62 44 72 54 102 58 C72 62 62 72 58 102 C54 72 44 62 14 58 C44 54 54 44 58 14 Z" fill="url(#g)" stroke="#5a82b8" stroke-width="1.5"/>
+ <path d="M58 30 C60 48 66 54 86 58 C66 60 60 66 58 86" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+ <!-- Staubspur -->
+ <path d="M92 26 C100 36 104 48 103 60" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7" opacity=".9"/>
+ <path d="M96 14 l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2-5 -5-2.2 5-2.2Z" fill="url(#g)"/>
+ <circle cx="104" cy="44" r="3" fill="#cfe4ff"/>
+ <circle cx="16" cy="96" r="2.4" fill="#cfe4ff" opacity=".8"/>
+ <path d="M24 104 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6-3.6 -3.6-1.6 3.6-1.6Z" fill="url(#g)" opacity=".85"/>
+</svg>

@@ -2,6 +2,8 @@
 // Entsteht komplett im Browser: zum Ausdrucken (9 × 13 cm) und als Instagram-Story.
 import { supabase, initLayout, getProfile, esc, msgHtml, sammelEreignis } from '../app.js';
 import { weihnachtspassZeichnen } from '../weihnachtspass.js';
+import { winterpassZeichnen } from '../winterpass.js';
+import { passLaden, zahl } from '../pass-daten.js';
 import { FANWELT_INSTAGRAM } from '../config.js';
 import { ticketCanvas, ticketStory, bildSpeichern, ticketDateiname, ticketDatum } from '../fanticket.js';
 
@@ -28,7 +30,14 @@ const [hj, hm, ht] = heute.split('-').map(Number);
 const WEIHNACHTSPASS_AB = new Date('2026-12-24T18:00:00+01:00');
 const weihnachtszeit = ((hm === 12 && Date.now() >= WEIHNACHTSPASS_AB) || (hm === 1 && ht <= 6)) || profile.is_admin;
 const WJAHR = hm === 1 ? hj - 1 : hj;                // Edition 2026 gilt bis 6.1.2027
-let edition = weihnachtszeit && new URLSearchParams(location.search).get('edition') !== 'klassisch' ? 'weihnachten' : 'klassisch';
+// ❄️ Edition „Winterzauber“ (1. Januar bis 28. Februar 2027) mit Fanpass-Rang, Titel & Rahmen (update-146)
+const winterzeit = (heute >= '2027-01-01' && heute <= '2027-02-28') || profile.is_admin;
+let pd = winterzeit ? await passLaden() : null;
+const wunsch = new URLSearchParams(location.search).get('edition');
+let edition = wunsch === 'klassisch' ? 'klassisch'
+  : winterzeit && (wunsch === 'winter' || !(weihnachtszeit && wunsch === 'weihnachten') && !(weihnachtszeit && heute < '2027-01-01')) ? 'winter'
+  : weihnachtszeit ? 'weihnachten' : 'klassisch';
+const passTitel = () => { const c = pd?.auswahl?.titel; return c ? ((pd.belohnungen || []).find(b => b.art === 'titel' && b.code === c)?.titel || '').replace(/^Titel\s*/, '').replace(/[„“"]/g, '') : ''; };
 const SONG_KEY = 'fanwelt-weihnachtssong';
 let wSong = (() => { try { return localStorage.getItem(SONG_KEY) || ''; } catch { return ''; } })();
 let wSongs = [], wKugel = null;
@@ -61,13 +70,23 @@ root.innerHTML = `
   <div class="fp-raster">
     <div class="fp-vorschau"><canvas id="fp-canvas" width="1080" height="1560" aria-label="Dein Fanpass"></canvas></div>
     <div class="fp-aktionen">
-      ${weihnachtszeit ? `<section class="card pad fp-edition">
+      ${pd?.fanpass ? `<section class="card pad fp-rang">
+        <h2>🎫 Mein Fanpass-Level</h2>
+        <p class="fp-rang-zeile"><span class="fp-rang-name">${esc(pd.fanpass.rang)}</span><span>Level <b>${Number(pd.fanpass.level)}</b> von 30</span></p>
+        ${pd.fanpass.naechste_schwelle ? `<div class="pa-balken"><i style="width:${Math.round(100 * (pd.fanpass.exp - pd.fanpass.schwelle) / Math.max(1, pd.fanpass.naechste_schwelle - pd.fanpass.schwelle))}%"></i></div>
+        <p class="meta">${zahl(pd.fanpass.exp)} Fanpunkte seit deinem Beitritt · noch ${zahl(pd.fanpass.naechste_schwelle - pd.fanpass.exp)} bis „${esc(pd.fanpass.naechster_rang)}“</p>` : '<p>Höchster Rang erreicht! 💫</p>'}
+        <p class="meta">Fanpunkte sammelst du mit allem, was du in der Fanwelt machst – Details im <a href="pass.html">Fanwelt-Pass</a>.</p>
+      </section>` : ''}
+      ${weihnachtszeit || winterzeit ? `<section class="card pad fp-edition">
         <h2>Welche Edition?</h2>
         <div class="fp-editionen" role="radiogroup" aria-label="Edition des Fanpasses">
-          <button type="button" role="radio" data-edition="weihnachten" aria-checked="${edition === 'weihnachten'}">🎄 Weihnachtsedition ${WJAHR}</button>
+          ${winterzeit ? `<button type="button" role="radio" data-edition="winter" aria-checked="${edition === 'winter'}">❄️ Winterzauber</button>` : ''}
+          ${weihnachtszeit ? `<button type="button" role="radio" data-edition="weihnachten" aria-checked="${edition === 'weihnachten'}">🎄 Weihnachtsedition ${WJAHR}</button>` : ''}
           <button type="button" role="radio" data-edition="klassisch" aria-checked="${edition === 'klassisch'}">Klassisch</button>
         </div>
-        <div class="fp-w-felder" ${edition === 'weihnachten' ? '' : 'hidden'}>
+        ${winterzeit ? `<p class="meta fp-winter-hinweis" ${edition === 'winter' ? '' : 'hidden'}>❄️ Mit deinem Fanpass-Rang, deinem Pass-Level${pd?.auswahl?.titel || pd?.auswahl?.rahmen ? ', deinem Titel und Rahmen' : ''} – Titel & Rahmen wählst du im <a href="pass.html">Fanwelt-Pass</a>.</p>` : ''}
+        ${weihnachtszeit ? '' : '<div class="fp-w-felder" hidden></div>'}
+        ${weihnachtszeit ? `<div class="fp-w-felder" ${edition === 'weihnachten' ? '' : 'hidden'}>
           <label for="fp-song"><strong>Mein Lieblings-Weihnachtssong</strong></label>
           ${wSongs.length ? `<select id="fp-song"><option value="">– bitte auswählen –</option>${wSongs.map(t => `<option ${t === wSong ? 'selected' : ''}>${esc(t)}</option>`).join('')}
             <option value="__eigen" ${wSong && !wSongs.includes(wSong) ? 'selected' : ''}>Ein anderer Song …</option></select>` : ''}
@@ -75,7 +94,7 @@ root.innerHTML = `
           <p class="meta">${wKugel ? '✨ Deine Weihnachtskugel vom Fanwelt-Baum hängt mit auf deinem Pass!'
             : '💡 Tipp: Wenn du <a href="weihnachten.html">deine Weihnachtskugel gestaltest</a>, hängt sie danach auch auf deinem Pass.'}</p>
           <p class="meta">Die Weihnachtsedition gibt es nur bis zum 6. Januar.</p>
-        </div>
+        </div>` : ''}
       </section>` : ''}
       <section class="card pad">
         <h2>Buchstabe oder Foto?</h2>
@@ -163,6 +182,9 @@ function zeichneWeihnachtspass(ctx) {
 // Der Pass selbst – gezeichnet auf 1080 × 1560 (entspricht 9 × 13 cm bei 300 dpi)
 function zeichnePass(ctx) {
   if (edition === 'weihnachten') { ctx.clearRect(0, 0, 1080, 1560); return zeichneWeihnachtspass(ctx); }
+  if (edition === 'winter') return winterpassZeichnen(ctx, { username: pass.username, nr, datum, ersteStunde,
+    rang: pd?.fanpass?.rang, fanLevel: pd?.fanpass?.level, saisonLevel: pd?.saison && !pd.vorschau ? pd.level?.level : (pd?.vorschau ? pd.level?.level : null),
+    titel: passTitel(), rahmen: pd?.auswahl?.rahmen || null, monogramm: (c, W, cy, r, f, g) => monogramm(c, W, cy, r, f, g) });
   const W = 1080, H = 1560, P = 90;
   ctx.save();
   ctx.beginPath(); ctx.roundRect(0, 0, W, H, 56); ctx.clip();
@@ -249,10 +271,11 @@ function storyCanvas() {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, 1920);
-  g.addColorStop(0, '#2a0508'); g.addColorStop(.5, '#5e050b'); g.addColorStop(1, '#1a0204');
+  if (edition === 'winter') { g.addColorStop(0, '#0b1530'); g.addColorStop(.5, '#1f3a72'); g.addColorStop(1, '#050a1c'); }
+  else { g.addColorStop(0, '#2a0508'); g.addColorStop(.5, '#5e050b'); g.addColorStop(1, '#1a0204'); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
   ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
-  ctx.font = `400 96px ${SCRIPT}`; ctx.fillText(edition === 'weihnachten' ? 'Mein Weihnachts-Fanpass' : 'Mein Fanpass', 540, 210);
+  ctx.font = `400 96px ${SCRIPT}`; ctx.fillText(edition === 'weihnachten' ? 'Mein Weihnachts-Fanpass' : edition === 'winter' ? 'Mein Winter-Fanpass' : 'Mein Fanpass', 540, 210);
   ctx.font = `400 26px ${SANS}`; gesperrt(ctx, 'HELENE FISCHER FANWELT', 540, 270, 9, true);
   ctx.save();
   ctx.translate(540, 1020); ctx.rotate(-0.035); ctx.scale(.74, .74); ctx.translate(-540, -780);
@@ -268,7 +291,7 @@ function storyCanvas() {
 }
 
 // ---------- Herunterladen, Teilen, Drucken ----------
-const dateiname = art => `Fanpass ${edition === 'weihnachten' ? 'Weihnachten ' : ''}${pass.username}${art ? ' ' + art : ''}.png`.replace(/[^\p{L}\p{N} ._-]/gu, '');
+const dateiname = art => `Fanpass ${edition === 'weihnachten' ? 'Weihnachten ' : edition === 'winter' ? 'Winterzauber ' : ''}${pass.username}${art ? ' ' + art : ''}.png`.replace(/[^\p{L}\p{N} ._-]/gu, '');
 function speichern(c, name, teilen) {
   sammelEreignis('fanpass', 'gespeichert');   // Sammelalbum
   c.toBlob(async blob => {
@@ -309,7 +332,8 @@ document.querySelector('.fp-edition')?.addEventListener('click', e => {
   const b = e.target.closest('[data-edition]'); if (!b) return;
   edition = b.dataset.edition;
   document.querySelectorAll('[data-edition]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
-  document.querySelector('.fp-w-felder').hidden = edition !== 'weihnachten';
+  const wf = document.querySelector('.fp-w-felder'); if (wf) wf.hidden = edition !== 'weihnachten';
+  const wh = document.querySelector('.fp-winter-hinweis'); if (wh) wh.hidden = edition !== 'winter';
   zeichnePass(canvas.getContext('2d'));
 });
 const songSetzen = t => { wSong = t.trim().slice(0, 60); try { localStorage.setItem(SONG_KEY, wSong); } catch {} zeichnePass(canvas.getContext('2d')); };

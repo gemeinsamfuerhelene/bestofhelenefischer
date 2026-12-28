@@ -1,3 +1,4 @@
+import { pktWort } from './app.js';
 // 📖 Das Sammelalbum als Buch: Einband, Widmung, Inhaltsverzeichnis und Seiten mit Kartenplätzen.
 // Bekommt die fertig berechneten Karten aus sammelalbum.js – schaltet selbst nichts frei.
 const PRO_SEITE = 6;
@@ -83,7 +84,7 @@ export function sammelbuch(host, o) {
         <p class="sb-schrift">${esc(daten.name || 'dir')}</p>
         <div class="sb-stempel" aria-hidden="true"><span>✦</span><small>FANWELT<br>WIR SAMMELN</small></div>
         <div class="sb-zahlen">
-          <div><strong>${zahl(daten.punkte)}</strong><span>Punkte</span></div>
+          <div><strong>${zahl(daten.punkte)}</strong><span>${pktWort()}</span></div>
           <div><strong>${pflichtHat.length}<small>/${pflicht.length}</small></strong><span>Album-Karten</span></div>
           <div><strong>${prozent}%</strong><span>${prozent >= 100 ? 'komplett!' : 'geschafft'}</span></div>
         </div>

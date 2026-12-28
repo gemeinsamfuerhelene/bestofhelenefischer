@@ -1,0 +1,101 @@
+/* ❄️ Fanwelt-Pass (update-146) – Farben passen sich dem Saison-Design an */
+.ps-hero { display: grid; grid-template-columns: 1fr minmax(240px, 320px); gap: 2rem; align-items: center; padding: 2rem 0 1.5rem; }
+html[data-theme] .ps-hero h1 { margin: .2rem 0 .8rem; }
+.ps-klein { display: block; font-size: .5em; letter-spacing: .3em; opacity: .85; }
+.ps-rest { margin: .6rem 0 0; color: var(--muted); }
+.ps-rest b { color: #f3dc8c; }
+.ps-level { display: grid; justify-items: center; gap: .6rem; padding: 1.4rem; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .18);
+  background: radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02)); text-align: center; }
+.ps-level .pa-balken { width: 100%; }
+.ps-ring { width: 120px !important; height: 120px !important; }
+.ps-ring b { font-size: 2.6rem !important; width: calc(100% - 12px) !important; height: calc(100% - 12px) !important; font-family: Georgia, serif; font-weight: 400 !important; }
+.ps-level-txt { margin: 0; font-size: 1rem; }
+.ps-level-txt b { color: #f3dc8c; font-size: 1.2rem; }
+.ps-geschenk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; margin: .5rem 0 1.5rem; padding: 1rem 1.3rem;
+  border-radius: 18px; background: linear-gradient(90deg, rgba(243, 220, 140, .25), rgba(243, 220, 140, .08)); border: 1px solid rgba(243, 220, 140, .6); }
+.ps-geschenk span { font-size: 1.05rem; }
+.ps-geschenk b { color: #f3dc8c; }
+.ps-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+html[data-theme] .ps-raster h2, html[data-theme] .ps-auswahl h2, html[data-theme] .ps-rang h2, html[data-theme] .ps-exp h2, html[data-theme] .ps-faq h2 { margin: 0 0 .9rem; font-size: 1rem; letter-spacing: .14em; }
+.ps-flamme { margin: 0 0 .3rem; font-size: 1.1rem; }
+.ps-flamme b { font-family: Georgia, serif; font-size: 3rem; font-weight: 400; color: #f3dc8c; line-height: 1; }
+.ps-serie-box .meta { margin: .4rem 0 0; }
+/* Belohnungs-Leiste */
+.ps-belohnungen { margin-top: 2.2rem; }
+.ps-kopfzeile { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+html[data-theme] .ps-kopfzeile h2 { margin: 0; }
+.ps-pfeile { display: flex; gap: .4rem; }
+html[data-theme] .ps-pfeile .btn { min-height: 38px; padding: 0 .9rem; font-size: 1.2rem; }
+.ps-leiste { align-items: flex-start; list-style: none; margin: 1rem 0 .8rem; padding: .4rem .2rem 1rem; display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.ps-stufe { flex: none; width: 170px; scroll-snap-align: center; display: flex; flex-direction: column; gap: .5rem; padding: .8rem; border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .03); position: relative; }
+.ps-stufe.erreicht { border-color: rgba(243, 220, 140, .45); background: rgba(243, 220, 140, .06); }
+.ps-stufe.naechstes { border: 2px solid #f3dc8c; box-shadow: 0 0 24px rgba(243, 220, 140, .25); }
+.ps-stufe.fuenf { width: 190px; }
+.ps-stufe.finale { width: 230px; background: radial-gradient(120% 100% at 50% 0%, rgba(243, 220, 140, .22), rgba(255, 255, 255, .03)); border-color: rgba(243, 220, 140, .7); }
+.ps-nr { font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.ps-stufe.erreicht .ps-nr { color: #f3dc8c; }
+.ps-hier { position: absolute; top: -.7rem; right: .6rem; padding: .1rem .5rem; border-radius: 999px; background: #f3dc8c; color: #2a1a00; font-size: .68rem; font-weight: 800; }
+.ps-stufe > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.ps-b { display: grid; justify-items: center; gap: .35rem; text-align: center; padding: .6rem .4rem; border-radius: 12px; background: rgba(255, 255, 255, .05); }
+.ps-b img { width: 100%; max-width: 150px; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 8px; }
+.ps-b img.ps-ss { width: 46px; height: 46px; aspect-ratio: 1; object-fit: contain; border-radius: 0; filter: drop-shadow(0 0 8px rgba(160, 205, 255, .6)); }
+.ps-sym { font-size: 2rem; line-height: 1.2; }
+.ps-b-titel { font-size: .85rem; line-height: 1.25; font-weight: 600; }
+.ps-b-status { font-size: .75rem; color: var(--muted); }
+.ps-b.zu { opacity: .55; }
+.ps-b.zu img { filter: grayscale(.6) brightness(.7); }
+.ps-b.abgeholt .ps-b-status { color: #f3dc8c; }
+.ps-b.bereit { background: rgba(243, 220, 140, .14); box-shadow: inset 0 0 0 1px rgba(243, 220, 140, .6); }
+html[data-theme] .ps-b .btn { min-height: 34px; padding: 0 .9rem; font-size: .8rem; }
+.ps-rahmen-vorschau { width: 76px; height: 100px; border-radius: 12px; padding: 6px; background: var(--r); box-shadow: 0 0 14px rgba(255, 255, 255, .25); position: relative; }
+.ps-rahmen-vorschau::after { content: ""; position: absolute; inset: 6px; border-radius: 8px; background: var(--bg-2, #0b1430); }
+.ps-ss-inline { display: inline !important; width: 20px; height: 20px; vertical-align: -4px; }
+/* Titel & Rahmen */
+.ps-auswahl, .ps-rang, .ps-exp, .ps-faq { margin-top: 1.2rem; }
+html[data-theme] .ps-auswahl h3 { margin: .6rem 0 .5rem; font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.ps-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ps-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .9rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35); background: none; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
+.ps-chip[aria-pressed="true"] { background: #f3dc8c; border-color: #f3dc8c; color: #2a1a00; font-weight: 700; }
+.ps-rahmen-mini { width: 16px; height: 20px; border-radius: 4px; background: var(--r); }
+/* Rang */
+.ps-rang-zeile { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem; margin: .4rem 0 .6rem; }
+.ps-rang-name { font-family: var(--font-script, cursive); font-size: 2.2rem; line-height: 1.1; color: #f3dc8c; }
+.ps-rang .btn { margin-top: .8rem; }
+/* EXP-Tabelle */
+.ps-tabelle { width: 100%; border-collapse: collapse; }
+.ps-tabelle th, .ps-tabelle td { text-align: left; padding: .55rem .4rem; border-bottom: 1px solid rgba(255, 255, 255, .1); vertical-align: top; }
+.ps-tabelle td:last-child, .ps-tabelle th:last-child { text-align: right; white-space: nowrap; }
+.ps-tabelle td:nth-child(2) { color: var(--muted); font-size: .9rem; }
+.ps-tabelle td b { color: #f3dc8c; }
+.ps-faq details { border-bottom: 1px solid rgba(255, 255, 255, .12); padding: .7rem 0; }
+.ps-faq summary { cursor: pointer; font-weight: 600; }
+.ps-faq details p { margin: .6rem 0 0; color: var(--muted); }
+/* Feier-Fenster */
+.ps-feier { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1rem; background: rgba(2, 6, 18, .75); backdrop-filter: blur(4px); animation: ps-ein .3s; }
+.ps-feier-box { width: min(440px, 100%); max-height: 90vh; overflow-y: auto; padding: 2rem 1.6rem; border-radius: 24px; text-align: center;
+  background: radial-gradient(120% 100% at 50% 0%, #2c4a8a, #0b1530); border: 2px solid #cfe4ff; box-shadow: 0 0 60px rgba(160, 205, 255, .45); animation: ps-pop .5s cubic-bezier(.2, 1.4, .4, 1); }
+html[data-theme] .ps-feier-box h2 { margin: .3rem 0 1rem; }
+.ps-feier-ss { font-size: 1.4rem; margin: 0 0 1rem; }
+.ps-feier-ss img { width: 44px; height: 44px; vertical-align: middle; }
+.ps-feier-ss b { color: #f3dc8c; }
+.ps-feier ul { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .7rem; }
+.ps-feier li { display: grid; justify-items: center; gap: .3rem; }
+.ps-feier li img { width: 220px; max-width: 100%; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); }
+.ps-feier li span { font-size: 2rem; }
+@keyframes ps-ein { from { opacity: 0; } }
+@keyframes ps-pop { from { transform: scale(.7); opacity: 0; } }
+@media (max-width: 900px) { .ps-raster { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+  .ps-hero { grid-template-columns: 1fr; }
+  .ps-stufe { width: 150px; } .ps-stufe.fuenf { width: 165px; } .ps-stufe.finale { width: 200px; }
+  .ps-tabelle td:nth-child(2) { display: block; padding-top: 0; border: 0; }
+  .ps-tabelle th:nth-child(2) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ps-feier, .ps-feier-box { animation: none; } .pa-balken i { transition: none; } }
+.ps-stufe.finale { width: 320px; }
+.ps-stufe.finale > ul { grid-template-columns: 1fr 1fr; }
+.ps-stufe.finale .ps-b:first-child { grid-column: 1 / -1; }
+.ps-stufe.finale .ps-b { padding: .45rem .3rem; }
+@media (max-width: 700px) { .ps-stufe.finale { width: 270px; } }
+.ps-feier-ss img { display: inline-block !important; }

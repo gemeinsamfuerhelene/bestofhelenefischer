@@ -1,7 +1,7 @@
 // „Mein Sammelalbum“ – WIR SAMMELN.
 // Alle Zahlen kommen fertig berechnet aus der Datenbank (mein_sammelalbum):
 // Der Browser zeigt nur an, er kann nichts freischalten.
-import { supabase, initLayout, esc, msgHtml, SAMMELALBUM_FUER_ALLE } from '../app.js';
+import { supabase, initLayout, esc, msgHtml, SAMMELALBUM_FUER_ALLE, pktWort } from '../app.js';
 import { karteHtml, drehkarteHtml, sternenstaub } from '../sammelkarte.js';
 import { sammelbuch } from '../sammelbuch.js';
 
@@ -23,7 +23,7 @@ const EINHEIT = {
   touren: 'Tourneen', chat: 'Chat-Nachrichten', gaestebuch: 'Gästebuch-Einträgen',
   seiten: 'Bereichen entdeckt', news: 'gelesenen News', artikel: 'gelesenen Beiträgen', steckbriefe: 'Steckbriefen angeschaut',
   chattage: 'Chat-Tagen', lieblingssongs: 'Lieblingssongs gewählt',
-  karten: 'gesammelten Karten', punkte_gesamt: 'Punkten', erwaehnungen: '@-Erwähnungen', geburtstagsgruss: 'Geburtstagsgrüßen',
+  karten: 'gesammelten Karten', get punkte_gesamt() { return pktWort(true); }, erwaehnungen: '@-Erwähnungen', geburtstagsgruss: 'Geburtstagsgrüßen',
   hfsc_stimmen: 'Stimmzetteln', hfsc_vorrunden: 'Vorrunden abgestimmt', hfsc_halbfinale: 'Halbfinalen abgestimmt', hfsc_alle: 'Runden abgestimmt',
 };
 const LINK = {
@@ -138,11 +138,11 @@ root.innerHTML = `
   <header class="sa-kopf">
     <p class="eyebrow">✦ WIR SAMMELN ✦</p>
     <h1>Mein Sammelalbum</h1>
-    <p class="sa-lead">${daten.name ? esc(daten.name) + ', h' : 'H'}ier sammelst du Karten und Punkte für alles, was du in der Fanwelt erlebst – von deiner ersten Top-Liste bis zum Konzertabend.</p>
+    <p class="sa-lead">${daten.name ? esc(daten.name) + ', h' : 'H'}ier sammelst du Karten und ${pktWort()} für alles, was du in der Fanwelt erlebst – von deiner ersten Top-Liste bis zum Konzertabend.</p>
   </header>
 
   <section class="sa-stats" aria-label="Dein Stand">
-    <div class="sa-stat"><strong>${zahl(daten.punkte)}</strong><span>Punkte</span></div>
+    <div class="sa-stat"><strong>${zahl(daten.punkte)}</strong><span>${pktWort()}</span></div>
     <div class="sa-stat"><strong>${pflichtHat.length}<small> / ${pflicht.length}</small></strong><span>Album-Karten${bonus.length ? ` · dazu ${bonus.filter(k => k.hat).length} von ${bonus.length} Bonuskarten` : ''}</span></div>
     <div class="sa-stat sa-stat-fortschritt"><strong>${prozent} %</strong><span>${prozent >= 100 ? 'Album komplett! 🎉' : 'Album komplett'}</span>
       <div class="sa-balken" aria-hidden="true"><span style="width:${prozent}%"></span></div></div>
