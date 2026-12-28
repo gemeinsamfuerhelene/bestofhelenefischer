@@ -25,10 +25,10 @@ export function starten(user, profile, seite) {
   // Noch vor Mitternacht: wer online ist, erlebt den Wechsel live (höchstens 6 Stunden im Voraus planen)
   const bis = START - Date.now();
   if (bis > 6 * 3600e3) return;
-  setTimeout(() => {
-    verwandeln();
+  setTimeout(async () => {
+    await verwandlung(true);   // Rot → Winter, live
     if (RUHIGE_SEITEN.includes(seite)) hinweis(profile, true);
-    else zeigen(profile, true);
+    else zeigen(profile, true, false);
   }, bis + 1500);   // kurz nach 0:00, damit der Server schon das neue Datum hat
 }
 
@@ -99,8 +99,87 @@ html .prs h2.prs-titel,html[data-theme] .prs h2.prs-titel{margin:.5rem 0 .9rem!i
 @media (prefers-reduced-motion:reduce){.prs,.prs-folie,.prs-karte,.prs-toast{animation:none}}
 </style>`;
 
-async function zeigen(profile, live = false) {
+// ❄️ Die Verwandlung: Der rote Vorhang friert von der Mitte aus zu Winterblau (ca. 3,5 Sekunden, Klick = überspringen)
+function verwandlung(live = false) {
+  return new Promise(fertig => {
+    if (document.querySelector('.prs-wandel')) return fertig();
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (ruhig) { if (live) verwandeln(); return fertig(); }
+    const el = document.createElement('div');
+    el.className = 'prs-wandel'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<style>
+.prs-wandel{position:fixed;inset:0;z-index:310;cursor:pointer}
+.prs-wandel canvas{position:absolute;inset:0;width:100%;height:100%}
+html .prs-wandel p{position:absolute;left:0;right:0;top:50%;margin:0!important;transform:translateY(-50%);text-align:center;font-family:var(--font-script,cursive);font-size:clamp(2.2rem,8vw,4.2rem)!important;max-width:none!important;color:#fff;text-shadow:0 0 30px rgba(255,255,255,.5);transition:opacity .6s,transform .6s;pointer-events:none}
+</style><canvas></canvas><p>Die Fanwelt verwandelt sich …</p>`;
+    document.body.append(el);
+    const cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), txt = el.querySelector('p');
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
+    const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2 + 40 * dpr;
+    let umgeschaltet = false, ende = false, raf = 0;
+    const t0 = performance.now();
+    const kristalle = Array.from({ length: 70 }, (_, i) => ({ a: i / 70 * Math.PI * 2 + Math.random() * .05, l: .6 + Math.random() * .9, w: Math.random() * 6 }));
+    const funken = Array.from({ length: 120 }, () => ({ a: Math.random() * 7, v: .4 + Math.random(), r: .6 + Math.random() * 2.2, d: Math.random() }));
+    const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const flocke = (x, y, r, rot, a) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, r / 9); ctx.lineCap = 'round';
+      ctx.shadowColor = '#cfe4ff'; ctx.shadowBlur = 20 * dpr;
+      for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r); ctx.moveTo(0, -r * .55); ctx.lineTo(r * .25, -r * .78); ctx.moveTo(0, -r * .55); ctx.lineTo(-r * .25, -r * .78); ctx.stroke(); }
+      ctx.restore();
+    };
+    const schluss = () => { if (ende) return; ende = true; cancelAnimationFrame(raf); if (live && !umgeschaltet) verwandeln(); el.remove(); fertig(); };
+    el.addEventListener('click', schluss);
+    const bild = now => {
+      const t = (now - t0) / 1000;
+      ctx.clearRect(0, 0, W, H);
+      // 1) roter Vorhang (die „alte“ Fanwelt)
+      const g = ctx.createRadialGradient(cx, cy * .6, 0, cx, cy, R);
+      g.addColorStop(0, '#c8141f'); g.addColorStop(.45, '#5e050b'); g.addColorStop(1, '#1a0407');
+      ctx.globalAlpha = t > 3.0 ? Math.max(0, 1 - (t - 3.0) / .5) : 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // 2) Frost frisst sich von der Mitte nach außen
+      const q = ease(Math.min(1, Math.max(0, (t - 1.0) / 1.9)));
+      const r = q * R;
+      if (q > 0) {
+        if (live && !umgeschaltet && q > .05) { verwandeln(); umgeschaltet = true; }
+        ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) { const a = i / 140 * Math.PI * 2; const zack = 1 + .05 * Math.sin(a * 23 + t * 4) + .03 * Math.sin(a * 57); const x = cx + Math.cos(a) * r * zack, y = cy + Math.sin(a) * r * zack; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.closePath(); ctx.fill(); ctx.restore();
+        // Eiskristalle am Rand
+        ctx.save(); ctx.globalAlpha = Math.min(1, (1 - q) * 3) * (t > 3 ? 0 : 1); ctx.strokeStyle = '#e8f3ff'; ctx.lineWidth = 1.6 * dpr; ctx.shadowColor = '#cfe4ff'; ctx.shadowBlur = 14 * dpr;
+        for (const k of kristalle) {
+          const x = cx + Math.cos(k.a) * r, y = cy + Math.sin(k.a) * r, l = k.l * 34 * dpr;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(k.a) * l, y + Math.sin(k.a) * l);
+          ctx.moveTo(x + Math.cos(k.a) * l * .5, y + Math.sin(k.a) * l * .5); ctx.lineTo(x + Math.cos(k.a + .6) * l * .9, y + Math.sin(k.a + .6) * l * .9);
+          ctx.moveTo(x + Math.cos(k.a) * l * .5, y + Math.sin(k.a) * l * .5); ctx.lineTo(x + Math.cos(k.a - .6) * l * .9, y + Math.sin(k.a - .6) * l * .9);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // 3) Funkelnder Schnee, der aus der Mitte stiebt
+      ctx.save();
+      for (const f of funken) {
+        const p = Math.max(0, (t - 1.0 - f.d * .6) / 2.2); if (p <= 0 || p >= 1) continue;
+        const d = p * R * f.v; ctx.globalAlpha = Math.sin(Math.PI * p); ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx + Math.cos(f.a) * d, cy + Math.sin(f.a) * d, f.r * dpr, 0, 7); ctx.fill();
+      }
+      ctx.restore();
+      // 4) große Schneeflocke in der Mitte: erscheint, dreht sich, zerstiebt
+      const fa = t < .3 ? t / .3 : t < 1.1 ? 1 : Math.max(0, 1 - (t - 1.1) / .5);
+      if (fa > 0) flocke(cx, cy - (txt ? 0 : 0), (60 + 40 * Math.min(1, t / 1.1) + (t > 1.1 ? (t - 1.1) * 400 : 0)) * dpr, t * .8, fa);
+      txt.style.opacity = t < .2 ? 0 : t < 1.0 ? 1 : Math.max(0, 1 - (t - 1.0) / .4);
+      txt.style.transform = "translateY(calc(-50% + 130px))";
+      if (t >= 3.5) return schluss();
+      raf = requestAnimationFrame(bild);
+    };
+    raf = requestAnimationFrame(bild);
+  });
+}
+
+async function zeigen(profile, live = false, mitVerwandlung = true) {
   if (document.querySelector('.prs')) return;
+  if (mitVerwandlung) await verwandlung(false);
   document.querySelector('.prs-toast')?.remove();
   merken();
   const d = await passLaden({ frisch: live }).catch(() => null);
