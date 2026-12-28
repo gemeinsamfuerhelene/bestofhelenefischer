@@ -111,7 +111,17 @@ function verwandlung(live = false) {
   return new Promise(fertig => {
     if (document.querySelector('.prs-wandel')) return fertig();
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (ruhig) { if (live) verwandeln(); return fertig(); }
+    if (ruhig) {   // „Weniger Bewegung“ eingestellt: ruhige Variante – der rote Vorhang blendet nur sanft aus
+      const v = document.createElement('div');
+      v.className = 'prs-wandel'; v.setAttribute('aria-hidden', 'true');
+      v.style.cssText = 'position:fixed;inset:0;z-index:310;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#c8141f,#5e050b 50%,#1a0407);transition:opacity 1.4s ease;font-family:var(--font-script,cursive);font-size:clamp(2rem,7vw,3.6rem);color:#fff';
+      v.textContent = '❄ Die Fanwelt verwandelt sich …';
+      document.body.append(v);
+      if (live) verwandeln();
+      setTimeout(() => { v.style.opacity = '0'; }, 1300);
+      setTimeout(() => { v.remove(); fertig(); }, 2800);
+      return;
+    }
     const el = document.createElement('div');
     el.className = 'prs-wandel'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = `<style>
