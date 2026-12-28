@@ -48,9 +48,10 @@ function verwandeln() {
 function warten(fn, pause = 400) {
   let n = 0;
   const frei = () => !document.querySelector('.intro, .nji, .sp-hintergrund, .rg-feier, .gs-overlay');
-  if (frei()) return setTimeout(fn, pause);
+  // kurz abwarten, ob die Startseite noch ihre Silvester-/Neujahrs-Vorschaltseite öffnet – die kommt zuerst
   const t = setInterval(() => {
-    if (frei() || ++n > 1200) { clearInterval(t); setTimeout(fn, pause); }
+    ++n;
+    if ((n >= 4 && frei()) || n > 1200) { clearInterval(t); setTimeout(fn, pause); }
   }, 500);
 }
 

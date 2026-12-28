@@ -8,7 +8,7 @@ const AB = new Date('2026-12-27T00:00:00+01:00').getTime();
 const BIS = new Date('2027-01-03T00:00:00+01:00').getTime();
 
 export async function zeigeNeujahrIntro(user) {
-  if (document.querySelector('.intro')) return false;
+  if (document.querySelector('.intro, .prs, .prs-wandel')) return false;   // läuft schon die Neujahrs-Präsentation? Dann nicht dazwischenfunken
   const q = new URLSearchParams(location.search);
   const vorschau = q.get('neujahr') === 'vorschau';
   const probe = Number(q.get('probe'));
