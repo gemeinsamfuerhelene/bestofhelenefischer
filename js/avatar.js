@@ -22,18 +22,28 @@ export const FARBEN = {
   rot: ['Rot', '#c8141f', '#ffffff'], bordeaux: ['Bordeaux', '#6e0a14', '#f3dc8c'], rose: ['Rosé', '#f2b8c6', '#6e0a14'],
   gold: ['Gold', '#e2b85a', '#2a1a00'], blau: ['Blau', '#2c4f9a', '#ffffff'], eisblau: ['Eisblau', '#cfe4ff', '#1f3a72'],
   lila: ['Lila', '#6b4fa8', '#ffffff'], nacht: ['Nachtblau', '#141a33', '#f3dc8c'], weiss: ['Weiß', '#ffffff', '#a3101a'],
+  regenbogen: ['Regenbogen', 'linear-gradient(180deg,#e40303 0%,#ff8c00 20%,#ffed00 40%,#008026 60%,#24408e 80%,#732982 100%)', '#ffffff'],
+};
+
+// Farben fürs Symbol bzw. den Buchstaben (leer = passend zum Hintergrund)
+export const SYMBOLFARBEN = {
+  weiss: ['Weiß', '#ffffff'], gold: ['Gold', '#f3dc8c'], rot: ['Rot', '#d8202b'], rose: ['Rosé', '#f6b9c8'], blau: ['Blau', '#3f6fd1'],
+  eisblau: ['Eisblau', '#cfe4ff'], lila: ['Lila', '#8a6cd1'], nacht: ['Nachtblau', '#141a33'], bordeaux: ['Bordeaux', '#6e0a14'], schwarz: ['Schwarz', '#111111'],
 };
 
 /** Inhalt des Avatars: Symbol oder Anfangsbuchstabe */
 export function avatarInnen(name, symbol) {
   return SYMBOLE[symbol] ? `<span class="av-sym">${SYMBOLE[symbol][1]}</span>` : esc(String(name || '?').trim().slice(0, 1).toUpperCase() || '?');
 }
-/** Attribute für Farbe + Pass-Rahmen (ein einziges style-Attribut) – p = { avatar_farbe, pass_rahmen } */
+/** Attribute für Farben + Pass-Rahmen (ein einziges style-Attribut) – p = { avatar_farbe, avatar_symbolfarbe, pass_rahmen } */
 export function avatarAttr(p) {
   p = p || {};
   const st = [];
   const f = FARBEN[p.avatar_farbe];
-  if (f) st.push(`background:${f[1]}`, `color:${f[2]}`, `border-color:${f[1]}`);
+  if (f) st.push(`background:${f[1]}`, `color:${f[2]}`, `border-color:${f[1].startsWith('#') ? f[1] : 'transparent'}`);
+  const sf = SYMBOLFARBEN[p.avatar_symbolfarbe];
+  if (sf) st.push(`color:${sf[1]}`);
+  if (p.avatar_farbe === 'regenbogen' && (!sf || ['weiss', 'gold', 'eisblau', 'rose'].includes(p.avatar_symbolfarbe))) st.push('text-shadow:0 1px 3px rgba(0,0,0,.6)', 'filter:none');
   const r = RAHMEN[p.pass_rahmen];
   if (r) st.push(`--r:${rahmenCss(p.pass_rahmen)}`, `--g:${r.glanz}`);
   return (r ? ` data-rahmen="${p.pass_rahmen}"` : '') + (st.length ? ` style="${st.join(';')}"` : '');

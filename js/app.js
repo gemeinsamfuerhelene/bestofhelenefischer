@@ -514,6 +514,7 @@ export async function initLayout({ requireLogin = false } = {}) {
     <div>
       <p><strong>Inoffizielle Fanseite.</strong> Diese Seite wird von Fans betrieben und steht in keiner Verbindung zu Helene Fischer, ihrem Management oder ihrer Plattenfirma.</p>
       <p>Fans aus Deutschland, Österreich, der Schweiz, den Niederlanden und von überall sind herzlich willkommen.</p>
+      <p class="footer-safe">🏳️‍🌈 <strong>Safe Space:</strong> In der Fanwelt sind alle willkommen – egal, wen du liebst, woher du kommst oder wie du dich fühlst. Hass und Diskriminierung haben hier keinen Platz.</p>
     </div>
     <div class="footer-offiziell">
       <p><strong>Helene Fischer offiziell</strong></p>

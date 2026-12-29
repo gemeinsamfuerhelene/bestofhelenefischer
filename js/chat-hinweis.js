@@ -110,6 +110,33 @@ async function neueNachricht(neu) {
     else newsEinblenden(neu.news_id, titel);
     return;
   }
+  if (neu.termin_key) {             // 📺/🎤 Termin-Erinnerung: für alle
+    if (aufChat && !document.hidden) return;
+    ungelesen++;
+    zaehlerZeigen();
+    if (!hinweiseAn()) return;
+    const tv = String(neu.termin_key).startsWith('tv:');
+    const zeile = String(neu.text || '').replace(/^(📺|🎤) Heute (im TV|live): /, '');
+    const kopf = tv ? '📺 Heute im TV' : '🎤 Heute live';
+    if (document.hidden) {
+      if (browserErlaubt()) try {
+        const b = new Notification(kopf, { body: zeile, tag: 'fanwelt-termin-' + neu.termin_key, icon: 'img/intro-cover.webp.webp' });
+        b.onclick = () => { window.focus(); location.href = 'konzerte.html'; b.close(); };
+      } catch {}
+    } else {
+      document.querySelector('.chat-toast')?.remove();
+      const t = document.createElement('a');
+      t.className = 'chat-toast chat-toast-news';
+      t.href = 'konzerte.html';
+      t.setAttribute('role', 'status');
+      t.innerHTML = `<span class="chat-toast-icon" aria-hidden="true">${tv ? '📺' : '🎤'}</span>
+        <span><strong>${kopf.slice(2).trim()}</strong><br><span class="meta">${esc(zeile.length > 90 ? zeile.slice(0, 90) + ' …' : zeile)}</span></span>`;
+      document.body.append(t);
+      setTimeout(() => t.classList.add('weg'), 10000);
+      setTimeout(() => t.remove(), 10600);
+    }
+    return;
+  }
   if (neu.geburtstag_von) {         // 🎂 Geburtstags-Gratulation: für alle
     if (aufChat && !document.hidden) return;
     ungelesen++;

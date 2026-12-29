@@ -26,7 +26,7 @@ export async function starten(user, profile, header) {
     const ring = knopf.querySelector('.konto-ring');
     const balken = knopf.querySelector('.konto-balken');
     knopf.querySelector('.konto-punkt')?.remove();
-    const av = `<b${avatarAttr({ avatar_farbe: profile?.avatar_farbe })}>${avatarInnen(name, profile?.avatar_symbol)}</b>`;
+    const av = `<b${avatarAttr({ avatar_farbe: profile?.avatar_farbe, avatar_symbolfarbe: profile?.avatar_symbolfarbe })}>${avatarInnen(name, profile?.avatar_symbol)}</b>`;
     ring.innerHTML = av;
     if (aktiv && lv) {
       const p = fortschritt(lv);
@@ -41,7 +41,7 @@ export async function starten(user, profile, header) {
     const titel = d?.auswahl?.titel ? (d.belohnungen || []).find(b => b.art === 'titel' && b.code === d.auswahl.titel)?.titel?.replace(/^Titel\s*/, '') : '';
     panel.innerHTML = `<div class="container kp-inner">
       <div class="kp-kopf">
-        <span class="konto-ring gross ${aktiv && lv ? 'mit-level' : ''}" style="--p:${aktiv && lv ? fortschritt(lv) : 0}" aria-hidden="true"><b${avatarAttr({ avatar_farbe: profile?.avatar_farbe })}>${avatarInnen(name, profile?.avatar_symbol)}</b>${aktiv && lv ? `<i class="konto-lv">${Number(lv.level)}</i>` : ''}</span>
+        <span class="konto-ring gross ${aktiv && lv ? 'mit-level' : ''}" style="--p:${aktiv && lv ? fortschritt(lv) : 0}" aria-hidden="true"><b${avatarAttr({ avatar_farbe: profile?.avatar_farbe, avatar_symbolfarbe: profile?.avatar_symbolfarbe })}>${avatarInnen(name, profile?.avatar_symbol)}</b>${aktiv && lv ? `<i class="konto-lv">${Number(lv.level)}</i>` : ''}</span>
         <div><p class="kp-name">${esc(name)}</p>
           ${passZeit ? '<button class="kp-avatar" type="button">🎨 Profilbild gestalten</button>' : ''}
           <p class="kp-sub">${titel ? `<span class="kp-titel">${esc(titel)}</span> · ` : ''}${fp && passZeit ? `Fanpass-Rang <b>${esc(fp.rang)}</b> (Level ${Number(fp.level)})` : 'Mitglied der Fanwelt'}</p></div>

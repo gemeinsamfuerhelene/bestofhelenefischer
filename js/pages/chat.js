@@ -19,7 +19,7 @@ const feld = document.getElementById('nachricht');
 const zaehler = document.getElementById('zaehler');
 const neuBtn = document.getElementById('neu');
 const meldung = document.getElementById('chat-msg');
-let AUSWAHL = 'id,text,created_at,user_id,news_id,geburtstag_von,news(titel),profiles(username,is_admin,ist_autor,pass_titel,pass_rahmen,avatar_symbol,avatar_farbe)';
+let AUSWAHL = 'id,text,created_at,user_id,news_id,geburtstag_von,termin_key,news(titel),profiles(username,is_admin,ist_autor,pass_titel,pass_rahmen,avatar_symbol,avatar_farbe,avatar_symbolfarbe)';
 const AUSWAHL_ALT = 'id,text,created_at,user_id,profiles(username,is_admin)';   // falls update-21 noch fehlt
 let letzterTag = '';
 const gemeldet = new Set();   // eigene Meldungen – Fähnchen bleibt markiert
@@ -173,6 +173,21 @@ function nachrichtHtml(n) {
       ${profile?.is_admin ? `<button class="chat-aktion chat-loeschen" type="button" data-del="${n.id}" aria-label="Hinweis löschen" title="Löschen">×</button>` : ''}
     </article>`;
   }
+  if (n.termin_key) {   // automatische Erinnerung: heute TV- oder Live-Termin
+    const tv = n.termin_key.startsWith('tv:');
+    const tag = d => new Date(d).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
+    const heute = tag(n.created_at) === tag(Date.now());
+    const zeile = n.text.replace(/^(📺|🎤) Heute (im TV|live): /, '');
+    return tagesTrenner(n.created_at) + `<article class="chat-news chat-termin${heute ? '' : ' vorbei'}" data-id="${n.id}">
+      <a href="konzerte.html">
+        <span class="chat-news-icon" aria-hidden="true">${tv ? '📺' : '🎤'}</span>
+        <span class="chat-news-text"><span class="chat-news-label">${heute ? (tv ? 'Heute im TV' : 'Heute live') : (tv ? 'TV-Termin' : 'Live-Termin')} · <time datetime="${n.created_at}">${uhrzeit(n.created_at)}</time></span>
+          <strong>${esc(zeile)}</strong></span>
+        <span class="chat-news-pfeil" aria-hidden="true">Termine →</span>
+      </a>
+      ${profile?.is_admin ? `<button class="chat-aktion chat-loeschen" type="button" data-del="${n.id}" aria-label="Hinweis löschen" title="Löschen">×</button>` : ''}
+    </article>`;
+  }
   if (n.news_id) {   // automatischer Hinweis auf eine neue News
     const titel = n.news?.titel || n.text.replace(/^📰 Neue News: /, '');
     return tagesTrenner(n.created_at) + `<article class="chat-news" data-id="${n.id}">
@@ -228,9 +243,11 @@ async function laden() {
   (meine || []).forEach(m => m.nachricht_id && gemeldet.add(String(m.nachricht_id)));
   const laden = () => supabase.from('chat_nachrichten').select(AUSWAHL).order('created_at', { ascending: false }).limit(100);
   let { data, error } = await laden();
-  if (error && /avatar_|permission denied/i.test(error.message || '') && AUSWAHL.includes(',avatar_symbol')) { AUSWAHL = AUSWAHL.replace(',avatar_symbol,avatar_farbe', ''); ({ data, error } = await laden()); }   // update-149 fehlt noch
+  if (error && /avatar_symbolfarbe/i.test(error.message || '') && AUSWAHL.includes(',avatar_symbolfarbe')) { AUSWAHL = AUSWAHL.replace(',avatar_symbolfarbe', ''); ({ data, error } = await laden()); }   // update-153 fehlt noch
+  if (error && /avatar_|permission denied/i.test(error.message || '') && AUSWAHL.includes(',avatar_symbol')) { AUSWAHL = AUSWAHL.replace(/,avatar_symbol,avatar_farbe(,avatar_symbolfarbe)?/, ''); ({ data, error } = await laden()); }   // update-149 fehlt noch
   if (error && /pass_titel|pass_rahmen|permission denied/i.test(error.message || '') && AUSWAHL.includes(',pass_titel')) { AUSWAHL = AUSWAHL.replace(',pass_titel,pass_rahmen', ''); ({ data, error } = await laden()); }   // update-148 fehlt noch
   if (error && /ist_autor|permission denied/i.test(error.message || '') && AUSWAHL.includes(',ist_autor')) { AUSWAHL = AUSWAHL.replace(',ist_autor', ''); ({ data, error } = await laden()); }   // update-90 fehlt noch
+  if (error && /termin_key/i.test(error.message || '') && AUSWAHL.includes(',termin_key')) { AUSWAHL = AUSWAHL.replace(',termin_key', ''); ({ data, error } = await laden()); }   // update-155 fehlt noch
   if (error && /geburtstag_von/i.test(error.message || '')) { AUSWAHL = AUSWAHL.replace(',geburtstag_von', ''); ({ data, error } = await laden()); }   // update-100 fehlt noch
   if (error && /news/i.test(error.message || '')) { AUSWAHL = AUSWAHL_ALT; ({ data, error } = await laden()); }
   if (error) { verlauf.innerHTML = msgHtml(deFehler(error), 'error'); return; }
@@ -240,13 +257,13 @@ async function laden() {
   liste.forEach(n => nameMerken(n.profiles?.username));   // erst alle Namen kennen, dann Erwähnungen markieren
   verlauf.innerHTML = liste.length ? liste.map(nachrichtHtml).join('')
     : '<p class="chat-leer meta">Noch ist es ruhig hier – schreib die erste Nachricht! 💬</p>';
-  reaktLaden(liste.filter(n => !n.news_id && !n.geburtstag_von).map(n => n.id));
+  reaktLaden(liste.filter(n => !n.news_id && !n.geburtstag_von && !n.termin_key).map(n => n.id));
 
   // Erste ungelesene Nachricht (von anderen) seit dem letzten Besuch markieren
-  const erste = zuletztGelesen && liste.find(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id && !n.geburtstag_von);
+  const erste = zuletztGelesen && liste.find(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id && !n.geburtstag_von && !n.termin_key);
   const el = erste && verlauf.querySelector(`[data-id="${erste.id}"]`);
   if (el) {
-    const neu = liste.filter(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id && !n.geburtstag_von).length;
+    const neu = liste.filter(n => n.created_at > zuletztGelesen && n.user_id !== user.id && !n.news_id && !n.geburtstag_von && !n.termin_key).length;
     el.insertAdjacentHTML('beforebegin', `<div class="chat-ungelesen" id="ungelesen"><span>${neu === 1 ? '1 neue Nachricht' : neu + ' neue Nachrichten'}</span></div>`);
   }
   const erwaehnt = zuletztGelesen ? verlauf.querySelectorAll('.chat-nachricht.erwaehnt') : [];
@@ -451,9 +468,7 @@ feld.addEventListener('keydown', e => {
   else if (e.key === 'Escape') { e.stopImmediatePropagation(); vorschlagZu(); }
 });
 
-feld.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
-});
+// Enter schickt NICHT ab (nur neue Zeile) – abgeschickt wird bewusst mit dem Knopf „Absenden“
 form.addEventListener('submit', async e => {
   e.preventDefault();
   smileysAuf(false);
