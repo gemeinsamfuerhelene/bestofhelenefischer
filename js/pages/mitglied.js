@@ -1,6 +1,6 @@
 // Steckbrief eines Mitglieds: mitglied.html?nr=0001 (oder ?id=…)
 // Zeigt nur, was das Mitglied selbst freigegeben hat – das entscheidet der Server.
-import { supabase, initLayout, esc, fmtDate, msgHtml, sammelEreignis, klappbar } from '../app.js';
+import { supabase, initLayout, esc, fmtDate, msgHtml, sammelEreignis, klappbar, getProfile } from '../app.js';
 import { rahmenAttr, titelHtml } from '../pass-rahmen.js';
 import { avatarAttr, avatarInnen } from '../avatar.js';
 import { karteHtml } from '../sammelkarte.js';
@@ -51,6 +51,7 @@ root.innerHTML = `
       ${ig ? `<a class="mg-insta" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener noreferrer nofollow">${esc(m.instagram)}</a>` : ''}
     </div>
   </header>
+  ${!m.eigenes && m.id ? '<div class="sb-kontakt" id="sb-kontakt"></div>' : ''}
   ${m.eigenes ? `<p class="mg-hinweis">So sehen andere Mitglieder deinen Steckbrief. <a href="profil.html#steckbrief">Steckbrief bearbeiten →</a></p>` : ''}
   <div class="sb-raster">
     ${block('Über mich', allgemein)}
@@ -63,3 +64,31 @@ root.innerHTML = `
   </div>
   ${nichts ? `<p class="meta mg-leer">${m.eigenes ? 'Du hast noch nichts freigegeben. Im <a href="profil.html#steckbrief">Profil</a> kannst du deinen Steckbrief ausfüllen und selbst entscheiden, was andere sehen.' : `${esc(m.username || 'Dieses Mitglied')} hat noch nichts im Steckbrief freigegeben.`}</p>` : ''}`;
 klappbar(root.querySelectorAll('.sb-zeige'), 'h2', { offen: 1 });   // Handy: erster Abschnitt offen, Rest antippen
+
+// ✉️ Freundschaft & Postfach (update-159)
+const kBox = document.getElementById('sb-kontakt');
+async function kontaktZeigen() {
+  if (!kBox) return;
+  const [{ data: st, error }, ich] = await Promise.all([supabase.rpc('kontakt_status', { p_partner: m.id }), getProfile()]);
+  if (error) { kBox.remove(); return; }   // Postfach noch nicht eingerichtet
+  const schreiben = `<a class="btn btn-small" href="postfach.html?mit=${encodeURIComponent(m.id)}">✉️ Nachricht schreiben</a>`;
+  const team = ich?.is_admin || m.team;
+  const name = esc(m.username || 'diesem Fan');
+  kBox.innerHTML = st === 'freund' ? `${schreiben}<span class="meta">🤝 Ihr seid befreundet</span>`
+    : st === 'gesendet' ? `${team ? schreiben : ''}<span class="meta">⏳ Freundschaftsanfrage gesendet – ${name} muss sie noch annehmen</span>`
+    : st === 'erhalten' ? `<button class="btn btn-small" data-k="annehmen">🤝 Freundschaftsanfrage annehmen</button>${team ? schreiben : ''}`
+    : st === 'blockiert' ? `<span class="meta">🚫 Du hast ${name} blockiert. Aufheben kannst du das im <a href="postfach.html?mit=${encodeURIComponent(m.id)}">Postfach</a>.</span>`
+    : `${team ? schreiben : ''}<button class="btn btn-small${team ? ' btn-ghost' : ''}" data-k="anfragen">🤝 Freundschaftsanfrage</button>
+       ${team ? '' : `<span class="meta">Seid ihr befreundet, könnt ihr euch im Postfach privat schreiben.</span>`}`;
+}
+kBox?.addEventListener('click', async e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  b.disabled = true;
+  const { error } = b.dataset.k === 'annehmen'
+    ? await supabase.rpc('kontakt_antworten', { p_von: m.id, p_annehmen: true })
+    : await supabase.rpc('kontakt_anfragen', { p_an: m.id });
+  if (error) { alert((error.message || 'Das hat nicht geklappt.').replace(/^.*?ERROR:\s*/, '')); b.disabled = false; return; }
+  window.dispatchEvent(new Event('fanwelt:postfach'));
+  kontaktZeigen();
+});
+kontaktZeigen();

@@ -321,6 +321,7 @@ const MENUE = [
   ['Fans', [
     ['erlebnisse.html', 'Fan-Erlebnisse', 'Konzertberichte & Fotos'],
     ['chat.html', 'Fan-Chat', 'Live mit anderen Fans schreiben'],
+    ['postfach.html', '✉️ Postfach', 'Private Nachrichten an Team & Freunde'],
     ['gaestebuch.html', 'Gästebuch', 'Grüße an alle'],
   ]],
   ['Magazin', [

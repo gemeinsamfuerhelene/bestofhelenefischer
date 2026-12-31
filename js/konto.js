@@ -1,6 +1,6 @@
 // 👤 Konto-Knopf oben rechts (Start · News · Fan-Chat · Konto · Menü)
 // Zeigt Name, Level-Ring und Fanpunkte-Balken; klappt die Checkliste des Fanwelt-Passes auf.
-import { esc, heuteISO, buehneBelegt } from './app.js';
+import { esc, heuteISO, buehneBelegt, supabase } from './app.js';
 import { stufeVon } from './fanpass-stufen.js';
 import { avatarInnen, avatarAttr } from './avatar.js';
 import { passLaden, saisonAktiv, fortschritt, offeneBelohnungen, zahl, tagesHtml, wochenHtml, serieHtml, doppelHtml, PASS_START } from './pass-daten.js';
@@ -11,10 +11,11 @@ export async function starten(user, profile, header) {
   if (!knopf || !panel) return;
   const name = profile?.username || 'Mein Konto';
   let passZeit = heuteISO() >= PASS_START || profile?.is_admin;
-  let d = null;
+  let d = null, post = 0;
 
   const links = () => `<nav class="kp-links" aria-label="Mein Konto">
       ${passZeit ? '<a href="pass.html">❄️ Fanwelt-Pass</a>' : ''}
+      <a href="postfach.html">✉️ Postfach${post ? ` <b class="kp-zahl">${post}</b>` : ''}</a>
       <a href="fanpass.html">🎫 Mein Fanpass</a>
       <a href="sammelalbum.html">✦ Sammelalbum</a>
       <a href="profil.html">⚙️ Profil & Einstellungen</a>
@@ -38,6 +39,8 @@ export async function starten(user, profile, header) {
       const offen = offeneBelohnungen(d).length;
       if (offen) knopf.insertAdjacentHTML('beforeend', `<span class="konto-punkt" title="${offen} Belohnung${offen === 1 ? '' : 'en'} zum Abholen">🎁</span>`);
     }
+    knopf.querySelector('.konto-post')?.remove();
+    if (post) knopf.insertAdjacentHTML('beforeend', `<span class="konto-post" title="${post} neue Nachricht${post === 1 ? '' : 'en'} oder Anfrage${post === 1 ? '' : 'n'} im Postfach">${post > 9 ? '9+' : post}</span>`);
     const titel = d?.auswahl?.titel ? (d.belohnungen || []).find(b => b.art === 'titel' && b.code === d.auswahl.titel)?.titel?.replace(/^Titel\s*/, '') : '';
     panel.innerHTML = `<div class="container kp-inner">
       <div class="kp-kopf">
@@ -85,6 +88,19 @@ export async function starten(user, profile, header) {
   window.addEventListener('fanwelt:pass', async () => { d = await passLaden({ frisch: true }); zeichnen(); });
   // Punkt Mitternacht: Pass live einschalten, ohne dass jemand neu laden muss
   window.addEventListener('fanwelt:neujahr', async () => { passZeit = true; d = await passLaden({ frisch: true }); zeichnen(); });
+
+  // ✉️ Postfach: neue Nachrichten und Freundschaftsanfragen zählen (update-159)
+  const postZaehlen = async () => {
+    try {
+      const { data, error } = await supabase.rpc('postfach_zaehler');
+      if (error || !data) return;
+      const neu = Number(data.ungelesen || 0) + Number(data.anfragen || 0);
+      if (neu !== post) { post = neu; zeichnen(); }
+    } catch {}
+  };
+  window.addEventListener('fanwelt:postfach', postZaehlen);
+  setInterval(() => { if (!document.hidden) postZaehlen(); }, 60000);
+  postZaehlen();
 
   zeichnen();
   if (passZeit) { d = await passLaden(); zeichnen(); rangPruefen(d); }
