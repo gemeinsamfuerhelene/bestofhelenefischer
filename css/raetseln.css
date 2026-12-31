@@ -99,3 +99,4 @@
 @keyframes wlDreh { 0% { transform: rotateX(90deg); opacity: 0; } 60% { transform: rotateX(-12deg); opacity: 1; } 100% { transform: none; } }
 @keyframes wlEin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .wl-an .wl-s, .wl-an .wl-wir, .wl-an .wl-fw { animation: none; } }
+.wr-thema { margin: -.2rem auto .7rem; max-width: 34ch; text-align: center; }

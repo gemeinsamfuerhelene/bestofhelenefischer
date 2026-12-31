@@ -133,6 +133,7 @@ async function zeichnen() {
   const fertig = !!s.beendet_am;
   root.innerHTML = `<section class="${wr}">${kopf()}
     ${fertig ? '' : `<div class="wr-timer" aria-live="off">⏱ <span data-uhr>${zeit(jetzt() - new Date(s.gestartet_am))}</span> · Versuch ${Math.min(6, s.anzahl + 1)} von 6</div>`}
+    ${fertig ? '' : `<div class="wr-meta wr-thema">${st.kategorie ? `Thema: <strong>${esc(st.kategorie)}</strong> · ` : ''}Gesucht: ein Wort mit <strong>${laenge} Buchstaben</strong>${s.anzahl ? '' : ' – tippe einfach ein passendes Wort ein, die Farben zeigen dir, wie nah du dran bist'}</div>`}
     ${rasterHtml(s.versuche, laenge, !fertig)}${legende}
     ${fertig ? await endeHtml() : tastaturHtml(s.versuche)}
     ${fertig ? (await ranglisteHtml()) + countdownHtml() : ''}</section>`;
