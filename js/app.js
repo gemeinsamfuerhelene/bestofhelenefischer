@@ -421,6 +421,9 @@ export async function initLayout({ requireLogin = false } = {}) {
         <a class="logo" href="index.html"><span class="logo-mark">✦</span>${esc(SITE_NAME)}</a>
         <nav class="main-nav" aria-label="Hauptmenü">
           <span class="nav-schnell">${SCHNELL.map(([h, l]) => `<a href="${h}"${aktuell(h)}>${l}</a>`).join('')}</span>
+          <a class="post-knopf${menueSeite === 'postfach.html' ? ' aktiv' : ''}" href="postfach.html" aria-label="Postfach" title="Postfach">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>
+            <span class="post-zahl" hidden></span></a>
           <button class="konto-knopf" type="button" aria-expanded="false" aria-controls="konto-panel" aria-label="Mein Konto öffnen">
             <span class="konto-ring" aria-hidden="true"><b>${esc((profile?.username || '?').slice(0, 1).toUpperCase())}</b></span>
             <span class="konto-text"><span class="konto-name">${esc(profile?.username || 'Mein Konto')}</span><span class="konto-balken" hidden><i></i></span></span></button>

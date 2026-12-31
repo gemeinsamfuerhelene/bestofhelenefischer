@@ -39,8 +39,9 @@ export async function starten(user, profile, header) {
       const offen = offeneBelohnungen(d).length;
       if (offen) knopf.insertAdjacentHTML('beforeend', `<span class="konto-punkt" title="${offen} Belohnung${offen === 1 ? '' : 'en'} zum Abholen">🎁</span>`);
     }
-    knopf.querySelector('.konto-post')?.remove();
-    if (post) knopf.insertAdjacentHTML('beforeend', `<span class="konto-post" title="${post} neue Nachricht${post === 1 ? '' : 'en'} oder Anfrage${post === 1 ? '' : 'n'} im Postfach">${post > 9 ? '9+' : post}</span>`);
+    const pz = header.querySelector('.post-zahl'), pk = header.querySelector('.post-knopf');
+    if (pz) { pz.hidden = !post; pz.textContent = post > 9 ? '9+' : String(post); }
+    pk?.setAttribute('aria-label', post ? `Postfach: ${post} neu` : 'Postfach');
     const titel = d?.auswahl?.titel ? (d.belohnungen || []).find(b => b.art === 'titel' && b.code === d.auswahl.titel)?.titel?.replace(/^Titel\s*/, '') : '';
     panel.innerHTML = `<div class="container kp-inner">
       <div class="kp-kopf">

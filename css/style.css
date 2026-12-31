@@ -2933,7 +2933,9 @@ html[data-theme] .kp-links a { color: #fff; text-decoration: none; font-size: .9
 .pf-info { margin-bottom: 30px; }
 .pf-info summary { cursor: pointer; font-weight: 700; }
 .pf-info ul { margin: 12px 0 0; padding-left: 20px; line-height: 1.6; }
-.konto-post { position: absolute; top: -4px; left: 26px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: #e0314f; color: #fff; font-size: .68rem; font-weight: 800; box-shadow: 0 0 0 2px var(--bg, #14060a); }
+.post-knopf { position: relative; display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); color: inherit; text-decoration: none; transition: background .2s, border-color .2s; }
+.post-knopf:hover, .post-knopf.aktiv { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .7); }
+.post-zahl { position: absolute; top: -5px; right: -6px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: #e0314f; color: #fff; font-size: .68rem; font-weight: 800; box-shadow: 0 0 0 2px var(--bg, #14060a); }
 .sb-kontakt { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 18px; }
 @media (max-width: 760px) {
   .pf { grid-template-columns: 1fr; min-height: 0; }
@@ -2942,4 +2944,14 @@ html[data-theme] .kp-links a { color: #fff; text-decoration: none; font-size: .9
   .pf.pf-offen .pf-gespraech { display: flex; }
   .pf-zurueck { display: block; }
   .pf-msg { max-width: 88%; }
+}
+.post-zahl[hidden] { display: none; }
+@media (max-width: 480px) {
+  .site-header.mitglied .header-inner { gap: .5rem; }
+  .site-header.mitglied .main-nav { gap: .45rem; }
+  .post-knopf { width: 36px; height: 36px; }
+  .post-knopf svg { width: 16px; height: 16px; }
+}
+@media (max-width: 400px) {
+  html[data-theme] .site-header.mitglied .logo { font-size: .72rem; letter-spacing: .1em; }
 }
