@@ -5,6 +5,8 @@ let beruehrt = false;   // hat der Besucher schon selbst geblättert?
 const folien = new Map();   // Element → { rang, titel, folie }
 
 function heroJetzt() {
+  const buehne = document.getElementById('hfsc-buehne');   // 🎤 Song-Contest-Bühne steht ganz oben, „Gerade aktuell“ darunter
+  if (buehne) return buehne;
   return document.querySelector('#mitglieder:not([hidden]) > .hero') || document.querySelector('#gast:not([hidden]) > .hero')
     || document.querySelector('#mitglieder > .hero') || document.querySelector('#gast > .hero');
 }

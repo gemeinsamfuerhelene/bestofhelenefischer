@@ -9,6 +9,8 @@ zeigeIntro();
 const { user, profile } = await initLayout();
 
 if (configured) { vorseiten(); votingBanner(); }
+// 🎤 Song Contest groß oben auf der Startseite (ab 2.1.)
+import('../hfsc-buehne.js').then(m => m.hfscBuehneZeigen(user)).catch(e => console.error(e));
 
 // Gäste: was sie als Mitglied erwartet
 if (!user) {
