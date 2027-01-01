@@ -5,7 +5,7 @@ import { SITE_NAME } from './config.js';
 import { feuerwerk, tonKnopf } from './feuerwerk.js';
 
 const AB = new Date('2026-12-27T00:00:00+01:00').getTime();
-const BIS = new Date('2027-01-03T00:00:00+01:00').getTime();
+const BIS = new Date('2027-01-02T00:00:00+01:00').getTime();   // Silvester ist am 2.1. vorbei (Mike)
 
 export async function zeigeNeujahrIntro(user) {
   if (document.querySelector('.intro, .prs, .prs-wandel')) return false;   // läuft schon die Neujahrs-Präsentation? Dann nicht dazwischenfunken

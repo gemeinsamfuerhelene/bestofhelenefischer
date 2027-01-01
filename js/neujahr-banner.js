@@ -3,7 +3,7 @@ import { getUser } from './app.js';
 import { einhaengen } from './aktuell.js';
 
 const AB = new Date('2026-12-27T00:00:00+01:00').getTime();
-const BIS = new Date('2027-01-03T00:00:00+01:00').getTime();
+const BIS = new Date('2027-01-02T00:00:00+01:00').getTime();   // Silvester ist am 2.1. vorbei (Mike)
 const ZIEL = new Date('2027-01-01T00:00:00+01:00').getTime();
 const ziel = document.createElement('section');
 ziel.className = 'nj-kachel';

@@ -1,6 +1,7 @@
 import { zeigeIntro } from '../intro.js';
 import { zeigeWeihnachtsIntro } from '../weihnachts-intro.js';
 import { zeigeNeujahrIntro } from '../neujahr-intro.js';
+import { zeigeHfscIntro } from '../hfsc-intro.js';
 import { gastVorteileHtml } from '../gast-vorteile.js';
 import { supabase, initLayout, configured, esc, newsCard, newsGelesenLaden, newsIstNeu, trustHtml, albumButtonsHtml } from '../app.js';
 
@@ -22,11 +23,14 @@ async function vorseiten() {
   const testen = new URLSearchParams(location.search);
   if (testen.get('weihnachten') === 'vorschau') { await zeigeWeihnachtsIntro(user, { phase: testen.get('phase') }).catch(e => console.error(e)); return; }
   if (testen.has('neujahr')) { await zeigeNeujahrIntro(user).catch(e => console.error(e)); return; }
+  if (testen.has('hfsc-intro')) { await zeigeHfscIntro(user).catch(e => console.error(e)); return; }
   // Heiligabend: erst das Geschenk 🎁
   try { const { geschenkPruefen } = await import('../weihnachtsgeschenk.js'); if (await geschenkPruefen(user, profile)) return; } catch (e) { console.error(e); }
   // (alte Fan-Voting-Vorseite entfernt – der Song Contest hat seine eigene Erinnerung)
   // ab dem 27.12.: Silvester statt Weihnachtsbaum
   if (await zeigeNeujahrIntro(user).catch(() => false)) return;
+  // ab dem 2.1.: Song Contest – Countdown bis zum Start der ersten Runde
+  if (await zeigeHfscIntro(user).catch(() => false)) return;
   await zeigeWeihnachtsIntro(user).catch(() => false);
   // Keine „Das Ergebnis ist da“-Vorseite mehr – das Ergebnis gibt's auf der Voting-Seite und in den News
 }
@@ -50,8 +54,10 @@ if (!user) {
   { const tag = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()), k = document.getElementById('mitglied-knoepfe');
     if (k && tag >= '2026-12-12' && tag <= '2026-12-26')
       k.innerHTML = `<a class="btn" href="weihnachten.html">🎄 ${tag >= '2026-12-24' ? 'Zum Weihnachtsbaum' : 'Meine Weihnachtskugel'}</a><a class="btn btn-ghost" href="sammelalbum.html">✦ Mein Sammelalbum</a>`;
-    else if (k && tag >= '2026-12-27' && tag <= '2027-01-02')
-      k.innerHTML = `<a class="btn" href="neujahr.html">🎆 ${tag >= '2027-01-01' ? 'Frohes neues Jahr!' : 'Silvester-Countdown'}</a><a class="btn btn-ghost" href="sammelalbum.html">✦ Mein Sammelalbum</a>`; }
+    else if (k && tag >= '2026-12-27' && tag <= '2027-01-01')
+      k.innerHTML = `<a class="btn" href="neujahr.html">🎆 ${tag >= '2027-01-01' ? 'Frohes neues Jahr!' : 'Silvester-Countdown'}</a><a class="btn btn-ghost" href="sammelalbum.html">✦ Mein Sammelalbum</a>`;
+    else if (k && tag >= '2027-01-02' && tag <= '2027-03-21')   // 🎤 Song Contest bis zum Finale
+      k.innerHTML = `<a class="btn" href="song-contest.html">🎤 Zum Song Contest</a><a class="btn btn-ghost" href="raetseln.html">🔤 Tageswort spielen</a>`; }
   document.getElementById('mitglieder').hidden = false;
   if (profile?.username) document.getElementById('begruessung').innerHTML = `Hallo <span class="glitzer">${esc(profile.username)}</span>`;
   if (configured) geburtstagKachel();
