@@ -51,6 +51,7 @@ const TABLES = {
   geburtstage: { label: '🎂 Geburtstage', custom: true, zeigen: body => geburtstageZeigen(body) },
   fantickets: { label: '🎟️ Fantickets', custom: true, zeigen: body => import('../admin-fantickets.js').then(m => m.zeigen(body)) },
   raetseln: { label: '🧩 WIR RÄTSELN', custom: true, zeigen: body => import('../admin-raetseln.js').then(m => m.zeigen(body)) },
+  votingsextern: { label: '🗳️ Für Helene abstimmen', custom: true, zeigen: body => import('../admin-votings-extern.js').then(m => m.zeigen(body)) },
   postfach: { label: '✉️ Postfach-Meldungen', custom: true, zeigen: body => import('../admin-postfach.js').then(m => m.zeigen(body)) },
   fanweltpass: { label: '❄️ Fanwelt-Pass', custom: true, zeigen: body => import('../admin-pass.js').then(m => m.zeigen(body)) },
   sammelkarten: {
@@ -363,7 +364,7 @@ function fuellen(form, cfg, r) {
 
 const GRUPPEN = [
   { id: 'uebersicht', label: '📊 Übersicht', tabs: ['statistik', 'meldungen', 'postfach'] },
-  { id: 'aktionen', label: '🎉 Aktionen', tabs: ['songcontest', 'raetseln', 'fanweltpass', 'fantickets', 'verlosung', 'voting', 'weihnachtskugeln', 'geburtstage', 'freunde'] },
+  { id: 'aktionen', label: '🎉 Aktionen', tabs: ['songcontest', 'raetseln', 'fanweltpass', 'fantickets', 'verlosung', 'voting', 'votingsextern', 'weihnachtskugeln', 'geburtstage', 'freunde'] },
   { id: 'inhalte', label: '📰 Inhalte', tabs: ['news', 'video_kachel', 'konzerte', 'tv_termine', 'konzert_berichte', 'gaestebuch'] },
   { id: 'musik', label: '💿 Musik', tabs: ['releases', 'chartplatzierungen', 'musikpreise', 'auszeichnungen', 'affiliate'] },
   { id: 'zeilen', label: '✒️ Hinter den Zeilen', tabs: ['autoren', 'song_autoren', 'einladungen'] },

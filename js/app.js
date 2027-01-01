@@ -400,6 +400,7 @@ export async function initLayout({ requireLogin = false } = {}) {
         ...(heute >= '2027-01-01' || profile?.is_admin ? [['pass.html', '❄️ Fanwelt-Pass', 'Level, Aufgaben & Belohnungen']] : []),
         ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', heute >= '2027-01-01' ? 'Karten sammeln & Sternenstaub holen' : 'Karten sammeln & Punkte holen']] : []),
         ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
+        ['fuer-helene.html', '🗳️ Für Helene abstimmen', 'Externe Votings, bei denen Helene dabei ist'],
       ]],
       // 🎤 Unser großes Projekt bekommt eine eigene Reihe
       ['🎤 Song Contest', [
