@@ -19,7 +19,7 @@
 /* aktuelle Runde */
 .sc-runde { border: 1px solid rgba(243, 220, 140, .35); border-radius: 22px; padding: 1.4rem 1.4rem 1.6rem; background: rgba(255, 255, 255, .04); }
 .sc-runde-kopf { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
-.sc-feder { width: 14px; height: 38px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset; }
+.sc-feder { width: 22px; height: 40px; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
 .sc-runde-kopf .eyebrow { margin: 0; }
 .sc-runde-kopf h2 { margin: .1rem 0 0; font-size: 1.7rem; }
 .sc-stimmzettel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; margin-top: 1.2rem; }
@@ -51,7 +51,7 @@
 .sc-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; margin-top: 1rem; }
 .sc-board-album { border-radius: 16px; padding: .9rem 1rem; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1); }
 .sc-board-album h3 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .6rem; font-size: 1rem; }
-.sc-board-album h3 .sc-feder { width: 9px; height: 24px; }
+.sc-board-album h3 .sc-feder { width: 18px; height: 33px; }
 .sc-board-album h3 small { margin-left: auto; font-weight: 400; opacity: .6; font-size: .8rem; }
 .sc-board-album ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
 .sc-board-album li { padding: .35rem .6rem; border-radius: 8px; background: rgba(0, 0, 0, .2); font-size: .92rem; }
@@ -66,7 +66,7 @@
 .sc-plan .sc-woche { font-weight: 700; color: #f3dc8c; font-size: .85rem; letter-spacing: .08em; }
 .sc-plan .sc-zeit { font-size: .85rem; opacity: .8; }
 .sc-plan .sc-name { display: flex; align-items: center; gap: .55rem; min-width: 0; }
-.sc-plan .sc-name .sc-feder { width: 8px; height: 22px; }
+.sc-plan .sc-name .sc-feder { width: 16px; height: 29px; }
 .sc-plan .sc-status { font-size: .8rem; opacity: .85; white-space: nowrap; }
 @media (max-width: 600px) { .sc-plan li { grid-template-columns: 3rem minmax(0, 1fr); } .sc-plan .sc-zeit { grid-column: 2; grid-row: 2; } .sc-plan .sc-name { grid-column: 2; grid-row: 1; } .sc-plan .sc-status { grid-column: 2; } }
 
@@ -144,7 +144,7 @@ html[data-theme] .sc-kopf p.sc-slogan { font-family: Cardo, Georgia, serif !impo
 .sc-buehne:hover .sc-cover img { transform: perspective(700px) rotateY(0); }
 .sc-cover figcaption { font-size: .68rem; opacity: .65; letter-spacing: .02em; text-align: center; }
 .sc-cover-leer { aspect-ratio: 1; border-radius: 10px; justify-content: center; background: rgba(0, 0, 0, .25); border: 1px solid rgba(243, 220, 140, .3); font-size: 3rem; }
-.sc-cover-leer .sc-feder { width: 34px; height: 92px; box-shadow: 0 0 40px var(--fa); }
+.sc-cover-leer .sc-feder { width: 60px; height: 110px; filter: drop-shadow(0 0 22px var(--fa)); }
 .sc-buehne-text { min-width: 0; }
 .sc-eyebrow { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: #f3dc8c; }
 .sc-buehne h2, html[data-theme] .sc-buehne h2 { margin: .3rem 0 .2rem !important; font-family: Cardo, Georgia, serif !important; font-weight: 400 !important; text-transform: none !important;

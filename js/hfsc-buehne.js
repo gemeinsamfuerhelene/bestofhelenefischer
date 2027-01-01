@@ -3,11 +3,19 @@
 // Zum Testen: index.html?hfsc-buehne
 import { esc } from './app.js';
 
-const AB = new Date('2027-01-02T00:00:00+01:00').getTime();
-const START = new Date('2027-01-04T00:00:00+01:00').getTime();
-const ENDE = new Date('2027-01-10T18:00:00+01:00').getTime();
-const SHOW = new Date('2027-01-10T20:00:00+01:00').getTime();
-const BIS = new Date('2027-01-11T00:00:00+01:00').getTime();
+// Alle neun Album-Runden (gleich wie in hfsc_runden): Start montags 0:00, Voting bis Sonntag 18 Uhr, Show 20 Uhr
+const RUNDEN = [
+  [1, 'Von hier bis unendlich', 2006, '#486B9C', 3, '2027-01-04'], [2, 'So nah wie Du', 2007, '#F4E4BD', 3, '2027-01-11'],
+  [3, 'Zaubermond', 2008, '#A8AA49', 4, '2027-01-18'], [4, 'So wie ich bin', 2009, '#E99AAE', 3, '2027-01-25'],
+  [5, 'Für einen Tag', 2011, '#079FAA', 4, '2027-02-01'], [6, 'The English Ones', 2010, '#F3B52F', 4, '2027-02-08'],
+  [7, 'Farbenspiel', 2013, '#BD278E', 5, '2027-02-15'], [8, 'Helene Fischer', 2017, '#C9CED2', 5, '2027-02-22'],
+  [9, 'Rausch', 2021, '#6554C5', 6, '2027-03-01']].map(([nr, titel, jahr, farbe, q, tag]) => {
+  const START = new Date(tag + 'T00:00:00+01:00').getTime(), T = 864e5;
+  return { nr, titel, jahr, farbe, q, START, ENDE: START + 6 * T + 18 * 36e5, SHOW: START + 6 * T + 20 * 36e5, BIS: START + 7 * T,
+    AB: nr === 1 ? new Date('2027-01-02T00:00:00+01:00').getTime() : START };
+});
+let START, ENDE, SHOW;
+const datum = ms => new Date(ms).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' });
 
 function phase(j) {
   if (j < START) return { k: 'Die Abstimmung startet in', ziel: START };
@@ -17,9 +25,12 @@ function phase(j) {
 }
 
 export function hfscBuehneZeigen(user) {
-  const test = new URLSearchParams(location.search).has('hfsc-buehne');
+  const such = new URLSearchParams(location.search), test = such.has('hfsc-buehne');
   const jetzt = Date.now();
-  if (!test && (jetzt < AB || jetzt >= BIS)) return;
+  const R = test && such.get('hfsc-buehne') ? RUNDEN.find(x => x.nr === +such.get('hfsc-buehne'))
+    : RUNDEN.find(x => jetzt >= x.AB && jetzt < x.BIS) || (test ? RUNDEN[0] : null);
+  if (!R) return;
+  ({ START, ENDE, SHOW } = R);
   const hero = document.querySelector(user ? '#mitglieder > .hero' : '#gast > .hero');
   if (!hero || document.getElementById('hfsc-buehne')) return;
 
@@ -50,13 +61,13 @@ export function hfscBuehneZeigen(user) {
 @media (max-width:820px){.hsb-raster{grid-template-columns:1fr}}
 </style>
 <div class="hsb-raster">
-  <div class="hsb-video"><video controls playsinline preload="none" poster="img/hfsc-runde1-trailer.jpg" aria-label="Trailer: Qualifikationsrunde 1 – Von hier bis unendlich">
-    <source src="video/hfsc-runde1-trailer.mp4" type="video/mp4"></video></div>
+  <div class="hsb-video"><video controls playsinline preload="none" poster="img/hfsc-runde${R.nr}-trailer.jpg" aria-label="Trailer: Qualifikationsrunde ${R.nr} – ${esc(R.titel)}">
+    <source src="video/hfsc-runde${R.nr}-trailer.mp4" type="video/mp4"></video></div>
   <div>
     <p class="hsb-oben">✦ Das große Fan-Event 2027 ✦</p>
     <h2>Helene Fischer <span>Song Contest</span></h2>
-    <p class="hsb-runde"><i aria-hidden="true"></i>Qualifikationsrunde 1: <strong>Von hier bis unendlich</strong> (2006)</p>
-    <p class="hsb-text">Zehn Alben, über 180 Songs – und ihr entscheidet, welcher Song der Lieblingssong aller Fans wird. Los geht's mit dem Debütalbum: Wähle deine Top 10 und vergib deine 12, 10, 8 … 1 Punkt. Am Sonntag, 10. Januar, um 20 Uhr verraten wir in der Live-Ergebnis-Show, welche Songs weiterkommen. Das große Finale steigt am 20. März.</p>
+    <p class="hsb-runde"><i aria-hidden="true" style="background:${R.farbe};box-shadow:0 0 10px ${R.farbe}"></i>Qualifikationsrunde ${R.nr}: <strong>${esc(R.titel)}</strong> (${R.jahr})</p>
+    <p class="hsb-text">Zehn Alben, über 180 Songs – und ihr entscheidet, welcher Song der Lieblingssong aller Fans wird. ${R.nr === 1 ? 'Los geht\'s mit dem Debütalbum' : `Diese Woche ist das Album „${esc(R.titel)}“ dran`}: Wähle deine Top 10 und vergib deine 12, 10, 8 … 1 Punkt. Die besten ${R.q} Songs kommen weiter – das verraten wir am ${datum(SHOW)} um 20 Uhr in der Live-Ergebnis-Show. Das große Finale steigt am 20. März.</p>
     <div class="hsb-zeit" role="timer"><small></small><b></b></div>
     <div class="hsb-knoepfe">${knopf}</div>
   </div>

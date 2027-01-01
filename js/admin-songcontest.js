@@ -1,6 +1,7 @@
 // 🎤 Admin-Reiter „Song Contest“ – das Regiepult
 // Runden im Überblick, Stimmen je Region, geheimer Zwischenstand, Stimmzettel prüfen,
 // Zeiten ändern, Runde abschließen (Qualifikanten übernehmen) und Ergebnis freigeben.
+import { federSvg } from './hfsc-feder.js';
 import { supabase, esc, msgHtml, deFehler } from './app.js';
 
 const tz = { timeZone: 'Europe/Berlin' };
@@ -28,7 +29,7 @@ export async function zeigen(body) {
 .sca-runde.laeuft{border-color:#f3dc8c;box-shadow:0 0 0 1px #f3dc8c inset}
 .sca-runde.offen{border-color:#e2a04a}
 .sca-zeile{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:.8rem;align-items:center;padding:.8rem 1rem;cursor:pointer}
-.sca-feder{width:10px;height:28px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%}
+.sca-feder{width:18px;height:33px;flex:none}
 .sca-zeile strong{display:block}.sca-zeile small{color:var(--muted)}
 .sca-status{font-size:.82rem;white-space:nowrap}
 .sca-zahl{font-weight:700;color:#f3dc8c;white-space:nowrap}
@@ -65,7 +66,7 @@ async function liste(body) {
     const [kl, txt] = status(r);
     return `<div class="sca-runde ${kl}" data-id="${r.id}">
       <div class="sca-zeile" role="button" tabindex="0" aria-expanded="false">
-        <span class="sca-feder" style="background:${esc(r.farbe || '#f3dc8c')}"></span>
+        ${federSvg(r.farbe || '#f3dc8c', 'sca-feder')}
         <span><strong>${r.nr === 0 ? 'WIR (Dezember-Voting)' : esc(name(r))}${r.art === 'vorrunde' && r.nr ? ` · ${esc(r.titel)}` : ''}</strong>
           <small>${kurz(r.start_am)} – ${kurz(r.ende_am)}${r.show_am ? ` · Show ${kurz(r.show_am)}` : ''}</small></span>
         <span class="sca-zahl">${zahlen[i] === null ? '' : `🗳️ ${zahlen[i]}`}</span>

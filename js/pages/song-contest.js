@@ -3,6 +3,7 @@
  * Fahrplan, Qualifikanten-Board, ESC-Stimmzettel (12, 10, 8 … 1) und einfache Ergebnisansicht.
  * Die Ergebnis-Show mit Punktetafel folgt in einem eigenen Modul.
  */
+import { federSvg } from '../hfsc-feder.js';
 import { supabase, initLayout, configured, esc, msgHtml, deFehler, safeUrl, getProfile } from '../app.js';
 
 const { user } = await initLayout({ requireLogin: false });
@@ -17,7 +18,7 @@ const VORSCHAU = new URLSearchParams(location.search).has('vorschau');   // Admi
 const tz = { timeZone: 'Europe/Berlin' };
 const tag = d => new Date(d).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', ...tz });
 const wann = d => new Date(d).toLocaleString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', ...tz }) + ' Uhr';
-const feder = (farbe, titel = '') => `<span class="sc-feder" style="background:${esc(farbe || '#f3dc8c')}" aria-hidden="true"${titel ? ` title="${esc(titel)}"` : ''}></span>`;
+const feder = (farbe, titel = '') => federSvg(farbe || '#f3dc8c', 'sc-feder', titel ? esc(titel) : '');   // 🪶 gezeichnete Feder statt Tropfen
 
 if (!configured) $('runde').innerHTML = msgHtml('Die Seite ist noch nicht eingerichtet.', 'warn');
 else start();

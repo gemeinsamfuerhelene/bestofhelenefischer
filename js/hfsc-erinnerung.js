@@ -3,6 +3,7 @@
 //  – einmal pro Besuch eine Vorseite mit Cover, Countdown und „Jetzt abstimmen“ (kleiner Link „Diesmal nicht“)
 //  – auf allen Seiten ein goldener Hinweis-Balken oben
 // Zum Testen als Admin: beliebige Seite mit ?hfsc-erinnerung (zeigt die nächste Runde, nichts wird gespeichert)
+import { federSvg } from './hfsc-feder.js';
 import { supabase, esc, safeUrl, aufBuehneWarten } from './app.js';
 
 const AUSNAHMEN = ['song-contest.html', 'login.html', 'ticket.html', 'datenschutz.html', 'impressum.html', 'neujahr.html', 'passwort.html'];
@@ -82,7 +83,7 @@ html .hfe h1.hfe-titel,html[data-theme] .hfe h1.hfe-titel{margin:.2rem 0 .8rem!i
 .hfe-karte figure{margin:0;flex:none;width:clamp(84px,22vw,120px)}
 .hfe-karte img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 30px color-mix(in srgb,var(--fa) 45%,transparent)}
 .hfe-karte figcaption{font-size:.6rem;opacity:.6;margin-top:.3rem;text-align:center}
-.hfe-feder{flex:none;width:18px;height:52px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:var(--fa);box-shadow:0 0 24px var(--fa);margin:0 .6rem}
+.hfe-feder{flex:none;width:33px;height:60px;filter:drop-shadow(0 0 14px var(--fa));margin:0 .6rem}
 .hfe-woche{margin:0;font-size:.75rem;letter-spacing:.18em;font-weight:700;color:#f3dc8c;text-transform:uppercase}
 html .hfe p.hfe-album{margin:.15rem 0!important;font-family:Cardo,Georgia,serif!important;font-size:clamp(1.4rem,5vw,1.9rem)!important;line-height:1.1!important;color:#fff!important}
 .hfe-rest{margin:0;font-size:.9rem;opacity:.85}
@@ -105,7 +106,7 @@ html .hfe p.hfe-album{margin:.15rem 0!important;font-family:Cardo,Georgia,serif!
     <img class="hfe-logo" src="img/hfsc-herz.svg" alt="" width="620" height="540">
     <h1 class="hfe-titel">Deine Stimme <span>fehlt noch!</span></h1>
     <div class="hfe-karte">
-      ${cover ? `<figure><img src="${esc(cover.url)}" alt="Albumcover „${esc(r.album)}“"><figcaption>Cover: © ${esc(cover.label || 'jeweiliger Rechteinhaber')}</figcaption></figure>` : '<span class="hfe-feder" aria-hidden="true"></span>'}
+      ${cover ? `<figure><img src="${esc(cover.url)}" alt="Albumcover „${esc(r.album)}“"><figcaption>Cover: © ${esc(cover.label || 'jeweiliger Rechteinhaber')}</figcaption></figure>` : federSvg('var(--fa)', 'hfe-feder')}
       <div><p class="hfe-woche">${r.art === 'vorrunde' ? `Qualifikationsrunde ${r.nr}` : 'Finalwoche'}</p><p class="hfe-album">${esc(r.titel)}</p><p class="hfe-rest">${r.jahr ? `Album aus dem Jahr ${r.jahr} · ` : ''}Show am ${new Date(r.show_am || r.ende_am).toLocaleDateString('de-DE', { weekday: 'long', timeZone: 'Europe/Berlin' })} um 20 Uhr</p></div>
     </div>
     <p class="hfe-cd-text">Abstimmen nur noch</p>

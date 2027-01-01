@@ -91,6 +91,18 @@ function tastaturHtml(versuche) {
   return `<div class="wr-tastatur" aria-label="Bildschirmtastatur">${reihe('QWERTZUIOPÜ')}${reihe('ASDFGHJKLÖÄ')}${reihe('YXCVBNM', 'LR')}</div>`;
 }
 
+// ❓ Kurze, verständliche Spielanleitung (aufklappbar)
+const anleitung = (offen = false) => `<details class="wr-anleitung"${offen ? ' open' : ''}><summary>❓ So funktioniert's</summary>
+  <ol>
+    <li><strong>Gesucht ist ein Wort</strong> rund um Helene und die Fanwelt. Das Thema und die Anzahl der Buchstaben stehen über den Kästchen.</li>
+    <li><strong>Tipp einfach irgendein Wort</strong> mit genau so vielen Buchstaben ein und drück auf <em>Enter</em> bzw. <em>↵</em>. Es muss nicht gleich das richtige sein – jedes Wort hilft dir weiter.</li>
+    <li><strong>Jetzt färben sich die Buchstaben:</strong><br>
+      <span class="wr-a-f" style="background:var(--r);color:var(--r-text)">✓</span> Buchstabe ist im Wort und steht schon an der richtigen Stelle<br>
+      <span class="wr-a-f" style="background:var(--p);color:var(--p-text)">↔</span> Buchstabe ist im Wort, aber an einer anderen Stelle<br>
+      <span class="wr-a-f" style="background:var(--n);color:var(--n-text)"> </span> Buchstabe kommt im Wort nicht vor</li>
+    <li><strong>Mit diesen Hinweisen rätst du weiter.</strong> Du hast 6 Versuche. Haben alle Kästchen ein ✓, hast du das Wort gefunden! 🎉</li>
+    <li>Jeden Tag um Mitternacht gibt es ein neues Wort. Die Zeit läuft erst ab deinem Klick auf „Tagesrätsel starten“. Fürs Lösen bekommst du Sternenstaub ✦ fürs Sammelalbum.</li>
+  </ol></details>`;
 const legende = `<div class="wr-legende"><span><b style="background:var(--r)"></b>✓ richtig</span><span><b style="background:var(--p)"></b>↔ andere Stelle</span><span><b style="background:var(--n)"></b>nicht enthalten</span></div>`;
 
 async function ranglisteHtml() {
@@ -120,6 +132,7 @@ async function zeichnen() {
     root.innerHTML = `<section class="${wr}">${kopf()}
       <div class="wr-raster" aria-hidden="true"><div class="wr-reihe">${'<div class="wr-feld"></div>'.repeat(laenge)}</div></div>
       <div class="wr-meta">Gesucht: <strong>${laenge} Buchstaben</strong>${st.kategorie ? ` · Thema: <strong>${esc(st.kategorie)}</strong>` : ''} · 6 Versuche</div>
+      ${anleitung(true)}
       <button type="button" class="btn wr-start" data-start>✨ Tagesrätsel starten</button>
       <div class="meta">Die Zeit läuft erst ab deinem Klick.</div>
       <div class="wr-optionen">
@@ -134,7 +147,7 @@ async function zeichnen() {
   root.innerHTML = `<section class="${wr}">${kopf()}
     ${fertig ? '' : `<div class="wr-timer" aria-live="off">⏱ <span data-uhr>${zeit(jetzt() - new Date(s.gestartet_am))}</span> · Versuch ${Math.min(6, s.anzahl + 1)} von 6</div>`}
     ${fertig ? '' : `<div class="wr-meta wr-thema">${st.kategorie ? `Thema: <strong>${esc(st.kategorie)}</strong> · ` : ''}Gesucht: ein Wort mit <strong>${laenge} Buchstaben</strong>${s.anzahl ? '' : ' – tippe einfach ein passendes Wort ein, die Farben zeigen dir, wie nah du dran bist'}</div>`}
-    ${rasterHtml(s.versuche, laenge, !fertig)}${legende}
+    ${rasterHtml(s.versuche, laenge, !fertig)}${legende}${fertig ? '' : anleitung(!s.anzahl)}
     ${fertig ? await endeHtml() : tastaturHtml(s.versuche)}
     ${fertig ? (await ranglisteHtml()) + countdownHtml() : ''}</section>`;
   if (!fertig) {

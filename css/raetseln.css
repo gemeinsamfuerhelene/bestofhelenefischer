@@ -100,3 +100,9 @@
 @keyframes wlEin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .wl-an .wl-s, .wl-an .wl-wir, .wl-an .wl-fw { animation: none; } }
 .wr-thema { margin: -.2rem auto .7rem; max-width: 34ch; text-align: center; }
+
+.wr-anleitung{margin:1rem auto;max-width:560px;text-align:left;border:1px solid rgba(243,220,140,.3);border-radius:14px;background:rgba(0,0,0,.18);padding:.2rem 1rem}
+.wr-anleitung summary{cursor:pointer;padding:.6rem 0;font-weight:700;color:#f3dc8c!important}
+.wr-anleitung ol{margin:.2rem 0 .8rem;padding-left:1.2rem;line-height:1.55;font-size:.95rem}
+.wr-anleitung li{margin:.35rem 0}
+.wr-a-f{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin:.2rem .35rem .2rem 0;border-radius:5px;font-weight:800;font-size:.85em;vertical-align:middle}
