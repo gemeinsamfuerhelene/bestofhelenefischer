@@ -387,20 +387,24 @@ export async function initLayout({ requireLogin = false } = {}) {
       ? [['neujahr.html', heute >= '2027-01-01' ? '🎆 Frohes neues Jahr!' : '🎆 Silvester-Countdown', 'Feuerwerk, Wünsche & Jahresrückblick']] : [];
     // Mitglieder-Menü: „Mitmachen“ bündelt alles, wo man selbst aktiv wird
     const fans = MENUE.find(([n]) => n === 'Fans')[1];
+    // Aufgeräumt (1.1.2027): jede Sache hat genau EINEN Platz
     const gruppen = [
       MENUE[0],
-      ['Fans', [...fans, ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe']]],
+      ['Fans', [
+        ['chat.html', 'Fan-Chat', 'Live mit anderen Fans schreiben'],
+        ['postfach.html', '✉️ Postfach', 'Private Nachrichten an Team & Freunde'],
+        ['mitglieder.html', 'Mitglieder', 'Alle Fans & ihre Steckbriefe'],
+        ['erlebnisse.html', 'Fan-Erlebnisse', 'Konzertberichte & Fotos'],
+        ['gaestebuch.html', 'Gästebuch', 'Grüße an alle'],
+      ]],
       ['Mitmachen', [
         ...neujahr,
-        ...weihnacht,
+        ...(festzeit && weihnacht.length ? weihnacht : []),
         ...(VERLOSUNG_LAEUFT() || profile?.is_admin ? [['verlosung.html', '🎁 Verlosung', 'Gewinne die neue Single-CD']] : []),
         // 🧩 WIR RÄTSELN: ab Neujahr für alle im Menü (Team schon vorher; freigeschaltet wird im Admin)
-        ...(heute >= '2027-01-01' || profile?.is_admin ? [['raetseln.html', '🧩 WIR RÄTSELN', 'Das tägliche Fanwort']] : []),
-        // ❄️ Fanwelt-Pass: ab Neujahr für alle (Team schon vorher)
-        ...(heute >= '2027-01-01' || profile?.is_admin ? [['pass.html', '❄️ Fanwelt-Pass', 'Level, Aufgaben & Belohnungen']] : []),
-        ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', heute >= '2027-01-01' ? 'Karten sammeln & Sternenstaub holen' : 'Karten sammeln & Punkte holen']] : []),
+        ...(heute >= '2027-01-01' || profile?.is_admin ? [['raetseln.html', '🔤 WIR RÄTSELN', 'Das tägliche Fanwort']] : []),
+        ['fuer-helene.html', '🗳️ Für Helene abstimmen', 'Externe Votings mit Helene'],
         ['einladen.html', '💌 Freunde einladen', 'Hol deine Freunde ins WIR'],
-        ['fuer-helene.html', '🗳️ Für Helene abstimmen', 'Externe Votings, bei denen Helene dabei ist'],
       ]],
       // 🎤 Unser großes Projekt bekommt eine eigene Reihe
       ['🎤 Song Contest', [
@@ -411,11 +415,19 @@ export async function initLayout({ requireLogin = false } = {}) {
       MENUE.find(([n]) => n === 'Magazin'),
       ['Mein Bereich', [
         ['mein-bereich.html', 'Meine Fanwelt', 'Fanpass, Top-Listen & Steckbrief'],
+        // ❄️ Fanwelt-Pass: ab Neujahr für alle (Team schon vorher)
+        ...(heute >= '2027-01-01' || profile?.is_admin ? [['pass.html', '❄️ Fanwelt-Pass', 'Level, Aufgaben & Belohnungen']] : []),
+        ...(SAMMELALBUM_FUER_ALLE || profile?.is_admin ? [['sammelalbum.html', '✦ Sammelalbum', heute >= '2027-01-01' ? 'Karten & Sternenstaub' : 'Karten sammeln & Punkte holen']] : []),
         ['profil.html', profile?.username || 'Mein Profil', 'Profil & Einstellungen'],
         ...(profile?.ist_autor ? [['autoren-bereich.html', '✒️ Autorenbereich', 'Dein Beitrag für „Hinter den Zeilen“']] : []),
         ...(profile?.is_admin ? [['admin.html', 'Admin', 'Verwaltung & Statistik']] : []),
         ['#abmelden', 'Abmelden', 'Bis bald!'],
-      ]]];
+      ]],
+      // 🗂️ Archiv: vergangene Aktionen zum Nachschauen
+      ...(!festzeit && weihnacht.length ? [['🗂️ Archiv', [
+        ['weihnachten.html', '🎄 Weihnachten 2026', 'Unsere Weihnachtsbäume & Kugeln'],
+        ...(heute > '2027-01-06' ? [['neujahr.html', '🎆 Silvester 2026', 'Feuerwerk, Wünsche & Rückblick']] : []),
+      ]]] : [])];
     const hier = gruppen.findIndex(([, l]) => l.some(([h]) => h === menueSeite));
     header.innerHTML = `
       <div class="container header-inner">

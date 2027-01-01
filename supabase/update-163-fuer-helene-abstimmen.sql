@@ -71,10 +71,10 @@ grant execute on function public.externe_votings_liste() to authenticated;
 grant execute on function public.externe_voting_mitgemacht(bigint) to authenticated;
 
 -- Erstes Voting (Zeitraum/Rhythmus bitte im Admin prüfen und anpassen)
-insert into public.externe_votings (titel, veranstalter, beschreibung, url, rhythmus, ende_am)
-select 'Schlagerstar des Monats', 'Deine Schlagerwelt (Radio)',
-       'Bei „Schlagerstar des Monats“ kann für Helene abgestimmt werden. Die genauen Regeln und den Zeitraum findest du auf der Seite des Veranstalters.',
-       'https://www.deineschlagerwelt.de/radio/votings/schlagerstar-des-monats/', 'taeglich', timestamptz '2027-01-31 23:59+01'
+insert into public.externe_votings (titel, veranstalter, beschreibung, url, rhythmus, ende_am, start_am)
+select 'Schlagerstar des Monats', 'Deine Schlagerwelt – Radio mit Herz',
+       'Eine Stimme für deinen Star: Wähle Helene aus und bestätige mit „Jetzt abstimmen“. Laut Veranstalter ist pro Internet-Anschluss alle 60 Sekunden eine Stimme möglich.',
+       'https://www.deineschlagerwelt.de/radio/votings/schlagerstar-des-monats/', 'taeglich', timestamptz '2027-01-31 10:00+01', timestamptz '2027-01-01 10:00+01'
 where not exists (select 1 from public.externe_votings where url = 'https://www.deineschlagerwelt.de/radio/votings/schlagerstar-des-monats/');
 
 select 'Für Helene abstimmen bereit' as status, (select count(*) from public.externe_votings) as votings;
