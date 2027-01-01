@@ -398,9 +398,8 @@ export async function initLayout({ requireLogin = false } = {}) {
         ['gaestebuch.html', 'Gästebuch', 'Grüße an alle'],
       ]],
       ['Mitmachen', [
-        ...neujahr,
         ...(festzeit && weihnacht.length ? weihnacht : []),
-        ...(VERLOSUNG_LAEUFT() || profile?.is_admin ? [['verlosung.html', '🎁 Verlosung', 'Gewinne die neue Single-CD']] : []),
+        ...(VERLOSUNG_LAEUFT() ? [['verlosung.html', '🎁 Verlosung', 'Jetzt mitmachen & gewinnen']] : []),
         // 🧩 WIR RÄTSELN: ab Neujahr für alle im Menü (Team schon vorher; freigeschaltet wird im Admin)
         ...(heute >= '2027-01-01' || profile?.is_admin ? [['raetseln.html', '🔤 WIR RÄTSELN', 'Das tägliche Fanwort']] : []),
         ['fuer-helene.html', '🗳️ Für Helene abstimmen', 'Externe Votings mit Helene'],
@@ -426,7 +425,7 @@ export async function initLayout({ requireLogin = false } = {}) {
       // 🗂️ Archiv: vergangene Aktionen zum Nachschauen
       ...(!festzeit && weihnacht.length ? [['🗂️ Archiv', [
         ['weihnachten.html', '🎄 Weihnachten 2026', 'Unsere Weihnachtsbäume & Kugeln'],
-        ...(heute > '2027-01-06' ? [['neujahr.html', '🎆 Silvester 2026', 'Feuerwerk, Wünsche & Rückblick']] : []),
+        ['neujahr.html', '🎆 Silvester 2026', 'Feuerwerk, Wünsche & Rückblick'],
       ]]] : [])];
     const hier = gruppen.findIndex(([, l]) => l.some(([h]) => h === menueSeite));
     header.innerHTML = `
