@@ -50,17 +50,23 @@ html .hfi h1.hfi-titel,html[data-theme] .hfi h1.hfi-titel{margin:.5rem 0 1.2rem!
 .hfi-z small{display:block;margin-top:.35rem;font-size:clamp(.6rem,2vw,.78rem);letter-spacing:.2em;text-transform:uppercase;opacity:.8}
 .hfi-runde{display:inline-block;max-width:100%;text-align:center;margin:1.5rem 0 0;padding:.55rem 1.1rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06)}
 .hfi-runde i{display:inline-block;vertical-align:-1px;width:12px;height:12px;margin-right:.5rem;border-radius:50%;box-shadow:0 0 12px currentColor}
-.hfi-album{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem 1rem;margin-top:1.3rem}
+.hfi-album{display:flex;flex-direction:column;align-items:center;gap:.9rem;margin-top:1.6rem}
 .hfi-album figure{margin:0}
-.hfi-album img{display:block;width:clamp(84px,16vw,104px);aspect-ratio:1;object-fit:cover;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 30px rgba(72,107,156,.6)}
-.hfi-album figcaption{margin-top:.3rem;font-size:.62rem;opacity:.65;max-width:120px}
-.hfi-album .hfi-runde{margin:0}
+.hfi-album img{display:block;width:clamp(190px,46vw,260px);aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 30px rgba(72,107,156,.6)}
+.hfi-album figcaption{margin-top:.45rem;font-size:.72rem;opacity:.7}
+.hfi-album .hfi-runde{margin:0;font-size:1.05rem}
+.hfi-rechts{display:flex;flex-direction:column;align-items:center}
+.hfi-rechts .hfi-text{margin-top:.9rem}
+@media (min-width:760px){.hfi-album{flex-direction:row;justify-content:center;gap:2rem;text-align:left}
+ .hfi-album img{width:230px}.hfi-album figcaption{text-align:center}
+ .hfi-rechts{align-items:flex-start;max-width:30em}.hfi-rechts .hfi-text{margin:1rem 0 0;text-align:left}}
 .intro.hfi{overflow-y:auto}
 .hfi-ton{position:absolute;top:1rem;right:1rem;z-index:2;display:flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(5,11,31,.6);color:#fff;font:600 .8rem Inter,sans-serif;cursor:pointer}
 .hfi-ton[aria-pressed="true"]{background:#f3dc8c;color:#1d1505;border-color:#f3dc8c}
 .hfi-text{margin:.9rem auto 0;max-width:34em;color:#e6edff;line-height:1.55}
 .hfi-knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-top:1.5rem}
 .hfi .hfi-weiter{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important}
+@media (min-width:760px) and (max-height:860px){.hfi-herz{width:80px}.hfi-oben{margin-top:.4rem}html .hfi h1.hfi-titel,html[data-theme] .hfi h1.hfi-titel{margin:.2rem 0 .7rem!important;font-size:3.4rem!important}.hfi-z div{min-width:6.2rem;padding:.55rem .3rem}.hfi-z b{font-size:3rem}.hfi-album{margin-top:1.1rem}.hfi-knoepfe{margin-top:1.1rem}}
 @media (prefers-reduced-motion:reduce){.hfi-herz{animation:none}}
 </style>
   <button class="hfi-ton" type="button" aria-pressed="false" title="Song-Contest-Musik ein- oder ausschalten">🔈 Musik an</button>
@@ -72,9 +78,9 @@ html .hfi h1.hfi-titel,html[data-theme] .hfi h1.hfi-titel{margin:.5rem 0 1.2rem!
     <div class="hfi-z" role="timer">${['Tage', 'Stunden', 'Minuten', 'Sekunden'].map(t => `<div><b>–</b><small>${t}</small></div>`).join('')}</div>
     <div class="hfi-album">
       ${cover ? `<figure><img src="${esc(cover.url)}" alt="Albumcover „${esc(runde.album)}“"><figcaption>Cover: © ${esc(cover.label || 'jeweiliger Rechteinhaber')}</figcaption></figure>` : ''}
-      <p class="hfi-runde"><i style="background:${runde.farbe || '#486B9C'};color:${runde.farbe || '#486B9C'}"></i>Runde ${runde.nr}: <strong>${esc(runde.titel)}</strong>${runde.jahr ? ` (${runde.jahr})` : ''}</p>
+      <div class="hfi-rechts"><p class="hfi-runde"><i style="background:${runde.farbe || '#486B9C'};color:${runde.farbe || '#486B9C'}"></i>Runde ${runde.nr}: <strong>${esc(runde.titel)}</strong>${runde.jahr ? ` (${runde.jahr})` : ''}</p>
+    <p class="hfi-text">Zehn Alben, über 180 Songs – und ihr kürt den Lieblingssong der Fans! Vergib jede Woche deine 12, 10, 8 … 1 Punkt. ${show.replace(/^./, c => c.toUpperCase())} Uhr: die erste Live-Ergebnis-Show. Das große Finale steigt am 20. März.</p></div>
     </div>
-    <p class="hfi-text">Zehn Alben, über 180 Songs – und ihr kürt den Lieblingssong der Fans! Vergib jede Woche deine 12, 10, 8 … 1 Punkt. ${show.replace(/^./, c => c.toUpperCase())} Uhr: die erste Live-Ergebnis-Show. Das große Finale steigt am 20. März.</p>
     <div class="hfi-knoepfe">
       <a class="btn hfi-los" href="song-contest.html">🎤 Zum Song Contest</a>
       <button class="btn hfi-weiter" type="button">Weiter zur ${SITE_NAME}</button>
