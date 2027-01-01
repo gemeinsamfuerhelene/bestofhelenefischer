@@ -281,7 +281,7 @@ function storyCanvas() {
   ctx.translate(540, 1020); ctx.rotate(-0.035); ctx.scale(.74, .74); ctx.translate(-540, -780);
   ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 30;
   ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect(0, 0, 1080, 1560, 56); ctx.fill();
-  ctx.shadowColor = 'transparent';
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;   // sonst erscheinen Leuchteffekte des Passes versetzt doppelt
   zeichnePass(ctx);
   ctx.restore();
   ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
