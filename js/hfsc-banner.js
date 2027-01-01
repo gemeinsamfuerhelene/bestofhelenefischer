@@ -18,6 +18,8 @@ async function start() {
     const show = (data || []).find(r => t(r.ende_am) <= jetzt && jetzt < t(r.show_am || r.ende_am) + 3 * 36e5);
     const ende = data?.length && jetzt > t(data.at(-1).show_am) + 7 * 864e5;
     if (ende) return;                                   // eine Woche nach dem Finale verschwindet die Kachel
+    // 2.1.–8.3.: die große Song-Contest-Bühne oben übernimmt – die Kachel kommt nur am Show-Abend dazu
+    if (!show && jetzt >= new Date('2027-01-02T00:00:00+01:00').getTime() && jetzt < new Date('2027-03-08T00:00:00+01:00').getTime()) return;
     if (show) { titel = `Heute 20 Uhr: Live-Ergebnis-Show · ${show.titel}`; text = 'Wer zieht weiter? Die Punkte werden verkündet – schaut mit uns gemeinsam!'; zielzeit = t(show.show_am); cdText = 'Show in'; ziellink = `song-contest-show.html?runde=${show.id}`; knopf = '📺 Zur Show'; }
     else if (lauf) { titel = `${lauf.art === 'vorrunde' ? `Qualifikationsrunde ${lauf.nr}` : 'Finalwoche'}: ${lauf.titel}`; text = lauf.art === 'vorrunde' ? 'Jetzt abstimmen! Vergib deine 12, 10, 8 … 1 Punkt – die besten Songs ziehen weiter.' : 'Jetzt abstimmen!'; zielzeit = t(lauf.ende_am); cdText = 'Voting endet in'; knopf = user ? '🗳️ Jetzt abstimmen' : '🎤 Zum Song Contest'; }
     else if (jetzt >= zielzeit) { const n = (data || []).find(r => t(r.start_am) > jetzt); if (n) { titel = `Nächste Runde: ${n.titel}`; zielzeit = t(n.start_am); cdText = 'Start in'; } }

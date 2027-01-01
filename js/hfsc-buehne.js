@@ -59,6 +59,7 @@ export function hfscBuehneZeigen(user) {
 .hsb .hsb-los{background:linear-gradient(180deg,#fbe9b8,#d9a441)!important;color:#2a1a04!important;border-color:#f3dc8c!important}
 .hsb-fuss{position:relative;margin:.9rem 0 0;font-size:.72rem;opacity:.6}
 @media (max-width:820px){.hsb-raster{grid-template-columns:1fr}}
+@media (max-width:480px){.hsb-oben{letter-spacing:.1em;font-size:.66rem}.hsb h2{font-size:1.8rem!important}.hsb-knoepfe .btn{flex:1 1 100%;text-align:center}}
 </style>
 <div class="hsb-raster">
   <div class="hsb-video"><video controls playsinline preload="none" poster="img/hfsc-runde${R.nr}-trailer.jpg" aria-label="Trailer: Qualifikationsrunde ${R.nr} – ${esc(R.titel)}">
