@@ -23,6 +23,9 @@ if ((Date.now() >= AB && Date.now() < BIS) || new URLSearchParams(location.searc
 .nj-k-z div{min-width:3.8rem;padding:.45rem .3rem;border:1px solid rgba(243,220,140,.45);border-radius:12px;background:rgba(0,0,0,.25)}
 .nj-k-z b{display:block;font-family:Cardo,Georgia,serif;font-weight:400;font-size:1.8rem;line-height:1;color:#f3dc8c}.nj-k-z small{font-size:.64rem;opacity:.75}
 .nj-k-text{margin:0 0 1rem;color:#f6dede}
+.nj-kachel.nj-neu{background:radial-gradient(ellipse 80% 120% at 50% 0%,#2a5bb0 0%,#12306f 55%,#071a44 100%);border-color:rgba(220,235,255,.55)}
+.nj-neu .nj-k-text{color:#e6f0ff;max-width:46ch;margin-left:auto;margin-right:auto}
+.nj-k-knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
 </style>
   <p class="nj-k-o">🎆 SILVESTER IN DER FANWELT</p>
   <h2 class="nj-k-t">Noch bis <span>2027</span></h2>
@@ -33,14 +36,20 @@ if ((Date.now() >= AB && Date.now() < BIS) || new URLSearchParams(location.searc
   const tick = () => {
     let r = ZIEL - Date.now();
     if (r <= 0) {
+      if (ziel.dataset.neujahr) return;
+      ziel.dataset.neujahr = '1';
+      ziel.classList.add('nj-neu');
+      ziel.querySelector('.nj-k-o').textContent = '❄️ WILLKOMMEN IN 2027';
       ziel.querySelector('.nj-k-t').innerHTML = 'Frohes neues Jahr <span>2027</span>! 🥂';
       ziel.querySelector('.nj-k-z').hidden = true;
-      ziel.querySelector('.nj-k-text').textContent = 'Danke für ein unvergessliches erstes Jahr in der Fanwelt!';
-      ziel.querySelector('.btn').textContent = '🎆 Zum Feuerwerk';
+      ziel.querySelector('.nj-k-text').innerHTML = 'Danke für ein unvergessliches erstes Jahr! 💛 Die Fanwelt hat sich verwandelt: neues <strong>Winterdesign</strong>, der <strong>Fanwelt-Pass Winterzauber</strong> und jeden Tag ein neues Wort bei <strong>WIR RÄTSELN</strong>.';
+      ziel.querySelector('.btn').outerHTML = user
+        ? '<div class="nj-k-knoepfe"><a class="btn" href="pass.html">⭐ Zum Fanwelt-Pass</a><a class="btn btn-ghost" href="raetseln.html">🔤 Tageswort spielen</a><a class="btn btn-ghost" href="neujahr.html">🎆 Feuerwerk</a></div>'
+        : '<div class="nj-k-knoepfe"><a class="btn" href="login.html#registrieren">✨ Kostenlos Mitglied werden</a><a class="btn btn-ghost" href="neujahr.html">🎆 Feuerwerk</a></div>';
       return;
     }
     [864e5, 36e5, 6e4, 1e3].forEach((e, i) => { const v = Math.floor(r / e); r -= v * e; felder[i].textContent = String(v).padStart(i ? 2 : 1, '0'); });
   };
   tick(); setInterval(tick, 1000);
-  einhaengen(ziel, 0, '🎆 Silvester');
+  einhaengen(ziel, Date.now() >= ZIEL ? -2 : 0, Date.now() >= ZIEL ? '🎆 Neujahr' : '🎆 Silvester');   // ab Neujahr ganz vorne
 }
